@@ -10,6 +10,10 @@ on:
         description: "Epic container image tag (see the 'Probe tags' step output for what exists)"
         required: true
         default: "dev-slim-5.6.1"
+      script:
+        description: "Script in scripts/ to run inside the container"
+        required: true
+        default: "explore.sh"
 
 permissions:
   contents: read
@@ -97,7 +101,7 @@ jobs:
           chmod +x scripts/explore.sh
           docker run --rm --user root -v "$PWD:/work" \
             "ghcr.io/epicgames/unreal-engine:${{ inputs.tag }}" \
-            bash /work/scripts/explore.sh
+            bash /work/scripts/${{ inputs.script }} 2>&1 | tee out/summary.txt
 
       - name: Summary
         if: always()
