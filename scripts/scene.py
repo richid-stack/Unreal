@@ -21,28 +21,55 @@ for n in ("Cube", "Sphere", "Cylinder", "Cone"):
     try:
         ns = m.get_editor_property("nanite_settings")
         ns.enabled = True
-        sm_sub.set_nanite_settings(m, ns, True)
-        log("nanite on for " + n)
+        if sm_sub is not None:
+            sm_sub.set_nanite_settings(m, ns, True)
+        else:
+            m.set_editor_property("nanite_settings", ns)
+        asset.save_loaded_asset(m)
+        log("nanite on for %s (verify: %s)" % (n, m.get_editor_property("nanite_settings").enabled))
     except Exception as e:
         log("nanite FAILED for %s: %s" % (n, e))
     meshes[n] = m
 
-parent = asset.load_asset("/Engine/BasicShapes/BasicShapeMaterial")
-def make_mat(name, color, rough=None):
+mel = unreal.MaterialEditingLibrary
+base_path = "/Game/Materials/M_Solid"
+if not asset.does_asset_exist(base_path):
+    base = tools.create_asset("M_Solid", "/Game/Materials", unreal.Material, unreal.MaterialFactoryNew())
+    col = mel.create_material_expression(base, unreal.MaterialExpressionVectorParameter, -400, 0)
+    col.set_editor_property("parameter_name", "Color")
+    col.set_editor_property("default_value", unreal.LinearColor(0.5, 0.5, 0.5, 1))
+    rough = mel.create_material_expression(base, unreal.MaterialExpressionScalarParameter, -400, 200)
+    rough.set_editor_property("parameter_name", "Rough")
+    rough.set_editor_property("default_value", 0.5)
+    metal = mel.create_material_expression(base, unreal.MaterialExpressionScalarParameter, -400, 300)
+    metal.set_editor_property("parameter_name", "Metal")
+    metal.set_editor_property("default_value", 0.0)
+    mel.connect_material_property(col, "", unreal.MaterialProperty.MP_BASE_COLOR)
+    mel.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
+    mel.connect_material_property(metal, "", unreal.MaterialProperty.MP_METALLIC)
+    mel.recompile_material(base)
+    asset.save_loaded_asset(base)
+parent = asset.load_asset(base_path)
+log("parent material: %s" % parent)
+
+def make_mat(name, color, rough=0.5, metal=0.0):
     path = "/Game/Materials/MI_" + name
     if asset.does_asset_exist(path):
         return asset.load_asset(path)
     mic = tools.create_asset("MI_" + name, "/Game/Materials", unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
     mic.set_editor_property("parent", parent)
-    unreal.MaterialEditingLibrary.set_material_instance_vector_parameter_value(mic, "Color", unreal.LinearColor(*color))
+    mel.set_material_instance_vector_parameter_value(mic, "Color", unreal.LinearColor(*color))
+    mel.set_material_instance_scalar_parameter_value(mic, "Rough", rough)
+    mel.set_material_instance_scalar_parameter_value(mic, "Metal", metal)
+    asset.save_loaded_asset(mic)
     return mic
 
 mats = {
-    "Floor": make_mat("Floor", (0.35, 0.33, 0.30, 1)),
-    "Red": make_mat("Red", (0.75, 0.05, 0.04, 1)),
-    "Gold": make_mat("Gold", (1.0, 0.66, 0.15, 1)),
-    "Blue": make_mat("Blue", (0.05, 0.2, 0.8, 1)),
-    "White": make_mat("White", (0.9, 0.9, 0.9, 1)),
+    "Floor": make_mat("Floor", (0.18, 0.17, 0.16, 1), 0.8),
+    "Red": make_mat("Red", (0.75, 0.04, 0.03, 1), 0.25),
+    "Gold": make_mat("Gold", (1.0, 0.62, 0.1, 1), 0.2, 1.0),
+    "Blue": make_mat("Blue", (0.04, 0.15, 0.8, 1), 0.15),
+    "White": make_mat("White", (0.85, 0.85, 0.85, 1), 0.6),
 }
 
 def spawn_mesh(shape, mat, loc, scale, rot=(0, 0, 0)):

@@ -8,11 +8,14 @@ mkdir -p "$OUT" "$DDC"; chmod -R a+rwx "$OUT" "$DDC" "$PROJ"
 apt-get update -qq >/dev/null 2>&1
 DEBIAN_FRONTEND=noninteractive apt-get install -y -qq mesa-vulkan-drivers vulkan-tools xvfb libvulkan1 python3 wget ca-certificates >/dev/null 2>&1
 ENVS=("UE-LocalDataCachePath=$DDC")
+if [ -f /work/mesa/icd.json ]; then
+  echo "using custom Mesa ICD"; ENVS+=("VK_ICD_FILENAMES=/work/mesa/icd.json" "VK_DRIVER_FILES=/work/mesa/icd.json")
+fi
 
 echo "##### SM6 feasibility: required by profile vs lavapipe"
 HDR=$(find "$UE/Engine/Source/ThirdParty/Vulkan/profiles" -name 'vulkan_profiles_ue.h' | head -1)
 CORE=$(find "$UE/Engine/Source/ThirdParty/Vulkan/Include" -name vulkan_core.h | head -1)
-vulkaninfo > /opt/lavapipe.txt 2>/dev/null
+env "${ENVS[@]}" vulkaninfo > /opt/lavapipe.txt 2>/dev/null
 python3 - "$HDR" "$CORE" <<'PY'
 import re,sys
 hdr=open(sys.argv[1],errors='ignore').read(); core=open(sys.argv[2],errors='ignore').read()
