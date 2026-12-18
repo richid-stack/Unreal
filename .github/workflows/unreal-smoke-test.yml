@@ -109,7 +109,7 @@ jobs:
               ED=$(find /home/ue4/UnrealEngine/Engine/Binaries/Linux -maxdepth 1 -name "UnrealEditor" | head -1)
               echo "Editor binary: $ED"
               cd /work
-              timeout 900 xvfb-run -a "$ED" /work/proj/Smoke.uproject /Engine/Maps/Templates/Template_Default \
+              runuser -u ue4 -- timeout 900 xvfb-run -a "$ED" /work/proj/Smoke.uproject /Engine/Maps/Templates/Template_Default \
                 -game -vulkan -RenderOffscreen -ForceRes -ResX=1280 -ResY=720 \
                 -NoSound -nosplash -unattended -stdout -FullStdOutLogOutput \
                 -ExecCmds="HighResShot 1280x720 filename=/work/out/shot.png,quit" \
