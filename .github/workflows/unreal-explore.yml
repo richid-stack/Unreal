@@ -1,0 +1,112 @@
+name: Unreal explore (try every software-rendering route)
+
+# Manual run only. Runs scripts/explore.sh inside the container.
+# Goal: find out how far Unreal gets on a free GPU-less runner, and grab a screenshot if it renders.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Epic container image tag (see the 'Probe tags' step output for what exists)"
+        required: true
+        default: "dev-slim-5.6.1"
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Disk before cleanup
+        run: df -h / /mnt
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/local/.ghcup /usr/share/swift
+          sudo apt-get clean
+          sudo swapoff -a || true
+          sudo rm -f /mnt/swapfile || true
+          df -h / /mnt
+
+      - name: Move Docker storage to the biggest free disk
+        run: |
+          BEST=/
+          if [ "$(df --output=avail -k /mnt | tail -1)" -gt "$(df --output=avail -k / | tail -1)" ]; then BEST=/mnt; fi
+          echo "Using $BEST for docker data"
+          sudo systemctl stop docker docker.socket
+          sudo mkdir -p "$BEST/docker-data"
+          echo "{\"data-root\": \"$BEST/docker-data\"}" | sudo tee /etc/docker/daemon.json
+          sudo systemctl start docker
+          docker info | grep -i "Docker Root Dir"
+          df -h / /mnt
+
+      - name: Log in to ghcr.io
+        env:
+          PAT: ${{ secrets.GHCR_PAT }}
+          USERNAME: ${{ github.repository_owner }}
+        run: |
+          if [ -z "$PAT" ]; then echo "::error::Missing secret GHCR_PAT (classic token with read:packages)"; exit 1; fi
+          echo "$PAT" | docker login ghcr.io -u "$USERNAME" --password-stdin
+
+      - name: Probe tags
+        continue-on-error: true
+        run: |
+          for t in dev-slim-5.9.0 dev-5.9.0 dev-slim-5.7.0 dev-slim-5.6.1 dev-5.6.1 dev-slim-5.5.4 dev-slim-5.4.4 dev-5.4.4; do
+            if docker manifest inspect "ghcr.io/epicgames/unreal-engine:$t" >/dev/null 2>&1; then echo "EXISTS  $t"; else echo "missing $t"; fi
+          done
+
+      - name: Pull image
+        run: |
+          docker pull "ghcr.io/epicgames/unreal-engine:${{ inputs.tag }}"
+          docker images
+          df -h / /mnt
+
+      - name: Create blueprint-only test project
+        run: |
+          mkdir -p proj out
+          cat > proj/Smoke.uproject <<'EOF'
+          {
+            "FileVersion": 3,
+            "EngineAssociation": "",
+            "Category": "",
+            "Description": "",
+            "Plugins": []
+          }
+          EOF
+          sed -i 's/^          //' proj/Smoke.uproject
+          mkdir -p proj/Config
+          cat > proj/Config/DefaultEngine.ini <<'EOF'
+          [/Script/Engine.RendererSettings]
+          r.DynamicGlobalIlluminationMethod=0
+          r.ReflectionMethod=2
+          r.Nanite=0
+          r.RayTracing=0
+          r.Shadow.Virtual.Enable=0
+          r.AntiAliasingMethod=0
+          EOF
+          sed -i 's/^          //' proj/Config/DefaultEngine.ini
+          chmod -R a+rwX proj out
+
+      - name: Run exploration script in the container
+        continue-on-error: true
+        run: |
+          chmod +x scripts/explore.sh
+          docker run --rm --user root -v "$PWD:/work" \
+            "ghcr.io/epicgames/unreal-engine:${{ inputs.tag }}" \
+            bash /work/scripts/explore.sh
+
+      - name: Summary
+        if: always()
+        run: cat out/summary.txt || true
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unreal-explore-results
+          path: out/
+          if-no-files-found: warn
