@@ -28,4 +28,4 @@ else
 fi
 echo "### new lavapipe:"
 VK_ICD_FILENAMES=$M/icd.json VK_DRIVER_FILES=$M/icd.json vulkaninfo --summary 2>&1 | grep -E 'deviceName|apiVersion|driverInfo' | head -4
-exec bash /work/scripts/scene.sh
+exec bash /work/scripts/${NEXT:-scene.sh}

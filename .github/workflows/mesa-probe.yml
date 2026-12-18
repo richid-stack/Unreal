@@ -1,0 +1,28 @@
+name: Mesa source probe (no Unreal, fast)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Clone Mesa main and 25.0.7
+        run: |
+          git clone --depth 1 https://gitlab.freedesktop.org/mesa/mesa.git /tmp/mesa-main 2>&1 | tail -2
+          cd /tmp/mesa-main && git log -1 --format='main is at %h %ci' && cat VERSION
+      - name: Does lavapipe or llvmpipe have 64-bit image atomics anywhere?
+        run: |
+          cd /tmp/mesa-main
+          echo "### image_atomic_int64 mentions"
+          grep -rIl "image_atomic_int64\|shaderImageInt64Atomics" src | head -40
+          echo; echo "### in lavapipe/llvmpipe specifically"
+          grep -rIn "image_atomic_int64\|shaderImageInt64Atomics\|ImageInt64" src/gallium/frontends/lavapipe src/gallium/drivers/llvmpipe src/gallivm 2>/dev/null | head -20
+          echo; echo "### R64 formats in llvmpipe/lavapipe"
+          grep -rIn "R64_UINT\|R64_SINT" src/gallium/frontends/lavapipe src/gallium/drivers/llvmpipe src/gallivm 2>/dev/null | head -30
+          echo; echo "### 64-bit atomics in gallivm image ops"
+          grep -rIn "atomic" src/gallium/auxiliary/gallivm/lp_bld_jit_types.c src/gallium/auxiliary/gallivm/lp_bld_sample_soa.c src/gallium/auxiliary/gallivm/lp_bld_nir_soa.c 2>/dev/null | head -40
+      - name: lavapipe feature list (how it advertises features)
+        run: |
+          cd /tmp/mesa-main
+          grep -n "shaderBufferInt64Atomics\|shaderSharedInt64Atomics\|shaderImageInt64\|computeDerivativeGroup\|meshShader\|mutableDescriptorType" src/gallium/frontends/lavapipe/lvp_device.c | head -20
