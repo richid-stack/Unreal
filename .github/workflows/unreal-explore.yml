@@ -95,6 +95,14 @@ jobs:
           sed -i 's/^          //' proj/Config/DefaultEngine.ini
           chmod -R a+rwX proj out
 
+      - name: Restore shader cache
+        uses: actions/cache@v4
+        with:
+          path: ddc
+          key: ddc-${{ inputs.tag }}-${{ github.run_id }}
+          restore-keys: |
+            ddc-${{ inputs.tag }}-
+
       - name: Run exploration script in the container
         continue-on-error: true
         run: |
