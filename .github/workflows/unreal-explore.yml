@@ -16,7 +16,7 @@ on:
         default: "explore.sh"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   smoke:
@@ -106,6 +106,20 @@ jobs:
       - name: Summary
         if: always()
         run: cat out/summary.txt || true
+
+      - name: Commit screenshots to results branch
+        if: always()
+        run: |
+          shopt -s nullglob
+          files=(out/*.png)
+          if [ ${#files[@]} -eq 0 ]; then echo "no screenshots"; exit 0; fi
+          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+          git checkout --orphan results
+          git rm -rf . >/dev/null 2>&1 || true
+          mkdir -p shots && cp out/*.png shots/
+          git add shots
+          git commit -m "screenshots from run ${{ github.run_id }}"
+          git push -f origin results
 
       - name: Upload results
         if: always()
