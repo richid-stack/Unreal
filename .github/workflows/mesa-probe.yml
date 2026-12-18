@@ -26,3 +26,62 @@ jobs:
         run: |
           cd /tmp/mesa-main
           grep -n "shaderBufferInt64Atomics\|shaderSharedInt64Atomics\|shaderImageInt64\|computeDerivativeGroup\|meshShader\|mutableDescriptorType" src/gallium/frontends/lavapipe/lvp_device.c | head -20
+
+  build-main:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build deps and LLVM 19
+        run: |
+          wget -qO- https://apt.llvm.org/llvm-snapshot.gpg.key | sudo tee /etc/apt/trusted.gpg.d/apt.llvm.org.asc >/dev/null
+          echo "deb http://apt.llvm.org/jammy/ llvm-toolchain-jammy-19 main" | sudo tee /etc/apt/sources.list.d/llvm.list
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq build-essential ninja-build pkg-config bison flex llvm-19-dev zlib1g-dev libexpat1-dev libzstd-dev libelf-dev libdrm-dev python3-pip python3-mako python3-yaml python3-ply glslang-tools libvulkan-dev vulkan-tools spirv-tools cmake xz-utils >/dev/null
+          pip3 install -q --upgrade meson packaging pyyaml mako
+          llvm-config-19 --version
+      - name: Clone Mesa main
+        run: |
+          git clone --depth 1 https://gitlab.freedesktop.org/mesa/mesa.git /tmp/mesa
+          cd /tmp/mesa && git log -1 --format='%h %ci' && cat VERSION
+      - name: How does lavapipe handle compute derivative groups?
+        run: |
+          cd /tmp/mesa
+          grep -rn "derivative_group\|DerivativeGroup" src/gallium/frontends/lavapipe src/gallium/auxiliary/gallivm src/gallium/drivers/llvmpipe | head -20
+          grep -n "computeDerivativeGroup" src/gallium/frontends/lavapipe/lvp_device.c
+      - name: Patch lavapipe to also advertise computeDerivativeGroupLinear (Unreal's SM6 profile requires it)
+        run: |
+          cd /tmp/mesa
+          if ! grep -q "computeDerivativeGroupLinear" src/gallium/frontends/lavapipe/lvp_device.c; then
+            sed -i 's/\(\s*\)\.computeDerivativeGroupQuads = true,/&\n\1.computeDerivativeGroupLinear = true,/' src/gallium/frontends/lavapipe/lvp_device.c
+            echo "patched:"; grep -n "computeDerivativeGroup" src/gallium/frontends/lavapipe/lvp_device.c
+          fi
+      - name: Configure and build lavapipe
+        run: |
+          cd /tmp/mesa
+          export PATH=/usr/lib/llvm-19/bin:$PATH
+          meson setup build --prefix=${{ github.workspace }}/mesa/prefix -Dbuildtype=release -Dgallium-drivers=llvmpipe -Dvulkan-drivers=swrast \
+            -Dllvm=enabled -Dshared-llvm=disabled -Dplatforms= -Dglx=disabled -Dgbm=disabled -Degl=disabled -Dgles1=disabled -Dgles2=disabled \
+            -Dopengl=false -Dvulkan-layers= -Dtools= -Dvideo-codecs= -Dlibunwind=disabled -Dlmsensors=disabled -Dvalgrind=disabled 2>&1 | tail -30
+          ninja -C build -j4 2>&1 | tail -8
+          ninja -C build install 2>&1 | tail -3
+          LIB=$(find ${{ github.workspace }}/mesa/prefix -name libvulkan_lvp.so | head -1); echo "lib: $LIB"
+          # ICD path as seen from inside the Unreal container (workspace is mounted at /work)
+          REL=${LIB#${{ github.workspace }}/}
+          echo "{ \"file_format_version\": \"1.0.0\", \"ICD\": { \"library_path\": \"/work/$REL\", \"api_version\": \"1.4.0\" } }" > ${{ github.workspace }}/mesa/icd.json
+          cat ${{ github.workspace }}/mesa/icd.json
+          echo "{ \"file_format_version\": \"1.0.0\", \"ICD\": { \"library_path\": \"$LIB\", \"api_version\": \"1.4.0\" } }" > /tmp/host_icd.json
+      - name: What does the new lavapipe advertise?
+        run: |
+          export VK_ICD_FILENAMES=/tmp/host_icd.json VK_DRIVER_FILES=/tmp/host_icd.json
+          vulkaninfo --summary 2>&1 | grep -E 'deviceName|apiVersion|driverInfo' | head -4
+          vulkaninfo > /tmp/new.txt 2>/dev/null
+          for k in shaderImageInt64Atomics shaderBufferInt64Atomics computeDerivativeGroupLinear computeDerivativeGroupQuads meshShader taskShader multiviewMeshShader mutableDescriptorType fragmentStoresAndAtomics descriptorBuffer; do
+            printf "%-34s %s\n" $k "$(grep -m1 -E "^\s+$k\s*=" /tmp/new.txt | sed 's/.*= //')"
+          done
+          grep -c "VK_EXT_shader_image_atomic_int64" /tmp/new.txt
+      - name: Save Mesa build for the Unreal run
+        uses: actions/cache/save@v4
+        with:
+          path: mesa
+          key: mesa-v2-main-${{ github.run_id }}

@@ -107,9 +107,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: mesa
-          key: mesa-v1-${{ github.run_id }}
+          key: mesa-v2-${{ github.run_id }}
           restore-keys: |
-            mesa-v1-
+            mesa-v2-
 
       - name: Run exploration script in the container
         continue-on-error: true
