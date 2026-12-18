@@ -8,7 +8,7 @@ if [ -f $M/icd.json ] && [ -f $M/prefix/lib/x86_64-linux-gnu/libvulkan_lvp.so ] 
 else
   echo "### building Mesa $MESA_VER"
   apt-get update -qq >/dev/null 2>&1
-  DEBIAN_FRONTEND=noninteractive apt-get install -y -qq build-essential ninja-build pkg-config bison flex llvm-15-dev libclang-15-dev zlib1g-dev libexpat1-dev libzstd-dev libelf-dev libdrm-dev python3-pip python3-mako python3-yaml wget xz-utils ca-certificates cmake >/dev/null 2>&1
+  DEBIAN_FRONTEND=noninteractive apt-get install -y -qq build-essential ninja-build pkg-config bison flex llvm-15-dev libclang-15-dev zlib1g-dev libexpat1-dev libzstd-dev libelf-dev libdrm-dev python3-pip python3-mako python3-yaml wget xz-utils ca-certificates cmake glslang-tools python3-ply libvulkan-dev spirv-tools >/dev/null 2>&1
   pip3 install -q --upgrade meson packaging pyyaml mako 2>&1 | tail -2
   cd /opt && for v in $MESA_VER 24.3.4; do
     wget -q https://archive.mesa3d.org/mesa-$v.tar.xz && { MESA_VER=$v; break; }
