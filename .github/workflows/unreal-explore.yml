@@ -109,6 +109,7 @@ jobs:
           path: mesa
           key: mesa-ue-unused-${{ github.run_id }}
           restore-keys: |
+            mesa-v3-dbg-
             mesa-v2-main-
 
       - name: Run exploration script in the container

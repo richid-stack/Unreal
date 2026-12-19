@@ -77,7 +77,7 @@ jobs:
         run: |
           cd /tmp/mesa
           export PATH=/usr/lib/llvm-19/bin:$PATH
-          meson setup build --prefix=${{ github.workspace }}/mesa/prefix -Dbuildtype=release -Dgallium-drivers=llvmpipe -Dvulkan-drivers=swrast \
+          meson setup build --prefix=${{ github.workspace }}/mesa/prefix -Dbuildtype=debugoptimized -Db_ndebug=false -Dgallium-drivers=llvmpipe -Dvulkan-drivers=swrast \
             -Dllvm=enabled -Dshared-llvm=disabled -Dplatforms= -Dglx=disabled -Dgbm=disabled -Degl=disabled -Dgles1=disabled -Dgles2=disabled \
             -Dopengl=false -Dvulkan-layers= -Dtools= -Dvideo-codecs= -Dlibunwind=disabled -Dlmsensors=disabled -Dvalgrind=disabled 2>&1 | tail -30
           ninja -C build -j4 2>&1 | tail -8
@@ -101,4 +101,4 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: mesa
-          key: mesa-v2-main-${{ github.run_id }}
+          key: mesa-v3-dbg-${{ github.run_id }}
