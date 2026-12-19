@@ -37,7 +37,7 @@ jobs:
           wget -qO- https://apt.llvm.org/llvm-snapshot.gpg.key | sudo tee /etc/apt/trusted.gpg.d/apt.llvm.org.asc >/dev/null
           echo "deb http://apt.llvm.org/jammy/ llvm-toolchain-jammy-19 main" | sudo tee /etc/apt/sources.list.d/llvm.list
           sudo apt-get update -qq
-          sudo apt-get install -y -qq build-essential ninja-build pkg-config bison flex llvm-19-dev zlib1g-dev libexpat1-dev libzstd-dev libelf-dev libdrm-dev python3-pip python3-mako python3-yaml python3-ply glslang-tools libvulkan-dev vulkan-tools spirv-tools cmake xz-utils >/dev/null
+          sudo apt-get install -y -qq build-essential ninja-build pkg-config bison flex llvm-19-dev libpolly-19-dev zlib1g-dev libexpat1-dev libzstd-dev libelf-dev libdrm-dev python3-pip python3-mako python3-yaml python3-ply glslang-tools libvulkan-dev vulkan-tools spirv-tools cmake xz-utils >/dev/null
           pip3 install -q --upgrade meson packaging pyyaml mako
           llvm-config-19 --version
       - name: Clone Mesa main
