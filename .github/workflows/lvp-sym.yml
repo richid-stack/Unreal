@@ -17,11 +17,11 @@ jobs:
           path: mesa
           key: unused-${{ github.run_id }}
           restore-keys: |
-            mesa-v2-main-
+            mesa-v3-dbg-
       - run: |
           LIB=$(find mesa -name libvulkan_lvp.so | head -1); echo "$LIB"; file "$LIB" | cut -c1-200
           sudo apt-get install -y -qq binutils >/dev/null
-          addr2line -f -C -i -e "$LIB" ${{ inputs.addr }} | head -20
+          for a in ${{ inputs.addr }}; do echo "== $a"; addr2line -f -C -i -e "$LIB" $a | head -12; done
           echo "--- nearest symbols"
           nm -C --defined-only "$LIB" 2>/dev/null | sort > /tmp/syms.txt; wc -l /tmp/syms.txt
           python3 - <<PY
