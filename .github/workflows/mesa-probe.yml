@@ -57,6 +57,7 @@ jobs:
           grep -rn "define MAX_SETS\|maxBoundDescriptorSets" src/gallium/frontends/lavapipe/ | head
           sed -i 's/\.multiviewMeshShader *= *false/.multiviewMeshShader = true/' src/gallium/frontends/lavapipe/lvp_device.c
           sed -i 's/#define MAX_SETS *8/#define MAX_SETS 12/' src/gallium/frontends/lavapipe/lvp_private.h
+          python3 ${{ github.workspace }}/scripts/patch_lvp.py /tmp/mesa
           echo "--- after"
           grep -rn "multiviewMeshShader" src/gallium/frontends/lavapipe/ | head
           grep -rn "define MAX_SETS\|maxBoundDescriptorSets" src/gallium/frontends/lavapipe/ | head
