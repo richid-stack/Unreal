@@ -47,7 +47,7 @@ launch() { # NAME TIMEOUT -- extra args
   rm -rf $PROJ/Saved/Screenshots; local t0=$(date +%s)
   runuser -u ue4 -- env "${ENVS[@]}" timeout "$to" xvfb-run -a "$ED" $PROJ/Scene.uproject \
     -game -vulkan -AllowCPUDevices -RenderOffscreen -ForceRes -ResX=1280 -ResY=720 -NoSound -nosplash -unattended -stdout -FullStdOutLogOutput \
-    -ExecCmds="r.HighResScreenshotDelay 150,HighResShot 1280x720" "$@" > "$OUT/$name.log" 2>&1 &
+    -ExecCmds="r.HighResScreenshotDelay 300,HighResShot 1280x720" "$@" > "$OUT/$name.log" 2>&1 &
   local pid=$!
   while kill -0 $pid 2>/dev/null; do
     if find $PROJ/Saved/Screenshots -name '*.png' 2>/dev/null | grep -q .; then sleep 8; pkill -TERM -f "UnrealEditor $PROJ" ; break; fi
@@ -60,7 +60,6 @@ launch() { # NAME TIMEOUT -- extra args
   find $PROJ/Saved -iname '*.png' 2>/dev/null | while read f; do cp "$f" "$OUT/${name}.png"; echo "got screenshot"; done
 }
 
-launch 30_scene_sm6 1500 -- -sm6
-launch 31_scene_sm5 1500 -- -sm5
+launch 30_scene_sm6 3300 -- -sm6
 chmod -R a+rwX "$OUT" "$DDC"
 echo "### done"
