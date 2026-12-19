@@ -1,0 +1,14 @@
+name: View Mesa source
+on:
+  workflow_dispatch:
+jobs:
+  v:
+    runs-on: ubuntu-22.04
+    steps:
+      - run: |
+          git clone -q --depth 1 https://gitlab.freedesktop.org/mesa/mesa.git /tmp/m
+          cd /tmp/m
+          echo "#### lvp_pipeline.c compute init"; grep -n "lvp_compute_pipeline_init" src/gallium/frontends/lavapipe/lvp_pipeline.c | head -3
+          sed -n '/^lvp_compute_pipeline_init/,/^}/p' src/gallium/frontends/lavapipe/lvp_pipeline.c | head -60
+          echo "#### layout_ref"; grep -n -B2 -A8 "^vk_pipeline_layout_ref" src/vulkan/runtime/vk_pipeline_layout.h
+          echo "#### layout uses"; grep -n "layout" src/gallium/frontends/lavapipe/lvp_pipeline.c | sed -n 1,60p
