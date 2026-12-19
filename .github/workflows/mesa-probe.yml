@@ -62,9 +62,9 @@ jobs:
         run: |
           mkdir -p /tmp/glslang && cd /tmp/glslang
           gh release view main-tot -R KhronosGroup/glslang --json assets --jq '.assets[].name'
-          gh release download main-tot -R KhronosGroup/glslang -p '*linux-Release.zip'
+          gh release download main-tot -R KhronosGroup/glslang -p 'glslang-main-linux-x86_64-release.zip'
           ls -la
-          unzip -q ./*linux-Release.zip
+          unzip -q ./glslang-main-linux-x86_64-release.zip
           sudo cp bin/glslang bin/glslangValidator /usr/local/bin/ 2>/dev/null || sudo cp bin/* /usr/local/bin/
           glslangValidator --version | head -3
 
