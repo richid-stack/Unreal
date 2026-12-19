@@ -56,7 +56,7 @@ launch() { # NAME TIMEOUT -- extra args
   wait $pid 2>/dev/null
   echo "finished after $(( $(date +%s) - t0 ))s"
   grep -E "Skipping SF_|Using SF_|Selected|Lumen|Nanite|Shader Model|FeatureLevel|RHI.*(Display|Warning)" "$OUT/$name.log" | cut -c1-200 | sort -u | head -15
-  echo "--- log tail"; tail -n 25 "$OUT/$name.log" | cut -c1-220; echo "--- last timestamps"; grep -aoE "^\[2026[^]]*\]" "$OUT/$name.log" | tail -1; echo "--- ShaderCompileWorker count"; ls /tmp 2>/dev/null | head -0
+  echo "--- crash block"; grep -anE "Unhandled Exception|Caught signal|SIGSEGV|Assertion failed" "$OUT/$name.log" | head -3; L=$(grep -anE "Unhandled Exception|Caught signal|SIGSEGV" "$OUT/$name.log" | head -1 | cut -d: -f1); [ -n "$L" ] && sed -n "$((L-3)),$((L+40))p" "$OUT/$name.log" | cut -c1-220; echo "--- last timestamps"; grep -aoE "^\[2026[^]]*\]" "$OUT/$name.log" | tail -1; echo "--- ShaderCompileWorker count"; ls /tmp 2>/dev/null | head -0
   echo "--- shader compile tail"; grep -aE "LogShaderCompilers|ShaderCompilingManager|shaders? (left|remaining)" "$OUT/$name.log" | tail -4 | cut -c1-200
   echo "--- fatal error context"; grep -n -A45 "Fatal error" "$OUT/$name.log" | cut -c1-200 | head -60
   echo "--- lvp debug (distinct compute pipeline layouts)"; [ -f /tmp/lvpdbg.txt ] && (sed "s/handle=0x[0-9a-f]*//; s/layout=0x[0-9a-f]*/layout=PTR/" /tmp/lvpdbg.txt | sort | uniq -c | sort -rn | head -15; echo total: $(wc -l < /tmp/lvpdbg.txt); tail -3 /tmp/lvpdbg.txt) || echo "no lvpdbg file"
