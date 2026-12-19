@@ -3,8 +3,11 @@
 MESA_VER=${MESA_VER:-25.0.7}
 M=/work/mesa
 mkdir -p $M
-if [ -f $M/icd.json ] && [ -f $M/prefix/lib/x86_64-linux-gnu/libvulkan_lvp.so ] || [ -f $M/icd.json ] && ls $M/prefix/lib*/libvulkan_lvp.so >/dev/null 2>&1; then
-  echo "### Mesa already built (cache hit)"
+echo "### cache dir contents:"; ls -la $M 2>&1 | head; find $M -name 'libvulkan_lvp.so' 2>/dev/null
+if [ -f "$M/icd.json" ] && find "$M/prefix" -name 'libvulkan_lvp.so' 2>/dev/null | grep -q .; then
+  echo "### Mesa already built (cache hit)"; cat $M/icd.json
+  apt-get update -qq >/dev/null 2>&1; DEBIAN_FRONTEND=noninteractive apt-get install -y -qq mesa-vulkan-drivers vulkan-tools libdrm2 libelf1 libzstd1 zlib1g libexpat1 >/dev/null 2>&1
+  LIBF=$(find $M/prefix -name libvulkan_lvp.so | head -1); echo "ldd missing:"; ldd "$LIBF" | grep "not found" || echo "(none)"
 else
   echo "### building Mesa $MESA_VER"
   apt-get update -qq >/dev/null 2>&1
