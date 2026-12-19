@@ -56,11 +56,12 @@ launch() { # NAME TIMEOUT -- extra args
   wait $pid 2>/dev/null
   echo "finished after $(( $(date +%s) - t0 ))s"
   grep -E "Skipping SF_|Using SF_|Selected|Lumen|Nanite|Shader Model|FeatureLevel|RHI.*(Display|Warning)" "$OUT/$name.log" | cut -c1-200 | sort -u | head -15
+  echo "--- shader compile tail"; grep -aE "LogShaderCompilers|ShaderCompilingManager|shaders? (left|remaining)" "$OUT/$name.log" | tail -4 | cut -c1-200
   echo "--- fatal error context"; grep -n -A45 "Fatal error" "$OUT/$name.log" | cut -c1-200 | head -60
   echo "--- lvp debug (distinct compute pipeline layouts)"; [ -f /tmp/lvpdbg.txt ] && (sed "s/handle=0x[0-9a-f]*//; s/layout=0x[0-9a-f]*/layout=PTR/" /tmp/lvpdbg.txt | sort | uniq -c | sort -rn | head -15; echo total: $(wc -l < /tmp/lvpdbg.txt); tail -3 /tmp/lvpdbg.txt) || echo "no lvpdbg file"
   find $PROJ/Saved -iname '*.png' 2>/dev/null | while read f; do cp "$f" "$OUT/${name}.png"; echo "got screenshot"; done
 }
 
-launch 30_scene_sm6 3300 -- -sm6
+launch 30_scene_sm6 14400 -- -sm6
 chmod -R a+rwX "$OUT" "$DDC"
 echo "### done"
