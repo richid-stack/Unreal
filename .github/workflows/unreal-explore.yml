@@ -103,13 +103,13 @@ jobs:
           restore-keys: |
             ddc-${{ inputs.tag }}-
 
-      - name: Restore Mesa build cache
-        uses: actions/cache@v4
+      - name: Restore Mesa build cache (the main-branch build made by mesa-probe.yml)
+        uses: actions/cache/restore@v4
         with:
           path: mesa
-          key: mesa-v2-${{ github.run_id }}
+          key: mesa-ue-unused-${{ github.run_id }}
           restore-keys: |
-            mesa-v2-
+            mesa-v2-main-
 
       - name: Run exploration script in the container
         continue-on-error: true
