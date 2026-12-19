@@ -56,6 +56,14 @@ jobs:
             sed -i 's/\(\s*\)\.computeDerivativeGroupQuads = true,/&\n\1.computeDerivativeGroupLinear = true,/' src/gallium/frontends/lavapipe/lvp_device.c
             echo "patched:"; grep -n "computeDerivativeGroup" src/gallium/frontends/lavapipe/lvp_device.c
           fi
+      - name: Newer glslang (Mesa needs >= 12.2, Ubuntu 22.04 has 11)
+        run: |
+          mkdir -p /tmp/glslang && cd /tmp/glslang
+          wget -q https://github.com/KhronosGroup/glslang/releases/download/main-tot/glslang-main-linux-Release.zip
+          unzip -q glslang-main-linux-Release.zip
+          sudo cp bin/glslang bin/glslangValidator /usr/local/bin/ 2>/dev/null || sudo cp bin/* /usr/local/bin/
+          glslangValidator --version | head -3
+
       - name: Configure and build lavapipe
         run: |
           cd /tmp/mesa
