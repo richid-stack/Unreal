@@ -49,13 +49,18 @@ jobs:
           cd /tmp/mesa
           grep -rn "derivative_group\|DerivativeGroup" src/gallium/frontends/lavapipe src/gallium/auxiliary/gallivm src/gallium/drivers/llvmpipe | head -20
           grep -n "computeDerivativeGroup" src/gallium/frontends/lavapipe/lvp_device.c
-      - name: Patch lavapipe to also advertise computeDerivativeGroupLinear (Unreal's SM6 profile requires it)
+      - name: Patch lavapipe to meet Unreal's SM6 profile (multiviewMeshShader, maxBoundDescriptorSets >= 9)
         run: |
           cd /tmp/mesa
-          if ! grep -q "computeDerivativeGroupLinear" src/gallium/frontends/lavapipe/lvp_device.c; then
-            sed -i 's/\(\s*\)\.computeDerivativeGroupQuads = true,/&\n\1.computeDerivativeGroupLinear = true,/' src/gallium/frontends/lavapipe/lvp_device.c
-            echo "patched:"; grep -n "computeDerivativeGroup" src/gallium/frontends/lavapipe/lvp_device.c
-          fi
+          echo "--- before"
+          grep -rn "multiviewMeshShader" src/gallium/frontends/lavapipe/ | head
+          grep -rn "define MAX_SETS\|maxBoundDescriptorSets" src/gallium/frontends/lavapipe/ | head
+          sed -i 's/\.multiviewMeshShader *= *false/.multiviewMeshShader = true/' src/gallium/frontends/lavapipe/lvp_device.c
+          sed -i 's/#define MAX_SETS *8/#define MAX_SETS 12/' src/gallium/frontends/lavapipe/lvp_private.h
+          echo "--- after"
+          grep -rn "multiviewMeshShader" src/gallium/frontends/lavapipe/ | head
+          grep -rn "define MAX_SETS\|maxBoundDescriptorSets" src/gallium/frontends/lavapipe/ | head
+
       - name: Newer glslang (Mesa needs >= 12.2, Ubuntu 22.04 has 11)
         env:
           GH_TOKEN: ${{ github.token }}
