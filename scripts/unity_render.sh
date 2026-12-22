@@ -6,7 +6,7 @@ LC=$(find $ED -type f -name Unity.Licensing.Client | head -1)
 redact() { sed -uE 's/[A-Z0-9]{2}(-[A-Z0-9]{4}){5}/SERIAL-REDACTED/g; s/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/EMAIL-REDACTED/g; s/Seat ID: .*/Seat ID: REDACTED/'; }
 apt-get update -qq >/dev/null 2>&1
 apt-get install -y -qq xvfb xauth libvulkan1 mesa-vulkan-drivers vulkan-tools >/dev/null 2>&1 || echo "apt install failed"
-vulkaninfo --summary 2>/dev/null | grep -E "deviceName|driverInfo"
+vulkaninfo --summary 2>/dev/null | grep -E "deviceName|driverInfo|apiVersion"
 "$LC" --activate-all --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" --include-personal 2>&1 | redact | tail -6
 unset UNITY_EMAIL UNITY_PASSWORD
 run() { # name method
@@ -17,6 +17,7 @@ run() { # name method
 }
 run setup Shot.Setup
 run render Shot.Render
+echo "== graphics init"; grep -aiE "GfxDevice|Vulkan|SHOT|Renderer:|Version:|OpenGL|llvmpipe|Initialize engine|graphics device|-force" /out/render.log | grep -vE "Start importing|^ *at " | awk '!s[$0]++' | head -40 | cut -c1-220
 [ -f /out/unity_hdrp.png ] || { echo "== render log tail"; tail -40 /out/render.log | redact | cut -c1-220; }
 echo "== licensing client return options"
 "$LC" --help 2>&1 | grep -iE "return|deactiv" | redact

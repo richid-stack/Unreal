@@ -35,9 +35,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           [ -f out/unity_hdrp.png ] || { echo "no screenshot"; exit 1; }
-          cp out/unity_hdrp.png /tmp/
+          git fetch --depth=1 origin results
+          git worktree add -q /tmp/res FETCH_HEAD
+          mkdir -p /tmp/res/shots && cp out/unity_hdrp.png /tmp/res/shots/
+          cd /tmp/res
           git config user.name bot; git config user.email bot@users.noreply.github.com
-          git fetch --depth=1 origin results && git checkout -q FETCH_HEAD -b results || git checkout -q --orphan results
-          mkdir -p shots; cp /tmp/unity_hdrp.png shots/
           git add -f shots/unity_hdrp.png; git commit -q -m "Unity HDRP render" || exit 0
           git push -q origin HEAD:results
