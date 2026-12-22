@@ -27,7 +27,7 @@ jobs:
           TAG=$(curl -fsS "https://hub.docker.com/v2/repositories/unityci/editor/tags?page_size=100&name=ubuntu-6000.7" | jq -r '.results[].name' | grep -E '^ubuntu-6000\.7\.[0-9]+f[0-9]+-base-[0-9]+$' | sort -V | tail -1)
           [ -n "$TAG" ] || { echo "no 6.7 image"; exit 1; }
           IMG="unityci/editor:$TAG"; echo "IMAGE $IMG"
-          docker run --rm -e PROJECT=unity-urp -e SETUP=UrpStreet.Setup -e METHOD=UrpStreet.Render -e UNITY_EMAIL -e UNITY_PASSWORD -v "$PWD:/work" -v "$PWD/out:/out" "$IMG" bash /work/scripts/unity_render.sh
+          docker run --rm --shm-size=4g -e PROJECT=unity-urp -e SETUP=UrpStreet.Setup -e METHOD=UrpStreet.Render -e UNITY_EMAIL -e UNITY_PASSWORD -v "$PWD:/work" -v "$PWD/out:/out" "$IMG" bash /work/scripts/unity_render.sh
           ls -la out
       - uses: actions/cache/save@v4
         if: always()
