@@ -47,6 +47,7 @@ if not asset.does_asset_exist(base_path):
     mel.connect_material_property(col, "", unreal.MaterialProperty.MP_BASE_COLOR)
     mel.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
     mel.connect_material_property(metal, "", unreal.MaterialProperty.MP_METALLIC)
+    base.set_editor_property("used_with_nanite", True)
     mel.recompile_material(base)
     asset.save_loaded_asset(base)
 parent = asset.load_asset(base_path)
