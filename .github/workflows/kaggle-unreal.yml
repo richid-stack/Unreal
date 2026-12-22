@@ -74,13 +74,18 @@ jobs:
           mkdir -p out && kaggle kernels output "$SLUG" -p out || true
           cat out/report.txt || true
           ls -la out
-      - name: Commit screenshot to results branch
+      - name: Commit screenshot and logs to results branch
+        env:
+          GHCR_PAT: ${{ secrets.GHCR_PAT }}
         run: |
-          shopt -s nullglob; files=(out/*.png); [ ${#files[@]} -gt 0 ] || { echo "no screenshot"; exit 0; }
+          [ -d out ] && [ -n "$(ls out)" ] || { echo "nothing downloaded"; exit 0; }
+          # never publish the token
+          python3 -c "import os,glob;t=os.environ['GHCR_PAT'].strip().encode();[open(f,'wb').write(d.replace(t,b'***')) for f in glob.glob('out/*') for d in [open(f,'rb').read()]]"
           git config user.name github-actions; git config user.email actions@users.noreply.github.com
-          git fetch origin results && git worktree add ../res origin/results
-          mkdir -p ../res/shots && cp out/*.png ../res/shots/
-          cd ../res && git add shots && git commit -m "Unreal Kaggle render ${{ github.run_id }}" && git push origin HEAD:results
+          git fetch origin results && git worktree add ../res FETCH_HEAD
+          mkdir -p ../res/shots ../res/logs && cp out/*.png ../res/shots/ 2>/dev/null || true
+          cp out/*.log out/report.txt ../res/logs/ 2>/dev/null || true
+          cd ../res && git add shots logs && git commit -m "Unreal Kaggle output ${{ github.run_id }}" && git push origin HEAD:results
       - uses: actions/upload-artifact@v4
         if: always()
         with:
