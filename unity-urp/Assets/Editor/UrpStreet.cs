@@ -1,0 +1,363 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+public static class UrpStreet
+{
+    static Texture2D Tex(string path, bool normal = false, bool linear = false, bool readable = false)
+    {
+        if (!File.Exists(path)) return null;
+        var imp = AssetImporter.GetAtPath(path) as TextureImporter;
+        if (imp != null)
+        {
+            imp.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
+            imp.sRGBTexture = !(linear || normal);
+            imp.isReadable = readable;
+            imp.maxTextureSize = 2048;
+            imp.anisoLevel = 8;
+            imp.SaveAndReimport();
+        }
+        return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+    }
+
+    // HDRP mask map: R metallic, G occlusion, A smoothness.
+    static Texture2D Mask(string name, Texture2D ao, Texture2D rough, Texture2D arm)
+    {
+        var src = arm ? arm : rough;
+        if (!src) return null;
+        int w = src.width, h = src.height;
+        var outp = new Texture2D(w, h, TextureFormat.RGBA32, false, true);
+        var px = new Color[w * h];
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                float u = (x + 0.5f) / w, v = (y + 0.5f) / h;
+                if (arm) { var c = arm.GetPixelBilinear(u, v); px[y * w + x] = new Color(c.b, c.r, 1, 1 - c.g); }
+                else px[y * w + x] = new Color(0, ao ? ao.GetPixelBilinear(u, v).r : 1, 1, 1 - rough.GetPixelBilinear(u, v).r);
+            }
+        outp.SetPixels(px);
+        var path = "Assets/PH/mask_" + name + ".png";
+        File.WriteAllBytes(path, outp.EncodeToPNG());
+        AssetDatabase.ImportAsset(path);
+        return Tex(path, false, true);
+    }
+
+    static Material Lit(string name, Color color, float metal, float smooth, Texture2D diff = null, Texture2D nor = null, Texture2D mask = null)
+    {
+        var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = name };
+        m.SetColor("_BaseColor", color);
+        m.SetFloat("_Metallic", metal);
+        m.SetFloat("_Smoothness", smooth);
+        if (diff) m.SetTexture("_BaseMap", diff);
+        if (nor) { m.SetTexture("_BumpMap", nor); m.EnableKeyword("_NORMALMAP"); }
+        if (mask)
+        {
+            m.SetTexture("_MetallicGlossMap", mask); m.EnableKeyword("_METALLICSPECGLOSSMAP");
+            m.SetTexture("_OcclusionMap", mask); m.EnableKeyword("_OCCLUSIONMAP");
+            m.SetFloat("_Smoothness", 1f);
+        }
+        AssetDatabase.CreateAsset(m, "Assets/PH/m_" + name + ".mat");
+        return m;
+    }
+
+    static Material Surface(string role, Color tint)
+    {
+        var p = "Assets/PH/tex/" + role + "_";
+        var mask = Mask(role, Tex(p + "ao.jpg", false, true, true), Tex(p + "rough.jpg", false, true, true), null);
+        return Lit(role, tint, 0, 0.3f, Tex(p + "diff.jpg"), Tex(p + "nor.jpg", true), mask);
+    }
+
+    static int meshId;
+
+    // Box with UVs in metres, so textures keep their real size on every face.
+    static GameObject Box(Vector3 center, Vector3 size, Material mat, float tile = 2f)
+    {
+        var v = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
+        var h = size / 2;
+        void Face(Vector3 n, Vector3 right, Vector3 up, float w, float hh)
+        {
+            var c = Vector3.Scale(n, h);
+            var r = right * (w / 2); var u = up * (hh / 2);
+            int i = v.Count;
+            v.Add(c - r - u); v.Add(c - r + u); v.Add(c + r + u); v.Add(c + r - u);
+            uv.Add(new Vector2(0, 0)); uv.Add(new Vector2(0, hh / tile)); uv.Add(new Vector2(w / tile, hh / tile)); uv.Add(new Vector2(w / tile, 0));
+            t.AddRange(new[] { i, i + 1, i + 2, i, i + 2, i + 3 });
+        }
+        Face(Vector3.back, Vector3.right, Vector3.up, size.x, size.y);
+        Face(Vector3.forward, Vector3.left, Vector3.up, size.x, size.y);
+        Face(Vector3.left, Vector3.back, Vector3.up, size.z, size.y);
+        Face(Vector3.right, Vector3.forward, Vector3.up, size.z, size.y);
+        Face(Vector3.up, Vector3.right, Vector3.forward, size.x, size.z);
+        Face(Vector3.down, Vector3.right, Vector3.back, size.x, size.z);
+        var mesh = new Mesh { name = "box" + meshId };
+        mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetTriangles(t, 0);
+        mesh.RecalculateNormals(); mesh.RecalculateTangents(); mesh.RecalculateBounds();
+        Unwrapping.GenerateSecondaryUVSet(mesh);
+        mesh.vertexBufferTarget |= GraphicsBuffer.Target.Raw; mesh.indexBufferTarget |= GraphicsBuffer.Target.Raw;
+        AssetDatabase.CreateAsset(mesh, "Assets/PH/box" + (meshId++) + ".asset");
+        var g = new GameObject("box");
+        g.transform.position = center;
+        g.AddComponent<MeshFilter>().sharedMesh = mesh;
+        g.AddComponent<MeshRenderer>().sharedMaterial = mat;
+        GameObjectUtility.SetStaticEditorFlags(g, StaticEditorFlags.ContributeGI | StaticEditorFlags.ReflectionProbeStatic);
+        return g;
+    }
+
+    // A building whose street face looks along `face`; windows, frames, sills and a ledge are real geometry.
+    static void Building(Vector3 origin, Vector3 along, Vector3 face, float width, float height, Material wall, Material glass, Material frame, Material trim)
+    {
+        Vector3 S(float w, float h, float d) => new Vector3(Mathf.Abs(along.x) * w + Mathf.Abs(face.x) * d, h, Mathf.Abs(along.z) * w + Mathf.Abs(face.z) * d);
+        Vector3 P(float a, float y, float out_) => origin + along * a + Vector3.up * y + face * out_;
+        Box(P(width / 2, height / 2, -2f), S(width, height, 4f), wall);
+        Box(P(width / 2, height + 0.15f, 0.05f), S(width + 0.3f, 0.3f, 0.4f), trim);
+        Box(P(width / 2, 3.35f, 0.1f), S(width, 0.22f, 0.25f), trim);
+        for (float a = 1.3f; a < width - 0.8f; a += 2.2f)
+        {
+            for (float y = 4.9f; y < height - 1f; y += 2.7f)
+            {
+                Box(P(a, y, 0.01f), S(1.15f, 1.65f, 0.06f), frame);
+                Box(P(a, y, 0.05f), S(0.98f, 1.48f, 0.04f), glass);
+                Box(P(a, y, 0.08f), S(0.05f, 1.48f, 0.04f), frame);
+                Box(P(a, y - 0.92f, 0.1f), S(1.35f, 0.12f, 0.24f), trim);
+            }
+            Box(P(a, 1.55f, 0.02f), S(1.7f, 2.5f, 0.08f), frame);
+            Box(P(a, 1.62f, 0.07f), S(1.5f, 2.2f, 0.04f), glass);
+            Box(P(a, 2.98f, 0.55f), S(1.9f, 0.1f, 1.0f), ((int)(a * 3 + width)) % 2 == 0 ? awningA : awningB);
+        }
+        for (float a = 1.3f; a < width - 0.8f; a += 2.2f)
+        {
+            int k = (int)(a * 7 + height * 3);
+            if (k % 3 == 0) Box(P(a, 4.9f + 2.7f * (k % 2), 0.075f), S(0.9f, 1.4f, 0.005f), lit);
+            if (k % 4 == 1) Box(P(a, 4.9f - 1.15f, 0.22f), S(0.8f, 0.45f, 0.4f), metalBox);
+        }
+        Box(P(0.25f, height / 2, 0.1f), S(0.12f, height, 0.12f), metalBox);
+        Box(P(width - 0.25f, height / 2, 0.1f), S(0.12f, height, 0.12f), metalBox);
+        Box(P(width / 2, 0.18f, 0.06f), S(width, 0.36f, 0.14f), grime);
+        for (float a = 2f; a < width - 2f; a += 4.5f) Box(P(a, height + 0.8f, -1.5f), S(1.4f, 1.0f, 1.2f), metalBox);
+    }
+
+    static Material awningA, awningB, lit, metalBox, grime;
+
+    static void Props(string role, Vector3 pos, float yaw)
+    {
+        var dir = "Assets/PH/models/" + role;
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(dir + "/" + role + ".fbx");
+        if (!prefab) { Debug.Log("SHOT missing model " + role); return; }
+        var g = UnityEngine.Object.Instantiate(prefab);
+        g.transform.rotation = Quaternion.Euler(0, yaw, 0) * prefab.transform.rotation;
+        var files = Directory.Exists(dir + "/textures") ? Directory.GetFiles(dir + "/textures").Where(f => !f.EndsWith(".meta")).ToArray() : new string[0];
+        foreach (var r in g.GetComponentsInChildren<Renderer>())
+        {
+            var mats = r.sharedMaterials;
+            for (int i = 0; i < mats.Length; i++)
+            {
+                var key = mats[i] ? mats[i].name.ToLower() : "";
+                string Find(string kind) =>
+                    files.FirstOrDefault(f => key.Length > 0 && Path.GetFileName(f).ToLower().StartsWith(key + "_" + kind))
+                    ?? files.FirstOrDefault(f => Path.GetFileName(f).ToLower().Contains("_" + kind));
+                var d = Find("diff"); var n = Find("nor_gl"); var arm = Find("arm"); var ro = Find("rough");
+                var tag = role + "_" + i + "_" + key.Replace("/", "_");
+                var path = "Assets/PH/m_" + tag + ".mat";
+                var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (!m)
+                    m = Lit(tag, Color.white, 0, 0.4f, d != null ? Tex(d) : null, n != null ? Tex(n, true) : null,
+                            Mask(tag, null, ro != null ? Tex(ro, false, true, true) : null, arm != null ? Tex(arm, false, true, true) : null));
+                mats[i] = m;
+            }
+            r.sharedMaterials = mats;
+        }
+        var rs = g.GetComponentsInChildren<Renderer>();
+        var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
+        g.transform.position += new Vector3(pos.x - b.center.x, pos.y - b.min.y, pos.z - b.center.z);
+        Debug.Log("SHOT model " + role + " size " + b.size);
+    }
+
+    static void Snap(Camera cam, string name, int frames)
+    {
+        var rt = new RenderTexture(1280, 720, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+        cam.targetTexture = rt;
+        for (int i = 0; i < frames; i++) cam.Render();
+        RenderTexture.active = rt;
+        var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false);
+        tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); tex.Apply();
+        File.WriteAllBytes("/out/" + name + ".png", tex.EncodeToPNG());
+        RenderTexture.active = null; cam.targetTexture = null;
+        Debug.Log("SHOT saved " + name);
+    }
+
+    static UniversalRendererData Renderer_() => AssetDatabase.LoadAssetAtPath<UniversalRendererData>("Assets/Renderer.asset");
+
+    static bool AddFeature(string match)
+    {
+        var type = TypeCache.GetTypesDerivedFrom<ScriptableRendererFeature>().FirstOrDefault(x => !x.IsAbstract && x.Name.Contains(match));
+        if (type == null) { Debug.Log("SHOT no renderer feature like " + match); return false; }
+        var data = Renderer_();
+        var f = (ScriptableRendererFeature)ScriptableObject.CreateInstance(type);
+        f.name = type.Name;
+        AssetDatabase.AddObjectToAsset(f, data);
+        data.rendererFeatures.Add(f);
+        AssetDatabase.TryGetGUIDAndLocalFileIdentifier(f, out string _, out long id);
+        var so = new SerializedObject(data); so.Update();
+        var map = so.FindProperty("m_RendererFeatureMap");
+        if (map != null) { map.arraySize = data.rendererFeatures.Count; map.GetArrayElementAtIndex(map.arraySize - 1).longValue = id; so.ApplyModifiedProperties(); }
+        data.SetDirty(); EditorUtility.SetDirty(data); AssetDatabase.SaveAssets();
+        Debug.Log("SHOT added feature " + type.FullName);
+        return true;
+    }
+
+    public static void Setup()
+    {
+        PlayerSettings.colorSpace = ColorSpace.Linear;
+        PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.StandaloneLinux64, false);
+        PlayerSettings.SetGraphicsAPIs(BuildTarget.StandaloneLinux64, new[] { GraphicsDeviceType.Vulkan });
+        var data = ScriptableObject.CreateInstance<UniversalRendererData>();
+        data.postProcessData = AssetDatabase.LoadAssetAtPath<PostProcessData>("Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData.asset");
+        AssetDatabase.CreateAsset(data, "Assets/Renderer.asset");
+        var rp = UniversalRenderPipelineAsset.Create(data);
+        AssetDatabase.CreateAsset(rp, "Assets/URP.asset");
+        var so = new SerializedObject(rp);
+        void Set(string n, int v) { var p = so.FindProperty(n); if (p == null) { Debug.Log("SHOT no field " + n); return; }
+            if (p.propertyType == SerializedPropertyType.Boolean) p.boolValue = v != 0; else if (p.propertyType == SerializedPropertyType.Float) p.floatValue = v; else p.intValue = v; }
+        Set("m_SupportsHDR", 1); Set("m_MSAA", 4); Set("m_ShadowDistance", 70); Set("m_ShadowCascadeCount", 4);
+        Set("m_MainLightShadowmapResolution", 4096); Set("m_SoftShadowsSupported", 1);
+        so.ApplyModifiedProperties();
+        GraphicsSettings.defaultRenderPipeline = rp;
+        QualitySettings.renderPipeline = rp;
+        AssetDatabase.SaveAssets();
+        Debug.Log("SHOT setup done");
+    }
+
+    public static void Render()
+    {
+        ShaderUtil.allowAsyncCompilation = false;
+        var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        AssetDatabase.Refresh();
+
+        var road = Surface("road", new Color(0.75f, 0.75f, 0.75f));
+        var walk = Surface("sidewalk", Color.white);
+        var brick = Surface("brick", Color.white);
+        var plaster = Surface("plaster", new Color(0.92f, 0.85f, 0.72f));
+        var glass = Lit("glass", new Color(0.22f, 0.27f, 0.32f), 0.92f, 0.96f);
+        var frame = Lit("frame", new Color(0.07f, 0.09f, 0.08f), 0.1f, 0.45f);
+        var trim = Lit("trim", new Color(0.55f, 0.53f, 0.48f), 0, 0.25f);
+        var paint = Lit("paint", new Color(0.75f, 0.74f, 0.68f), 0, 0.35f);
+        var yellow = Lit("yellow", new Color(0.8f, 0.55f, 0.05f), 0, 0.35f);
+        awningA = Lit("awningA", new Color(0.35f, 0.05f, 0.04f), 0, 0.2f);
+        awningB = Lit("awningB", new Color(0.05f, 0.2f, 0.14f), 0, 0.2f);
+        metalBox = Lit("metalbox", new Color(0.3f, 0.31f, 0.32f), 0.7f, 0.45f);
+        grime = Lit("grime", new Color(0.09f, 0.075f, 0.06f), 0, 0.1f);
+        lit = Lit("litwindow", new Color(0.2f, 0.14f, 0.07f), 0, 0.6f);
+        lit.EnableKeyword("_EMISSION"); lit.SetColor("_EmissionColor", new Color(0.9f, 0.62f, 0.3f) * 0.7f);
+
+        // Ground: roads, two sidewalks meeting at the corner, markings.
+        Box(new Vector3(0, -0.5f, 10), new Vector3(80, 1, 80), road, 4f);
+        Box(new Vector3(-10.5f, 0.075f, 14), new Vector3(13, 0.15f, 36), walk);
+        Box(new Vector3(8f, 0.075f, 20.5f), new Vector3(24, 0.15f, 23), walk);
+        for (float z = -8; z < 40; z += 4) Box(new Vector3(0, 0.003f, z), new Vector3(0.15f, 0.006f, 2.2f), yellow);
+        for (float x = -3.4f; x <= 3.4f; x += 1.1f) Box(new Vector3(x, 0.003f, 6.5f), new Vector3(0.55f, 0.006f, 3f), paint);
+
+        Building(new Vector3(-9, 0.15f, 2), Vector3.forward, Vector3.right, 14, 11.5f, brick, glass, frame, trim);
+        Building(new Vector3(-9, 0.15f, 17), Vector3.forward, Vector3.right, 14, 9f, plaster, glass, frame, trim);
+        Building(new Vector3(5, 0.15f, 13), Vector3.right, Vector3.back, 13, 10f, plaster, glass, frame, trim);
+        Building(new Vector3(19, 0.15f, 13), Vector3.right, Vector3.back, 10, 13f, brick, glass, frame, trim);
+        Building(new Vector3(-9, 0.15f, 42), Vector3.right, Vector3.back, 26, 14f, brick, glass, frame, trim);
+
+        Props("lamp", new Vector3(-4.7f, 0.15f, 4), 90);
+        Props("lamp", new Vector3(-4.7f, 0.15f, 18), 90);
+        Props("lamp", new Vector3(6, 0.15f, 9.8f), 180);
+        Props("hydrant", new Vector3(-4.8f, 0.15f, 1.5f), 0);
+        Props("bench", new Vector3(-7.8f, 0.15f, 7), 90);
+        Props("trash", new Vector3(-7.8f, 0.15f, 9.2f), 0);
+        Props("barrel", new Vector3(6.2f, 0.15f, 12.2f), 20);
+        Props("barrel", new Vector3(7.0f, 0.15f, 12.4f), 70);
+        Props("crate", new Vector3(8.2f, 0.15f, 12.2f), 15);
+        Props("car", new Vector3(-2.6f, 0f, 13f), 0);
+
+        var sun = new GameObject("Sun").AddComponent<Light>();
+        sun.type = LightType.Directional;
+        sun.intensity = 2.2f;
+        sun.color = new Color(1f, 0.89f, 0.72f);
+        sun.shadows = LightShadows.Soft;
+        sun.lightmapBakeType = LightmapBakeType.Mixed;
+        sun.transform.rotation = Quaternion.Euler(34, -48, 0);
+
+        const string hdri = "Assets/PH/sky/sky.hdr";
+        var imp = (TextureImporter)AssetImporter.GetAtPath(hdri);
+        imp.textureShape = TextureImporterShape.TextureCube; imp.maxTextureSize = 2048; imp.SaveAndReimport();
+        var skyMat = new Material(Shader.Find("Skybox/Cubemap"));
+        skyMat.SetTexture("_Tex", AssetDatabase.LoadAssetAtPath<Cubemap>(hdri));
+        AssetDatabase.CreateAsset(skyMat, "Assets/PH/skybox.mat");
+        RenderSettings.skybox = skyMat;
+        RenderSettings.sun = sun;
+        RenderSettings.ambientMode = AmbientMode.Skybox;
+        RenderSettings.fog = true; RenderSettings.fogMode = FogMode.ExponentialSquared;
+        RenderSettings.fogDensity = 0.006f; RenderSettings.fogColor = new Color(0.66f, 0.72f, 0.78f);
+        DynamicGI.UpdateEnvironment();
+
+        var probe = new GameObject("Probe").AddComponent<ReflectionProbe>();
+        probe.transform.position = new Vector3(0, 3, 8);
+        probe.size = new Vector3(60, 30, 80); probe.boxProjection = true; probe.resolution = 512;
+
+        var profile = ScriptableObject.CreateInstance<VolumeProfile>();
+        AssetDatabase.CreateAsset(profile, "Assets/PH/volume.asset");
+        T Add<T>() where T : VolumeComponent { var c = profile.Add<T>(false); c.name = typeof(T).Name; AssetDatabase.AddObjectToAsset(c, profile); return c; }
+        Add<Tonemapping>().mode.Override(TonemappingMode.ACES);
+        Add<Bloom>().intensity.Override(0.25f);
+        var grade = Add<ColorAdjustments>(); grade.postExposure.Override(0.25f); grade.contrast.Override(8f);
+        Add<Vignette>().intensity.Override(0.2f);
+        AssetDatabase.SaveAssets();
+        var vol = new GameObject("Volume").AddComponent<Volume>();
+        vol.isGlobal = true; vol.sharedProfile = profile;
+
+        AddFeature("ScreenSpaceAmbientOcclusion");
+
+        var cam = new GameObject("Cam").AddComponent<Camera>();
+        var cd = cam.GetUniversalAdditionalCameraData();
+        cd.renderPostProcessing = true;
+        cam.allowHDR = true;
+        cam.transform.position = new Vector3(2.2f, 2.3f, -6.5f);
+        cam.transform.rotation = Quaternion.Euler(-3, -17, 0);
+        cam.fieldOfView = 55;
+
+        foreach (var mf in UnityEngine.Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None))
+            if (mf.sharedMesh) { mf.sharedMesh.vertexBufferTarget |= GraphicsBuffer.Target.Raw; mf.sharedMesh.indexBufferTarget |= GraphicsBuffer.Target.Raw; }
+
+        Snap(cam, "street_urp", 6);
+
+        try
+        {
+            var ls = new LightingSettings
+            {
+                lightmapper = LightingSettings.Lightmapper.ProgressiveCPU,
+                bakedGI = true, realtimeGI = false,
+                mixedBakeMode = MixedLightingMode.IndirectOnly,
+                lightmapResolution = 8, lightmapMaxSize = 1024,
+                directSampleCount = 16, indirectSampleCount = 128, environmentSampleCount = 128, maxBounces = 3
+            };
+            EditorSceneManager.SaveScene(scene, "Assets/PH/street.unity");
+            Lightmapping.lightingSettings = ls;
+            bool ok = Lightmapping.Bake();
+            Debug.Log("SHOT bake ok=" + ok + " maps=" + LightmapSettings.lightmaps.Length);
+            if (ok) Snap(cam, "street_urp_baked", 6);
+        }
+        catch (Exception e) { Debug.Log("SHOT bake failed: " + e.Message); }
+
+        try
+        {
+            var vt = TypeCache.GetTypesDerivedFrom<VolumeComponent>().FirstOrDefault(x => x.Name.Contains("SurfaceCache"));
+            if (vt != null && AddFeature("SurfaceCache"))
+            {
+                var c = profile.Add(vt, true); c.name = vt.Name; AssetDatabase.AddObjectToAsset(c, profile); AssetDatabase.SaveAssets();
+                Snap(cam, "street_urp_scgi", 80);
+            }
+            else Debug.Log("SHOT surface cache GI types not found");
+        }
+        catch (Exception e) { Debug.Log("SHOT surface cache failed: " + e); }
+    }
+}

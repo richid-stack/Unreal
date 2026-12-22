@@ -15,14 +15,14 @@ vulkaninfo --summary 2>/dev/null | grep -E "deviceName|driverInfo|apiVersion"
 unset UNITY_EMAIL UNITY_PASSWORD
 run() { # name method
   echo "== $1 $(date -u +%T)"
-  timeout 3600 xvfb-run -a -s "-screen 0 1280x720x24" $ED/Unity -batchmode -quit -force-vulkan -projectPath /work/unity -executeMethod "$2" -logFile /out/$1.log
+  timeout 3600 xvfb-run -a -s "-screen 0 1280x720x24" $ED/Unity -batchmode -quit -force-vulkan -projectPath /work/${PROJECT:-unity} -executeMethod "$2" -logFile /out/$1.log
   echo "$1 exit: $? $(date -u +%T)"
   grep -aE "SHOT |error CS|Exception|Caught fatal|SIGSEGV|Vulkan.*(fail|rror)|Unsupported|not supported" /out/$1.log | grep -v "^ *at " | awk '!s[$0]++' | redact | head -30
 }
-run setup Shot.Setup
-run render Street.Render
-[ -f /out/street.png ] || { echo "== render log tail"; tail -40 /out/render.log | redact | cut -c1-220; }
+run setup ${SETUP:-Shot.Setup}
+run render ${METHOD:-Street.Render}
+ls /out/street*.png >/dev/null 2>&1 || { echo "== render log tail"; tail -40 /out/render.log | redact | cut -c1-220; }
 echo "== licensing client return options"
 "$LC" --help 2>&1 | grep -iE "return|deactiv" | redact
 "$LC" --return-ulf 2>&1 | redact | tail -2
-chmod -R a+rwX /out /work/unity
+chmod -R a+rwX /out /work/${PROJECT:-unity}

@@ -2,7 +2,8 @@
 import json, os, sys, urllib.request
 
 API = "https://api.polyhaven.com"
-OUT = "unity/Assets/PH"
+URP = len(sys.argv) > 1
+OUT = (sys.argv[1] if URP else "unity/Assets/PH")
 
 def get(url):
     req = urllib.request.Request(url, headers={"User-Agent": "richid-stack-unity-test/1.0"})
@@ -41,7 +42,8 @@ for role, wanted, words in [
     print("texture", role, "=", a)
 
 sky = assets("hdris")
-a = pick(sky, ["urban_street_01", "potsdamer_platz"], ["urban", "clear"]) or pick(sky, [], ["urban"])
+a = (pick(sky, ["kloofendal_48d_partly_cloudy_puresky"], ["puresky"]) if URP else
+     pick(sky, ["urban_street_01", "potsdamer_platz"], ["urban", "clear"]) or pick(sky, [], ["urban"]))
 f = json.loads(get(f"{API}/files/{a}"))
 save(f["hdri"]["2k"]["hdr"]["url"], f"{OUT}/sky/sky.hdr")
 print("sky =", a)
@@ -49,7 +51,9 @@ print("sky =", a)
 mod = assets("models")
 for role, words in [("lamp", ["street", "lamp"]), ("hydrant", ["hydrant"]), ("bench", ["bench"]),
                     ("barrel", ["barrel"]), ("trash", ["trash"]), ("bollard", ["barrier"]), ("crate", ["crate"])]:
-    a = pick(mod, [], words)
+    if URP and role == "bollard":
+        role, words = "car", ["covered", "car"]
+    a = pick(mod, ["covered_car"] if role == "car" else [], words)
     if not a:
         print("no model for", role); continue
     f = json.loads(get(f"{API}/files/{a}"))
