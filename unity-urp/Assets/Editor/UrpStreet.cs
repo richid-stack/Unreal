@@ -366,7 +366,11 @@ public static class UrpStreet
                 var it = new SerializedObject(Renderer_().rendererFeatures.First(x => x.GetType() == ft)).GetIterator();
                 while (it.NextVisible(true)) Debug.Log("SHOT scgi feature field " + it.propertyPath + " " + it.propertyType);
                 Debug.Log("SHOT compute=" + SystemInfo.supportsComputeShaders + " rayquery=" + SystemInfo.supportsRayTracing);
-                Snap(cam, "street_urp_scgi", 80);
+                Snap(cam, "street_urp_scgi", 300);
+                // Bounce light has less sky fill than the baked version, so lift exposure to compare fairly.
+                VolumeProfile vp2 = profile;
+                if (vp2.TryGet(out ColorAdjustments ca)) ca.postExposure.Override(0.9f);
+                Snap(cam, "street_urp_scgi_bright", 60);
             }
             else Debug.Log("SHOT surface cache GI types not found");
         }
