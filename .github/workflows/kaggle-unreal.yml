@@ -1,0 +1,89 @@
+name: Unreal render on Kaggle GPU
+
+# Fills the GHCR token into kaggle/unreal_job.py and pushes it as a PRIVATE Kaggle kernel (approved by the repo owner).
+# Secrets: KAGGLE_API_TOKEN, GHCR_PAT (read:packages only), optional KAGGLE_USERNAME.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "run = start a new Kaggle run; collect = only wait for and download the run already there"
+        default: "run"
+        type: choice
+        options: [run, collect]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kaggle-unreal
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    env:
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q kaggle six
+      - name: Check secrets and find the Kaggle user
+        env:
+          NAME: ${{ secrets.KAGGLE_USERNAME }}
+        run: |
+          [ -n "$KAGGLE_API_TOKEN" ] || { echo "::error::Missing secret KAGGLE_API_TOKEN"; exit 1; }
+          u="$NAME"; [ -n "$u" ] || u=$(kaggle config view 2>/dev/null | sed -n 's/^- username: //p' | head -1)
+          [ -n "$u" ] && [ "$u" != None ] || { echo "::error::Cannot read the Kaggle username; add secret KAGGLE_USERNAME"; exit 1; }
+          echo "KUSER=$u" >> "$GITHUB_ENV"; echo "SLUG=$u/unreal-render" >> "$GITHUB_ENV"
+      - name: Start the Kaggle run
+        if: inputs.mode == 'run'
+        env:
+          GHCR_PAT: ${{ secrets.GHCR_PAT }}
+          GHUSER: ${{ github.repository_owner }}
+        run: |
+          [ -n "$GHCR_PAT" ] || { echo "::error::Missing secret GHCR_PAT"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/k"
+          tar czf "$RUNNER_TEMP/payload.tgz" project scripts/scene.py
+          python3 - <<'PY'
+          import base64, json, os
+          t = os.environ["RUNNER_TEMP"]
+          src = open("kaggle/unreal_job.py").read()
+          src = (src.replace("__TOKEN__", os.environ["GHCR_PAT"].strip()).replace("__GHUSER__", os.environ["GHUSER"])
+                    .replace("__PAYLOAD__", base64.b64encode(open(t + "/payload.tgz", "rb").read()).decode()))
+          compile(src.replace(os.environ["GHCR_PAT"].strip(), "x"), "job", "exec")
+          open(t + "/k/job.py", "w").write(src)
+          json.dump({"id": os.environ["SLUG"], "title": "unreal-render", "code_file": "job.py", "language": "python",
+                     "kernel_type": "script", "is_private": True, "enable_gpu": True, "enable_internet": True},
+                    open(t + "/k/kernel-metadata.json", "w"))
+          PY
+          rc=0; kaggle kernels push -p "$RUNNER_TEMP/k" --accelerator NvidiaTeslaT4 -t 12600 > push.txt 2>&1 || rc=$?
+          rm -rf "$RUNNER_TEMP/k"; cat push.txt
+          [ $rc = 0 ] && ! grep -qi "error" push.txt
+          sleep 60
+      - name: Wait for it to finish
+        run: |
+          end=$(( $(date +%s) + 340*60 ))
+          while true; do
+            s=$(kaggle kernels status "$SLUG" 2>&1 || true); echo "$(date -u +%T) $s"
+            case "$s" in *COMPLETE*|*ERROR*|*CANCEL*) break;; esac
+            [ $(date +%s) -ge $end ] && { echo "Still not finished; run this workflow again with mode=collect"; exit 1; }
+            sleep 60
+          done
+      - name: Download output
+        run: |
+          mkdir -p out && kaggle kernels output "$SLUG" -p out || true
+          cat out/report.txt || true
+          ls -la out
+      - name: Commit screenshot to results branch
+        run: |
+          shopt -s nullglob; files=(out/*.png); [ ${#files[@]} -gt 0 ] || { echo "no screenshot"; exit 0; }
+          git config user.name github-actions; git config user.email actions@users.noreply.github.com
+          git fetch origin results && git worktree add ../res origin/results
+          mkdir -p ../res/shots && cp out/*.png ../res/shots/
+          cd ../res && git add shots && git commit -m "Unreal Kaggle render ${{ github.run_id }}" && git push origin HEAD:results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kaggle-unreal
+          path: out/
+          if-no-files-found: ignore
