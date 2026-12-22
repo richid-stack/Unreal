@@ -17,7 +17,10 @@ run() { # name method
 }
 run setup Shot.Setup
 run render Shot.Render
-echo "== graphics init"; grep -aiE "GfxDevice|Vulkan|SHOT|Renderer:|Version:|OpenGL|llvmpipe|Initialize engine|graphics device|-force" /out/render.log | grep -vE "Start importing|^ *at " | awk '!s[$0]++' | head -40 | cut -c1-220
+echo "== graphics init"
+grep -a "SHOT " /out/render.log | head -30 | cut -c1-200
+grep -aiE "Vulkan PhysicalDevice|Selected|Renderer|Shader.*(not supported|unsupported|error)|Compute|Exception|NullReference|rror:|HDRP|High Definition|requires|Unsupported" /out/render.log | grep -vE "Start importing|^ *at |extensions: name|Loaded instance|All subshaders|cs:[0-9]+" | awk '!s[$0]++' | head -60 | cut -c1-240
+echo "== counts"; grep -ac "All subshaders removed" /out/setup.log /out/render.log
 [ -f /out/unity_hdrp.png ] || { echo "== render log tail"; tail -40 /out/render.log | redact | cut -c1-220; }
 echo "== licensing client return options"
 "$LC" --help 2>&1 | grep -iE "return|deactiv" | redact
