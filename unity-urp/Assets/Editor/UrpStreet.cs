@@ -219,6 +219,7 @@ public static class UrpStreet
         var data = ScriptableObject.CreateInstance<UniversalRendererData>();
         data.postProcessData = AssetDatabase.LoadAssetAtPath<PostProcessData>("Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData.asset");
         AssetDatabase.CreateAsset(data, "Assets/Renderer.asset");
+        data.renderingMode = RenderingMode.ForwardPlus;
         var rp = UniversalRenderPipelineAsset.Create(data);
         AssetDatabase.CreateAsset(rp, "Assets/URP.asset");
         var so = new SerializedObject(rp);
@@ -351,9 +352,17 @@ public static class UrpStreet
         try
         {
             var vt = TypeCache.GetTypesDerivedFrom<VolumeComponent>().FirstOrDefault(x => x.Name.Contains("SurfaceCache"));
+            // Drop the baked lightmaps first, so any bounce light in the next shots is from Surface Cache only.
+            Lightmapping.Clear(); LightmapSettings.lightmaps = new LightmapData[0];
+            Snap(cam, "street_urp_nogi", 6);
             if (vt != null && AddFeature("SurfaceCache"))
             {
                 var c = profile.Add(vt, true); c.name = vt.Name; AssetDatabase.AddObjectToAsset(c, profile); AssetDatabase.SaveAssets();
+                foreach (var f in vt.GetFields()) if (f.GetValue(c) is VolumeParameter vp) Debug.Log("SHOT scgi param " + f.Name + " = " + vp);
+                var ft = TypeCache.GetTypesDerivedFrom<ScriptableRendererFeature>().First(x => x.Name.Contains("SurfaceCache"));
+                var it = new SerializedObject(Renderer_().rendererFeatures.First(x => x.GetType() == ft)).GetIterator();
+                while (it.NextVisible(true)) Debug.Log("SHOT scgi feature field " + it.propertyPath + " " + it.propertyType);
+                Debug.Log("SHOT compute=" + SystemInfo.supportsComputeShaders + " rayquery=" + SystemInfo.supportsRayTracing);
                 Snap(cam, "street_urp_scgi", 80);
             }
             else Debug.Log("SHOT surface cache GI types not found");
