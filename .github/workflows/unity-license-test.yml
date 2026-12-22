@@ -1,0 +1,32 @@
+name: Unity license test
+on:
+  workflow_dispatch:
+    inputs:
+      image:
+        description: "unityci/editor image tag (empty = newest Unity 6 LTS base image)"
+        required: false
+        default: ""
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+      UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check secrets
+        run: |
+          [ -n "$UNITY_EMAIL" ] && [ -n "$UNITY_PASSWORD" ] || { echo "Add the UNITY_EMAIL and UNITY_PASSWORD repository secrets first."; exit 1; }
+      - name: Pick editor image
+        run: |
+          TAG="${{ inputs.image }}"
+          if [ -z "$TAG" ]; then
+            TAG=$(curl -fsS "https://hub.docker.com/v2/repositories/unityci/editor/tags?page_size=100&name=ubuntu-6000.3" \
+              | jq -r '.results[].name' | grep -E '^ubuntu-6000\.3\.[0-9]+f[0-9]+-base-[0-9]+$' | sort -V | tail -1)
+          fi
+          [ -n "$TAG" ] || { echo "no image tag found"; exit 1; }
+          echo "IMG=unityci/editor:$TAG" >> "$GITHUB_ENV"; echo "$TAG"
+      - name: Activate and test
+        run: |
+          docker run --rm -e UNITY_EMAIL -e UNITY_PASSWORD -v "$PWD/scripts:/s:ro" "$IMG" bash /s/unity_activate.sh
