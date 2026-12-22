@@ -20,6 +20,7 @@ run render Shot.Render
 echo "== graphics init"
 grep -a "SHOT " /out/render.log | head -30 | cut -c1-200
 grep -aiE "Vulkan PhysicalDevice|Selected|Renderer|Shader.*(not supported|unsupported|error)|Compute|Exception|NullReference|rror:|HDRP|High Definition|requires|Unsupported" /out/render.log | grep -vE "Start importing|^ *at |extensions: name|Loaded instance|All subshaders|cs:[0-9]+" | awk '!s[$0]++' | head -60 | cut -c1-240
+echo "== vulkan init"; awk '/Forcing GfxDevice/{f=1} /GLX Extensions|OpenGL Core|Renderer: /{if(f){print;exit}} f' /out/render.log | grep -vE "extensions: name|Loaded (instance|device) function" | head -60 | cut -c1-200
 echo "== counts"; grep -ac "All subshaders removed" /out/setup.log /out/render.log
 [ -f /out/unity_hdrp.png ] || { echo "== render log tail"; tail -40 /out/render.log | redact | cut -c1-220; }
 echo "== licensing client return options"
