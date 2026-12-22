@@ -231,6 +231,19 @@ public static class UrpStreet
         GraphicsSettings.defaultRenderPipeline = rp;
         QualitySettings.renderPipeline = rp;
         AssetDatabase.SaveAssets();
+        foreach (var file in new[] { "ProjectSettings/GraphicsSettings.asset", "ProjectSettings/ProjectSettings.asset" })
+        {
+            var ps = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath(file)[0]);
+            var it = ps.GetIterator();
+            while (it.Next(true))
+                if (it.propertyPath.ToLower().Contains("buffertarget"))
+                {
+                    Debug.Log("SHOT setting " + file + " " + it.propertyPath + " = " + it.intValue);
+                    it.intValue = (int)GraphicsBuffer.Target.Raw;
+                }
+            ps.ApplyModifiedPropertiesWithoutUndo();
+        }
+        AssetDatabase.SaveAssets();
         Debug.Log("SHOT setup done");
     }
 

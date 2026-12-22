@@ -21,6 +21,8 @@ run() { # name method
 }
 run setup ${SETUP:-Shot.Setup}
 run render ${METHOD:-Street.Render}
+echo "== setting logs"; grep -a "SHOT setting" /out/setup.log | head
+F=$(find /work/${PROJECT:-unity}/Library/PackageCache -name SurfaceCacheGIRendererFeature.cs 2>/dev/null | head -1); [ -n "$F" ] && grep -a -A18 "bool CheckMeshBufferTargetStatus" "$F" | sed 's/^/SRC /'
 echo "== surface cache messages"; grep -aiE "surface ?cache" /out/render.log | grep -vE "SHOT|^ *at |Start importing" | awk '!s[$0]++' | head -20 | cut -c1-250
 ls /out/street*.png >/dev/null 2>&1 || { echo "== render log tail"; tail -40 /out/render.log | redact | cut -c1-220; }
 echo "== licensing client return options"
