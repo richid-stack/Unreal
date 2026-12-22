@@ -6,6 +6,10 @@ LC=$(find $ED -type f -name Unity.Licensing.Client | head -1)
 redact() { sed -uE 's/[A-Z0-9]{2}(-[A-Z0-9]{4}){5}/SERIAL-REDACTED/g; s/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/EMAIL-REDACTED/g; s/Seat ID: .*/Seat ID: REDACTED/'; }
 apt-get update -qq >/dev/null 2>&1
 apt-get install -y -qq xvfb xauth libvulkan1 mesa-vulkan-drivers vulkan-tools >/dev/null 2>&1 || echo "apt install failed"
+apt-get install -y -qq gcc libc6-dev libvulkan-dev >/dev/null 2>&1 || echo "apt dev install failed"
+mkdir -p /tmp/vkl && gcc -shared -fPIC -O2 -o /tmp/vkl/libfakegpu.so /work/unity/vklayer/layer.c && cp /work/unity/vklayer/fakegpu.json /tmp/vkl/
+export VK_LAYER_PATH=/tmp/vkl VK_INSTANCE_LAYERS=VK_LAYER_fakegpu
+vulkaninfo --summary 2>/dev/null | grep deviceType
 vulkaninfo --summary 2>/dev/null | grep -E "deviceName|driverInfo|apiVersion"
 "$LC" --activate-all --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" --include-personal 2>&1 | redact | tail -6
 unset UNITY_EMAIL UNITY_PASSWORD
