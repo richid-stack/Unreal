@@ -119,10 +119,14 @@ def render(name, limit, extra=""):
     sh(f"grep -a -A30 -m1 'Fatal error' {log} | cut -c1-200; tail -8 {log} | cut -c1-200", show=4000)
     return bool(got)
 
-# Same session, so a retry reuses the download and the compiled shaders.
-# The GPU was lost inside Virtual Shadow Maps once; if it happens again, fall back to ordinary shadow maps.
-if not render("unreal_sm6", 3600):
-    if not render("unreal_sm6_retry", 2400):
-        render("unreal_sm6_no_vsm", 2400, "-dpcvars=r.Shadow.Virtual.Enable=0")
+# Three experiments against the VK_ERROR_DEVICE_LOST crash, in one session so the download and shaders are reused.
+# Every one runs, so we learn which setting matters.
+NOASYNC = "r.RDG.AsyncCompute=0,r.Vulkan.AllowAsyncCompute=0"
+render("sm6_noasync", 2700, f"-dpcvars={NOASYNC}")                      # Nanite + Lumen, no async compute
+render("sm6_nonanite", 2400, f"-dpcvars={NOASYNC},r.Nanite=0")          # Lumen without Nanite
+os.makedirs(f"{PROJ}/Config/Linux", exist_ok=True)
+open(f"{PROJ}/Config/Linux/LinuxEngine.ini", "w").write("[SF_VULKAN_SM6]\nBindlessResources=Disabled\nBindlessSamplers=Disabled\n")
+sh(f"chown -R ue4 {PROJ}/Config")
+render("sm6_nobindless", 2400, f"-dpcvars={NOASYNC}")                   # Nanite + Lumen, no bindless
 shutil.rmtree(f"{W}/ddc", ignore_errors=True)
 say("done")
