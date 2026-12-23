@@ -1,14 +1,14 @@
 [0s] $ nvidia-smi -L; df -h /tmp | tail -1 -> exit 0
-[0s] GPU 0: Tesla T4 (UUID: GPU-9bd34a8e-055a-b672-5e94-40daed43f48c)
-GPU 1: Tesla T4 (UUID: GPU-f046344f-6324-b886-94c8-caf133fe2963)
+[0s] GPU 0: Tesla T4 (UUID: GPU-a73d304d-66a0-096a-e6f1-603ea5fdc65e)
+GPU 1: Tesla T4 (UUID: GPU-7e767d4f-836c-d22c-a93c-e71d148eb1a3)
 overlay         8.0T  5.6T  2.5T  70% /
 
 [11s] $ apt-get update -qq >/dev/null 2>&1; apt-get install -y -qq libvulkan1 vulkan-tools libx11-6 libxext6 libegl1 libgl1 xvfb >/dev/null 2>&1; echo $? -> exit 0
 [11s] 0
 
-[11s] 29 layers, 19 GB compressed
-[11s] layer 1/29: 29 MB
-[12s] $ sha256sum /tmp/layer.bin -> exit 0
+[12s] 29 layers, 19 GB compressed
+[12s] layer 1/29: 29 MB
+[13s] $ sha256sum /tmp/layer.bin -> exit 0
 [13s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 2
 [13s] layer 2/29: 6 MB
 [14s] $ sha256sum /tmp/layer.bin -> exit 0
@@ -20,159 +20,319 @@ overlay         8.0T  5.6T  2.5T  70% /
 [15s] $ sha256sum /tmp/layer.bin -> exit 0
 [15s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 2
 [15s] layer 5/29: 125 MB
-[19s] $ sha256sum /tmp/layer.bin -> exit 0
+[18s] $ sha256sum /tmp/layer.bin -> exit 0
+[20s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 2
+[20s] layer 6/29: 0 MB
+[21s] $ sha256sum /tmp/layer.bin -> exit 0
 [21s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 2
-[21s] layer 6/29: 0 MB
-[22s] $ sha256sum /tmp/layer.bin -> exit 0
+[21s] layer 7/29: 15 MB
+[21s] $ sha256sum /tmp/layer.bin -> exit 0
 [22s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 2
-[22s] layer 7/29: 15 MB
-[23s] $ sha256sum /tmp/layer.bin -> exit 0
-[23s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 2
-[23s] layer 8/29: 143 MB
-[26s] $ sha256sum /tmp/layer.bin -> exit 0
+[22s] layer 8/29: 143 MB
+[24s] $ sha256sum /tmp/layer.bin -> exit 0
+[27s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 2
+[27s] layer 9/29: 38 MB
+[28s] $ sha256sum /tmp/layer.bin -> exit 0
 [29s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 2
-[29s] layer 9/29: 38 MB
+[29s] layer 10/29: 0 MB
+[30s] $ sha256sum /tmp/layer.bin -> exit 0
+[30s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 2
+[30s] layer 11/29: 0 MB
+[30s] $ sha256sum /tmp/layer.bin -> exit 0
+[30s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 2
+[30s] layer 12/29: 13 MB
+[31s] $ sha256sum /tmp/layer.bin -> exit 0
+[31s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 2
+[31s] layer 13/29: 5 MB
+[31s] $ sha256sum /tmp/layer.bin -> exit 0
+[32s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 2
+[32s] layer 14/29: 0 MB
 [32s] $ sha256sum /tmp/layer.bin -> exit 0
-[33s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 2
-[33s] layer 10/29: 0 MB
-[33s] $ sha256sum /tmp/layer.bin -> exit 0
-[33s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 2
-[33s] layer 11/29: 0 MB
+[32s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 2
+[32s] layer 15/29: 88 MB
 [34s] $ sha256sum /tmp/layer.bin -> exit 0
-[34s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 2
-[34s] layer 12/29: 13 MB
-[35s] $ sha256sum /tmp/layer.bin -> exit 0
-[35s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 2
-[35s] layer 13/29: 5 MB
-[36s] $ sha256sum /tmp/layer.bin -> exit 0
-[36s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 2
-[36s] layer 14/29: 0 MB
-[36s] $ sha256sum /tmp/layer.bin -> exit 0
-[36s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 2
-[36s] layer 15/29: 88 MB
-[38s] $ sha256sum /tmp/layer.bin -> exit 0
-[40s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 0
-[40s] layer 16/29: 4216 MB
-[159s] $ sha256sum /tmp/layer.bin -> exit 0
-[289s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 0
-[290s] layer 17/29: 543 MB
-[342s] $ sha256sum /tmp/layer.bin -> exit 0
-[353s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 0
-[353s] layer 18/29: 1440 MB
-[406s] $ sha256sum /tmp/layer.bin -> exit 0
-[432s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 0
-[433s] layer 19/29: 713 MB
-[475s] $ sha256sum /tmp/layer.bin -> exit 0
-[507s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 0
-[507s] layer 20/29: 10460 MB
-[833s] $ sha256sum /tmp/layer.bin -> exit 0
-[1063s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 0
-[1064s] layer 21/29: 652 MB
-[1092s] $ sha256sum /tmp/layer.bin -> exit 0
-[1117s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 0
-[1117s] layer 22/29: 1185 MB
-[1149s] $ sha256sum /tmp/layer.bin -> exit 0
-[1163s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 0
-[1164s] layer 23/29: 0 MB
-[1164s] $ sha256sum /tmp/layer.bin -> exit 0
-[1164s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 2
-[1164s] layer 24/29: 0 MB
-[1166s] $ sha256sum /tmp/layer.bin -> exit 0
-[1166s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 2
-[1166s] layer 25/29: 0 MB
-[1166s] $ sha256sum /tmp/layer.bin -> exit 0
-[1166s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 2
-[1166s] layer 26/29: 0 MB
-[1167s] $ sha256sum /tmp/layer.bin -> exit 0
-[1167s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 2
-[1167s] layer 27/29: 0 MB
-[1167s] $ sha256sum /tmp/layer.bin -> exit 0
-[1167s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 2
-[1167s] layer 28/29: 2 MB
-[1168s] $ sha256sum /tmp/layer.bin -> exit 0
-[1168s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 0
-[1168s] layer 29/29: 0 MB
-[1169s] $ sha256sum /tmp/layer.bin -> exit 0
-[1169s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 2
-[1171s] $ du -sh /tmp/ue; df -h /tmp | tail -1 -> exit 0
-[1171s] 46G	/tmp/ue
+[35s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 0
+[35s] layer 16/29: 4216 MB
+[113s] $ sha256sum /tmp/layer.bin -> exit 0
+[238s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 0
+[238s] layer 17/29: 543 MB
+[249s] $ sha256sum /tmp/layer.bin -> exit 0
+[260s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 0
+[260s] layer 18/29: 1440 MB
+[289s] $ sha256sum /tmp/layer.bin -> exit 0
+[320s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 0
+[320s] layer 19/29: 713 MB
+[333s] $ sha256sum /tmp/layer.bin -> exit 0
+[363s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 0
+[363s] layer 20/29: 10460 MB
+[537s] $ sha256sum /tmp/layer.bin -> exit 0
+[774s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 0
+[774s] layer 21/29: 652 MB
+[784s] $ sha256sum /tmp/layer.bin -> exit 0
+[806s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 0
+[806s] layer 22/29: 1185 MB
+[825s] $ sha256sum /tmp/layer.bin -> exit 0
+[837s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 0
+[837s] layer 23/29: 0 MB
+[838s] $ sha256sum /tmp/layer.bin -> exit 0
+[838s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 2
+[838s] layer 24/29: 0 MB
+[838s] $ sha256sum /tmp/layer.bin -> exit 0
+[838s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 2
+[838s] layer 25/29: 0 MB
+[838s] $ sha256sum /tmp/layer.bin -> exit 0
+[838s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 2
+[838s] layer 26/29: 0 MB
+[839s] $ sha256sum /tmp/layer.bin -> exit 0
+[839s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 2
+[839s] layer 27/29: 0 MB
+[839s] $ sha256sum /tmp/layer.bin -> exit 0
+[839s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 2
+[839s] layer 28/29: 2 MB
+[840s] $ sha256sum /tmp/layer.bin -> exit 0
+[840s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 0
+[840s] layer 29/29: 0 MB
+[840s] $ sha256sum /tmp/layer.bin -> exit 0
+[840s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -> exit 2
+[842s] $ du -sh /tmp/ue; df -h /tmp | tail -1 -> exit 0
+[842s] 46G	/tmp/ue
 overlay         8.0T  5.6T  2.4T  70% /
 
-[1171s] $ id ue4 >/dev/null 2>&1 || useradd -m ue4 -> exit 0
-[1174s] $ chown -R ue4 /tmp/ue /tmp/w -> exit 0
-[1175s] $ runuser -u ue4 -- env HOME=/home/ue4 XDG_RUNTIME_DIR=/tmp LD_LIBRARY_PATH=/usr/local/nvidia/lib64 VK_ICD_FILENAMES=/tmp/nv.json VK_DRIVER_FILES=/tmp/nv.json UE- -> exit 0
-[1175s] 	apiVersion         = 1.4.312
+[843s] $ id ue4 >/dev/null 2>&1 || useradd -m ue4 -> exit 0
+[846s] $ chown -R ue4 /tmp/ue /tmp/w -> exit 0
+[847s] $ runuser -u ue4 -- env HOME=/home/ue4 XDG_RUNTIME_DIR=/tmp LD_LIBRARY_PATH=/usr/local/nvidia/lib64 VK_ICD_FILENAMES=/tmp/nv.json VK_DRIVER_FILES=/tmp/nv.json UE- -> exit 0
+[847s] 	apiVersion         = 1.4.312
 	deviceName         = Tesla T4
 	apiVersion         = 1.4.312
 	deviceName         = Tesla T4
 
-[1176s] $ LD_LIBRARY_PATH=/usr/local/nvidia/lib64 ldd /tmp/ue/UnrealEngine/Engine/Binaries/Linux/UnrealEditor | grep 'not found' | head; true -> exit 0
-[1207s] $ runuser -u ue4 -- env HOME=/home/ue4 XDG_RUNTIME_DIR=/tmp LD_LIBRARY_PATH=/usr/local/nvidia/lib64 VK_ICD_FILENAMES=/tmp/nv.json VK_DRIVER_FILES=/tmp/nv.json UE- -> exit 0
-[1207s] $ grep -E 'SCENE:|Traceback|LogPython: Error|Fatal' /kaggle/working/scene_build.log | cut -c1-220 | tail -25; true -> exit 0
-[1207s] [2026.12.22-22.29.06:998][  0]LogPython: SCENE: new level created
-[2026.12.22-22.29.07:027][  0]LogPython: SCENE: nanite on for Cube (verify: True)
-[2026.12.22-22.29.07:048][  0]LogPython: SCENE: nanite on for Sphere (verify: True)
-[2026.12.22-22.29.07:060][  0]LogPython: SCENE: nanite on for Cylinder (verify: True)
-[2026.12.22-22.29.07:070][  0]LogPython: SCENE: nanite on for Cone (verify: True)
-[2026.12.22-22.29.07:130][  0]LogPython: SCENE: parent material: <Object '/Game/Materials/M_Solid.M_Solid' (0x55981403800) Class 'Material'>
-[2026.12.22-22.29.07:182][  0]LogPython: SCENE: post process set (Lumen GI + reflections)
-[2026.12.22-22.29.07:224][  0]LogPython: SCENE: SCENE_OK
+[848s] $ LD_LIBRARY_PATH=/usr/local/nvidia/lib64 ldd /tmp/ue/UnrealEngine/Engine/Binaries/Linux/UnrealEditor | grep 'not found' | head; true -> exit 0
+[875s] $ runuser -u ue4 -- env HOME=/home/ue4 XDG_RUNTIME_DIR=/tmp LD_LIBRARY_PATH=/usr/local/nvidia/lib64 VK_ICD_FILENAMES=/tmp/nv.json VK_DRIVER_FILES=/tmp/nv.json UE- -> exit 0
+[875s] $ grep -E 'SCENE:|Traceback|LogPython: Error|Fatal' /kaggle/working/scene_build.log | cut -c1-220 | tail -25; true -> exit 0
+[875s] [2026.12.23-00.19.22:286][  0]LogPython: SCENE: new level created
+[2026.12.23-00.19.22:315][  0]LogPython: SCENE: nanite on for Cube (verify: True)
+[2026.12.23-00.19.22:330][  0]LogPython: SCENE: nanite on for Sphere (verify: True)
+[2026.12.23-00.19.22:342][  0]LogPython: SCENE: nanite on for Cylinder (verify: True)
+[2026.12.23-00.19.22:353][  0]LogPython: SCENE: nanite on for Cone (verify: True)
+[2026.12.23-00.19.22:409][  0]LogPython: SCENE: parent material: <Object '/Game/Materials/M_Solid.M_Solid' (0xaa1d3903800) Class 'Material'>
+[2026.12.23-00.19.22:465][  0]LogPython: SCENE: post process set (Lumen GI + reflections)
+[2026.12.23-00.19.22:506][  0]LogPython: SCENE: SCENE_OK
 
-[1507s] rendering... 115926 bytes of log
-[1807s] rendering... 115926 bytes of log
-[2107s] rendering... 115926 bytes of log
-[2407s] rendering... 115926 bytes of log
-[2537s] $ pkill -TERM -u ue4; sleep 10; pkill -KILL -u ue4; true -> exit 0
-[2537s] unreal_sm6 NO screenshot after 1330s
-[2537s] $ grep -aE 'LogVulkanRHI|Feature ?Level|SM6|Nanite|Lumen|Fatal error|Assertion|Caught signal' /kaggle/working/unreal_sm6.log | cut -c1-200 | head -40; true -> exit 0
-[2537s] ed:1]]
-[2026.12.22-22.29.13:453][  0]LogConfig: Set CVar [[r.Lumen.HardwareRayTracing:0]]
-[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.DiffuseIndirect.Allow:1]]
-[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.LumenScene.DirectLighting.MaxLightsPerTile:8]]
-[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.LumenScene.DirectLighting.UpdateFactor:32]]
-[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.LumenScene.Radiosity.UpdateFactor:64]]
-[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.LumenScene.Radiosity.ProbeSpacing:4]]
-[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.LumenScene.Radiosity.HemisphereProbeResolution:4]]
-[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.TraceMeshSDFs.Allow:1]]
-[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.RadianceCache.ProbeResolution:32]]
-[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.RadianceCache.NumProbesToTraceBudget:100]]
-[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.DownsampleFactor:16]]
-[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.NumAdaptiveProbes:8]]
-[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.TracingOctahedronResolution:8]]
-[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.IrradianceFormat:0]]
-[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.StochasticInterpolation:0]]
-[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.FullResolutionJitterWidth:1]]
-[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.TwoSidedFoliageBackfaceDiffuse:1]]
-[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.ScreenTraces.HZBTraversal.FullResDepth:1]]
-[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.ShortRangeAO.HardwareRayTracing:0]]
-[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.ShortRangeAO.BentNormal:1]]
-[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.GridPixelSize:32]]
-[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.TraceFromVolume:1]]
-[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.TracingOctahedronResolution:3]]
-[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.RadianceCache.ProbeResolution:8]]
-[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.RadianceCache.NumProbesToTraceBudget:70]]
-[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.Reflections.Allow:1]]
-[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.Reflections.DownsampleFactor:1]]
-[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.Reflections.MaxRoughnessToTraceForFoliage:0.4]]
-[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.MaxRoughnessToEvaluateRoughSpecularForFoliage:0.8]]
-[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.Reflections.ScreenSpaceReconstruction.NumSamples:5]]
-[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.Reflections.ScreenSpaceReconstruction.MinWeight:0]]
-[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyReflections.FrontLayer.Allow:1]]
-[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyReflections.FrontLayer.Enable:0]]
-[2026.12.22-22.29.14:113][  0]LogVulkanRHI: Display: Found VULKAN_SDK=
-[2026.12.22-22.29.14:113][  0]LogVulkanRHI: Display: Registering provided Vulkan validation layers
-[2026.12.22-22.29.14:113][  0]LogVulkanRHI: Display: Updated VK_LAYER_PATH=../../../Engine/Binaries/ThirdParty/Vulkan/Linux
-[2026.12.22-22.29.14:113][  0]LogVulkanRHI: Display: Updated LD_LIBRARY_PATH=/usr/local/nvidia/lib64:../../../Engine/Binaries/ThirdParty/Vulkan/Linux
-[2026.12.22-22.29.14:113][  0]LogVulkanRHI: Display: Installed Vulkan Loader Path: /lib/x86_64-linux-gnu
+[1175s] rendering... 116136 bytes of log
+[1475s] rendering... 116136 bytes of log
+[1775s] rendering... 116136 bytes of log
+[2075s] rendering... 122740 bytes of log
+[2195s] $ pkill -TERM -u ue4; sleep 10; pkill -KILL -u ue4; true -> exit 0
+[2195s] unreal_sm6 NO screenshot after 1320s
+[2195s] $ grep -a -B1 -A14 -m1 'Active GPU breadcrumbs' /kaggle/working/unreal_sm6.log | cut -c1-160; true -> exit 0
+[2195s] 
+[2026.12.23-00.41.07:391][ 19]LogRHI: Error: Active GPU breadcrumbs:
 
-[2537s] $ grep -a -A30 -m1 'Fatal error' /kaggle/working/unreal_sm6.log | cut -c1-200; tail -8 /kaggle/working/unreal_sm6.log | cut -c1-200 -> exit 0
-[2537s] 		(ID: 0x80000cae) [Not Started]					HZB
-		(ID: 0x80000caf) [Not Started]						BuildHZB(ViewId=0)
-		(ID: 0x80000cb0) [Not Started]							BuildHZB
+	Device 0, Pipeline Graphics: (In: 0x800003ad, Out: 0x800003a9)
+		(ID: 0x80000157) [     Active]	Frame 1
+		(ID: 0x8000035e) [     Active]		SceneRender - ViewFamilies
+		(ID: 0x800003ff) [     Active]			RenderGraphExecute - /ViewFamilies
+		(ID: 0x80000369) [     Active]				Scene
+		(ID: 0x8000039b) [   Finished]					LumenSceneLighting
+		(ID: 0x8000039d) [   Finished]						DirectLighting
+		(ID: 0x8000039e) [   Finished]							CullTiles 1 lights
+		(ID: 0x8000039f) [   Finished]							Light Attenuation ShadowMask
+		(ID: 0x800003a0) [   Finished]							Offscreen shadows
+		(ID: 0x800003a1) [   Finished]							Lights
+		(ID: 0x800003a2) [   Finished]						Radiosity
+		(ID: 0x800003a3) [   Finished]					BasePass
 
-[2026.12.22-22.51.03:642][ 19]LogCore: FUnixPlatformMisc::RequestExit(1, FVulkanDynamicRHI.TerminateOnGPUCrash)
-LogConfig: No local boot hotfix file found at: [../../../Engine/Programs/ShaderCompileWorker/Saved/PersistentDownloadDir/HotfixForNextBoot.txt]
-LogConfig: No local boot hotfix file found at: [../../../Engine/Programs/ShaderCompileWorker/Saved/PersistentDownloadDir/HotfixForNextBoot.txt]
-LogConfig: No local boot hotfix file found at: [../../../Engine/Programs/ShaderCompileWorker/Saved/PersistentDownloadDir/HotfixForNextBoot.txt]
+[2195s] $ grep -aE 'LogVulkanRHI|Feature ?Level|SM6|Nanite|Lumen|Fatal error|Assertion|Caught signal' /kaggle/working/unreal_sm6.log | cut -c1-200 | head -40; true -> exit 0
+[2195s] ed:1]]
+[2026.12.23-00.19.28:737][  0]LogConfig: Set CVar [[r.Lumen.HardwareRayTracing:0]]
+[2026.12.23-00.19.28:738][  0]LogConfig: Set CVar [[r.Lumen.DiffuseIndirect.Allow:1]]
+[2026.12.23-00.19.28:738][  0]LogConfig: Set CVar [[r.LumenScene.DirectLighting.MaxLightsPerTile:8]]
+[2026.12.23-00.19.28:738][  0]LogConfig: Set CVar [[r.LumenScene.DirectLighting.UpdateFactor:32]]
+[2026.12.23-00.19.28:738][  0]LogConfig: Set CVar [[r.LumenScene.Radiosity.UpdateFactor:64]]
+[2026.12.23-00.19.28:738][  0]LogConfig: Set CVar [[r.LumenScene.Radiosity.ProbeSpacing:4]]
+[2026.12.23-00.19.28:738][  0]LogConfig: Set CVar [[r.LumenScene.Radiosity.HemisphereProbeResolution:4]]
+[2026.12.23-00.19.28:738][  0]LogConfig: Set CVar [[r.Lumen.TraceMeshSDFs.Allow:1]]
+[2026.12.23-00.19.28:738][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.RadianceCache.ProbeResolution:32]]
+[2026.12.23-00.19.28:738][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.RadianceCache.NumProbesToTraceBudget:100]]
+[2026.12.23-00.19.28:738][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.DownsampleFactor:16]]
+[2026.12.23-00.19.28:738][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.NumAdaptiveProbes:8]]
+[2026.12.23-00.19.28:738][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.TracingOctahedronResolution:8]]
+[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.IrradianceFormat:0]]
+[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.StochasticInterpolation:0]]
+[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.FullResolutionJitterWidth:1]]
+[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.TwoSidedFoliageBackfaceDiffuse:1]]
+[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.ScreenTraces.HZBTraversal.FullResDepth:1]]
+[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.ShortRangeAO.HardwareRayTracing:0]]
+[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.ShortRangeAO.BentNormal:1]]
+[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.GridPixelSize:32]]
+[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.TraceFromVolume:1]]
+[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.TracingOctahedronResolution:3]]
+[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.RadianceCache.ProbeResolution:8]]
+[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.RadianceCache.NumProbesToTraceBudget:70]]
+[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.Reflections.Allow:1]]
+[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.Reflections.DownsampleFactor:1]]
+[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.Reflections.MaxRoughnessToTraceForFoliage:0.4]]
+[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.MaxRoughnessToEvaluateRoughSpecularForFoliage:0.8]]
+[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.Reflections.ScreenSpaceReconstruction.NumSamples:5]]
+[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.Reflections.ScreenSpaceReconstruction.MinWeight:0]]
+[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyReflections.FrontLayer.Allow:1]]
+[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyReflections.FrontLayer.Enable:0]]
+[2026.12.23-00.19.29:389][  0]LogVulkanRHI: Display: Found VULKAN_SDK=
+[2026.12.23-00.19.29:389][  0]LogVulkanRHI: Display: Registering provided Vulkan validation layers
+[2026.12.23-00.19.29:389][  0]LogVulkanRHI: Display: Updated VK_LAYER_PATH=../../../Engine/Binaries/ThirdParty/Vulkan/Linux
+[2026.12.23-00.19.29:389][  0]LogVulkanRHI: Display: Updated LD_LIBRARY_PATH=/usr/local/nvidia/lib64:../../../Engine/Binaries/ThirdParty/Vulkan/Linux
+[2026.12.23-00.19.29:390][  0]LogVulkanRHI: Display: Installed Vulkan Loader Path: /lib/x86_64-linux-gnu
 
-[2537s] done
+[2195s] $ grep -a -A30 -m1 'Fatal error' /kaggle/working/unreal_sm6.log | cut -c1-200; tail -8 /kaggle/working/unreal_sm6.log | cut -c1-200 -> exit 0
+[2195s]  - Sponsored mode: 1
+ - Directory: '/home/ue4/UnrealEngine/UnrealTrace/Store/001'
+Signalling parent 1243
+Terminating server, no sponsors or connections active.
+Listening cancelled, closing port...
+Listening cancelled, closing port...
+Received signal 15
+Daemon is exiting without errors.
+
+[2265s] $ pkill -TERM -u ue4; sleep 10; pkill -KILL -u ue4; true -> exit 0
+[2265s] unreal_sm6_retry NO screenshot after 70s
+[2265s] $ grep -a -B1 -A14 -m1 'Active GPU breadcrumbs' /kaggle/working/unreal_sm6_retry.log | cut -c1-160; true -> exit 0
+[2265s] 
+[2026.12.23-00.42.13:726][ 18]LogRHI: Error: Active GPU breadcrumbs:
+
+	Device 0, Pipeline Graphics: (In: 0x80000304, Out: 0x80000300)
+		(ID: 0x80000157) [     Active]	Frame 1
+		(ID: 0x800002b5) [     Active]		SceneRender - ViewFamilies
+		(ID: 0x80000356) [     Active]			RenderGraphExecute - /ViewFamilies
+		(ID: 0x800002c0) [     Active]				Scene
+		(ID: 0x80000300) [     Active]					CopyStencilToLightingChannels
+		(ID: 0x80000301) [     Active]					ShadowDepths
+		(ID: 0x80000304) [     Active]						FVirtualShadowMapArray::BuildPageAllocation
+		(ID: 0x80000305) [Not Started]							InitializePhysicalPages
+		(ID: 0x80000306) [Not Started]						RenderVirtualShadowMaps(Nanite)
+		(ID: 0x80000309) [Not Started]							Nanite::DrawGeometry
+		(ID: 0x8000030a) [Not Started]								MainPass
+		(ID: 0x8000030b) [Not Started]									InstanceCulling
+
+[2265s] $ grep -aE 'LogVulkanRHI|Feature ?Level|SM6|Nanite|Lumen|Fatal error|Assertion|Caught signal' /kaggle/working/unreal_sm6_retry.log | cut -c1-200 | head -40; true -> exit 0
+[2265s] ed:1]]
+[2026.12.23-00.41.28:727][  0]LogConfig: Set CVar [[r.Lumen.HardwareRayTracing:0]]
+[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.DiffuseIndirect.Allow:1]]
+[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.LumenScene.DirectLighting.MaxLightsPerTile:8]]
+[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.LumenScene.DirectLighting.UpdateFactor:32]]
+[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.LumenScene.Radiosity.UpdateFactor:64]]
+[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.LumenScene.Radiosity.ProbeSpacing:4]]
+[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.LumenScene.Radiosity.HemisphereProbeResolution:4]]
+[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.TraceMeshSDFs.Allow:1]]
+[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.RadianceCache.ProbeResolution:32]]
+[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.RadianceCache.NumProbesToTraceBudget:100]]
+[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.DownsampleFactor:16]]
+[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.NumAdaptiveProbes:8]]
+[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.TracingOctahedronResolution:8]]
+[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.IrradianceFormat:0]]
+[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.StochasticInterpolation:0]]
+[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.FullResolutionJitterWidth:1]]
+[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.TwoSidedFoliageBackfaceDiffuse:1]]
+[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.ScreenTraces.HZBTraversal.FullResDepth:1]]
+[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.ShortRangeAO.HardwareRayTracing:0]]
+[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.ShortRangeAO.BentNormal:1]]
+[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.GridPixelSize:32]]
+[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.TraceFromVolume:1]]
+[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.TracingOctahedronResolution:3]]
+[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.RadianceCache.ProbeResolution:8]]
+[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.RadianceCache.NumProbesToTraceBudget:70]]
+[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.Reflections.Allow:1]]
+[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.Reflections.DownsampleFactor:1]]
+[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.Reflections.MaxRoughnessToTraceForFoliage:0.4]]
+[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.MaxRoughnessToEvaluateRoughSpecularForFoliage:0.8]]
+[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.Reflections.ScreenSpaceReconstruction.NumSamples:5]]
+[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.Reflections.ScreenSpaceReconstruction.MinWeight:0]]
+[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyReflections.FrontLayer.Allow:1]]
+[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyReflections.FrontLayer.Enable:0]]
+[2026.12.23-00.41.29:342][  0]LogVulkanRHI: Display: Found VULKAN_SDK=
+[2026.12.23-00.41.29:342][  0]LogVulkanRHI: Display: Registering provided Vulkan validation layers
+[2026.12.23-00.41.29:342][  0]LogVulkanRHI: Display: Updated VK_LAYER_PATH=../../../Engine/Binaries/ThirdParty/Vulkan/Linux
+[2026.12.23-00.41.29:342][  0]LogVulkanRHI: Display: Updated LD_LIBRARY_PATH=/usr/local/nvidia/lib64:../../../Engine/Binaries/ThirdParty/Vulkan/Linux
+[2026.12.23-00.41.29:342][  0]LogVulkanRHI: Display: Installed Vulkan Loader Path: /lib/x86_64-linux-gnu
+
+[2265s] $ grep -a -A30 -m1 'Fatal error' /kaggle/working/unreal_sm6_retry.log | cut -c1-200; tail -8 /kaggle/working/unreal_sm6_retry.log | cut -c1-200 -> exit 0
+[2265s]  - Sponsored mode: 1
+ - Directory: '/home/ue4/UnrealEngine/UnrealTrace/Store/001'
+Signalling parent 1364
+Terminating server, no sponsors or connections active.
+Listening cancelled, closing port...
+Listening cancelled, closing port...
+Received signal 15
+Daemon is exiting without errors.
+
+[2345s] $ pkill -TERM -u ue4; sleep 10; pkill -KILL -u ue4; true -> exit 0
+[2345s] unreal_sm6_no_vsm NO screenshot after 80s
+[2345s] $ grep -a -B1 -A14 -m1 'Active GPU breadcrumbs' /kaggle/working/unreal_sm6_no_vsm.log | cut -c1-160; true -> exit 0
+[2345s] 
+[2026.12.23-00.43.32:959][ 18]LogRHI: Error: Active GPU breadcrumbs:
+
+	Device 0, Pipeline Graphics: (In: 0x8000023f, Out: 0x80000230)
+		(ID: 0x80000166) [     Active]	Frame 1
+		(ID: 0x80000218) [     Active]		SceneRender - ViewFamilies
+		(ID: 0x800002bf) [     Active]			RenderGraphExecute - /ViewFamilies
+		(ID: 0x80000221) [     Active]				Scene
+		(ID: 0x80000230) [     Active]					Nanite::VisBuffer
+		(ID: 0x80000232) [     Active]						Nanite::DrawGeometry
+		(ID: 0x8000023a) [     Active]							PostPass
+		(ID: 0x8000023c) [     Active]								NodeAndClusterCull
+		(ID: 0x8000023d) [     Active]								PatchSplit
+		(ID: 0x8000023e) [     Active]					NaniteBasePass
+		(ID: 0x8000023f) [     Active]						Nanite::EmitDepthTargets
+		(ID: 0x80000240) [Not Started]					HZB
+
+[2345s] $ grep -aE 'LogVulkanRHI|Feature ?Level|SM6|Nanite|Lumen|Fatal error|Assertion|Caught signal' /kaggle/working/unreal_sm6_no_vsm.log | cut -c1-200 | head -40; true -> exit 0
+[2345s] ed:1]]
+[2026.12.23-00.42.38:728][  0]LogConfig: Set CVar [[r.Lumen.HardwareRayTracing:0]]
+[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.DiffuseIndirect.Allow:1]]
+[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.LumenScene.DirectLighting.MaxLightsPerTile:8]]
+[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.LumenScene.DirectLighting.UpdateFactor:32]]
+[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.LumenScene.Radiosity.UpdateFactor:64]]
+[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.LumenScene.Radiosity.ProbeSpacing:4]]
+[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.LumenScene.Radiosity.HemisphereProbeResolution:4]]
+[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.TraceMeshSDFs.Allow:1]]
+[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.RadianceCache.ProbeResolution:32]]
+[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.RadianceCache.NumProbesToTraceBudget:100]]
+[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.DownsampleFactor:16]]
+[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.NumAdaptiveProbes:8]]
+[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.TracingOctahedronResolution:8]]
+[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.IrradianceFormat:0]]
+[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.StochasticInterpolation:0]]
+[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.FullResolutionJitterWidth:1]]
+[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.TwoSidedFoliageBackfaceDiffuse:1]]
+[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.ScreenTraces.HZBTraversal.FullResDepth:1]]
+[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.ShortRangeAO.HardwareRayTracing:0]]
+[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.ShortRangeAO.BentNormal:1]]
+[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.GridPixelSize:32]]
+[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.TraceFromVolume:1]]
+[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.TracingOctahedronResolution:3]]
+[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.RadianceCache.ProbeResolution:8]]
+[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.RadianceCache.NumProbesToTraceBudget:70]]
+[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.Reflections.Allow:1]]
+[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.Reflections.DownsampleFactor:1]]
+[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.Reflections.MaxRoughnessToTraceForFoliage:0.4]]
+[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.MaxRoughnessToEvaluateRoughSpecularForFoliage:0.8]]
+[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.Reflections.ScreenSpaceReconstruction.NumSamples:5]]
+[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.Reflections.ScreenSpaceReconstruction.MinWeight:0]]
+[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyReflections.FrontLayer.Allow:1]]
+[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyReflections.FrontLayer.Enable:0]]
+[2026.12.23-00.42.39:367][  0]LogVulkanRHI: Display: Found VULKAN_SDK=
+[2026.12.23-00.42.39:367][  0]LogVulkanRHI: Display: Registering provided Vulkan validation layers
+[2026.12.23-00.42.39:367][  0]LogVulkanRHI: Display: Updated VK_LAYER_PATH=../../../Engine/Binaries/ThirdParty/Vulkan/Linux
+[2026.12.23-00.42.39:367][  0]LogVulkanRHI: Display: Updated LD_LIBRARY_PATH=/usr/local/nvidia/lib64:../../../Engine/Binaries/ThirdParty/Vulkan/Linux
+[2026.12.23-00.42.39:367][  0]LogVulkanRHI: Display: Installed Vulkan Loader Path: /lib/x86_64-linux-gnu
+
+[2345s] $ grep -a -A30 -m1 'Fatal error' /kaggle/working/unreal_sm6_no_vsm.log | cut -c1-200; tail -8 /kaggle/working/unreal_sm6_no_vsm.log | cut -c1-200 -> exit 0
+[2345s]  - Sponsored mode: 1
+ - Directory: '/home/ue4/UnrealEngine/UnrealTrace/Store/001'
+Signalling parent 1464
+Terminating server, no sponsors or connections active.
+Listening cancelled, closing port...
+Listening cancelled, closing port...
+Received signal 15
+Daemon is exiting without errors.
+
+[2345s] done

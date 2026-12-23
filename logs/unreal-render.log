@@ -1,187 +1,347 @@
-[{"stream_name":"stderr","time":1.206802296,"data":"/kaggle/src/script.py:32: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n"}
-,{"stream_name":"stderr","time":1.206849783,"data":"  tarfile.open(fileobj=io.BytesIO(base64.b64decode(PAYLOAD)), mode=\"r:gz\").extractall(W)\n"}
-,{"stream_name":"stdout","time":1.291278263,"data":"[0s] $ nvidia-smi -L; df -h /tmp | tail -1 -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":1.29143064,"data":"[0s] GPU 0: Tesla T4 (UUID: GPU-9bd34a8e-055a-b672-5e94-40daed43f48c)\n"}
-,{"stream_name":"stdout","time":1.291441989,"data":"GPU 1: Tesla T4 (UUID: GPU-f046344f-6324-b886-94c8-caf133fe2963)\n"}
-,{"stream_name":"stdout","time":1.291446278,"data":"overlay         8.0T  5.6T  2.5T  70% /\n"}
-,{"stream_name":"stdout","time":1.291449772,"data":"\n"}
-,{"stream_name":"stdout","time":12.597459384,"data":"[11s] $ apt-get update -qq \u003e/dev/null 2\u003e\u00261; apt-get install -y -qq libvulkan1 vulkan-tools libx11-6 libxext6 libegl1 libgl1 xvfb \u003e/dev/null 2\u003e\u00261; echo $? -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":12.597502702,"data":"[11s] 0\n"}
-,{"stream_name":"stdout","time":12.597508169,"data":"\n"}
-,{"stream_name":"stdout","time":13.152241249,"data":"[11s] 29 layers, 19 GB compressed\n"}
-,{"stream_name":"stdout","time":13.152621602,"data":"[11s] layer 1/29: 29 MB\n"}
-,{"stream_name":"stdout","time":14.110550585,"data":"[12s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":14.721652862,"data":"[13s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
-,{"stream_name":"stdout","time":14.726058269,"data":"[13s] layer 2/29: 6 MB\n"}
-,{"stream_name":"stdout","time":15.415342787,"data":"[14s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":15.571857203,"data":"[14s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
-,{"stream_name":"stdout","time":15.573060609,"data":"[14s] layer 3/29: 0 MB\n"}
-,{"stream_name":"stdout","time":16.057109749,"data":"[14s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":16.062330293,"data":"[14s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
-,{"stream_name":"stdout","time":16.062491748,"data":"[14s] layer 4/29: 0 MB\n"}
-,{"stream_name":"stdout","time":16.527611806,"data":"[15s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":16.533255961,"data":"[15s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
-,{"stream_name":"stdout","time":16.533441718,"data":"[15s] layer 5/29: 125 MB\n"}
-,{"stream_name":"stdout","time":20.255074155,"data":"[19s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":23.119842664,"data":"[21s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
-,{"stream_name":"stdout","time":23.139527782,"data":"[21s] layer 6/29: 0 MB\n"}
-,{"stream_name":"stdout","time":23.617347124,"data":"[22s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":23.622818839,"data":"[22s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
-,{"stream_name":"stdout","time":23.623005533,"data":"[22s] layer 7/29: 15 MB\n"}
-,{"stream_name":"stdout","time":24.298211147,"data":"[23s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":24.699943734,"data":"[23s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
-,{"stream_name":"stdout","time":24.70236154,"data":"[23s] layer 8/29: 143 MB\n"}
-,{"stream_name":"stdout","time":27.774204856,"data":"[26s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":31.057537967,"data":"[29s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
-,{"stream_name":"stdout","time":31.078522026,"data":"[29s] layer 9/29: 38 MB\n"}
-,{"stream_name":"stdout","time":33.881584268,"data":"[32s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":34.681453701,"data":"[33s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
-,{"stream_name":"stdout","time":34.687007325,"data":"[33s] layer 10/29: 0 MB\n"}
-,{"stream_name":"stdout","time":35.17474131,"data":"[33s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":35.180489406,"data":"[33s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
-,{"stream_name":"stdout","time":35.180687634,"data":"[33s] layer 11/29: 0 MB\n"}
-,{"stream_name":"stdout","time":35.672501827,"data":"[34s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":35.680075956,"data":"[34s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
-,{"stream_name":"stdout","time":35.68019274,"data":"[34s] layer 12/29: 13 MB\n"}
-,{"stream_name":"stdout","time":36.441471681,"data":"[35s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":36.731608589,"data":"[35s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
-,{"stream_name":"stdout","time":36.733656666,"data":"[35s] layer 13/29: 5 MB\n"}
-,{"stream_name":"stdout","time":37.31555743,"data":"[36s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":37.41922083,"data":"[36s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
-,{"stream_name":"stdout","time":37.420205806,"data":"[36s] layer 14/29: 0 MB\n"}
-,{"stream_name":"stdout","time":37.883096852,"data":"[36s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":37.888458557,"data":"[36s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
-,{"stream_name":"stdout","time":37.888641738,"data":"[36s] layer 15/29: 88 MB\n"}
-,{"stream_name":"stdout","time":40.139770289,"data":"[38s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":41.796517685,"data":"[40s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":41.810302154,"data":"[40s] layer 16/29: 4216 MB\n"}
-,{"stream_name":"stdout","time":160.974721143,"data":"[159s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":291.005462811,"data":"[289s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":291.472435502,"data":"[290s] layer 17/29: 543 MB\n"}
-,{"stream_name":"stdout","time":343.6954988,"data":"[342s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":354.722834473,"data":"[353s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":354.794848082,"data":"[353s] layer 18/29: 1440 MB\n"}
-,{"stream_name":"stdout","time":408.126889274,"data":"[406s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":434.158001555,"data":"[432s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":434.344352043,"data":"[433s] layer 19/29: 713 MB\n"}
-,{"stream_name":"stdout","time":476.649261811,"data":"[475s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":508.349020612,"data":"[507s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":508.444472908,"data":"[507s] layer 20/29: 10460 MB\n"}
-,{"stream_name":"stdout","time":834.741433774,"data":"[833s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":1065.004175614,"data":"[1063s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":1065.251510176,"data":"[1064s] layer 21/29: 652 MB\n"}
-,{"stream_name":"stdout","time":1094.071646329,"data":"[1092s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":1119.006865398,"data":"[1117s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":1119.084517966,"data":"[1117s] layer 22/29: 1185 MB\n"}
-,{"stream_name":"stdout","time":1150.692393593,"data":"[1149s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":1165.076775174,"data":"[1163s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":1165.221433769,"data":"[1164s] layer 23/29: 0 MB\n"}
-,{"stream_name":"stdout","time":1165.764843896,"data":"[1164s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":1165.77052092,"data":"[1164s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
-,{"stream_name":"stdout","time":1165.770731787,"data":"[1164s] layer 24/29: 0 MB\n"}
-,{"stream_name":"stdout","time":1167.50393812,"data":"[1166s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":1167.509463191,"data":"[1166s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
-,{"stream_name":"stdout","time":1167.50967019,"data":"[1166s] layer 25/29: 0 MB\n"}
-,{"stream_name":"stdout","time":1168.056885212,"data":"[1166s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":1168.062299468,"data":"[1166s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
-,{"stream_name":"stdout","time":1168.062415643,"data":"[1166s] layer 26/29: 0 MB\n"}
-,{"stream_name":"stdout","time":1168.540697945,"data":"[1167s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":1168.546189652,"data":"[1167s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
-,{"stream_name":"stdout","time":1168.546389416,"data":"[1167s] layer 27/29: 0 MB\n"}
-,{"stream_name":"stdout","time":1168.998515209,"data":"[1167s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":1169.003926311,"data":"[1167s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
-,{"stream_name":"stdout","time":1169.004098315,"data":"[1167s] layer 28/29: 2 MB\n"}
-,{"stream_name":"stdout","time":1169.61923598,"data":"[1168s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":1169.711337441,"data":"[1168s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":1169.711904134,"data":"[1168s] layer 29/29: 0 MB\n"}
-,{"stream_name":"stdout","time":1170.344351551,"data":"[1169s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":1170.367532959,"data":"[1169s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
-,{"stream_name":"stdout","time":1172.62937198,"data":"[1171s] $ du -sh /tmp/ue; df -h /tmp | tail -1 -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":1172.629408593,"data":"[1171s] 46G\t/tmp/ue\n"}
-,{"stream_name":"stdout","time":1172.629415084,"data":"overlay         8.0T  5.6T  2.4T  70% /\n"}
-,{"stream_name":"stdout","time":1172.629418752,"data":"\n"}
-,{"stream_name":"stdout","time":1173.02481295,"data":"[1171s] $ id ue4 \u003e/dev/null 2\u003e\u00261 || useradd -m ue4 -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":1175.882163888,"data":"[1174s] $ chown -R ue4 /tmp/ue /tmp/w -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":1177.10962184,"data":"[1175s] $ runuser -u ue4 -- env HOME=/home/ue4 XDG_RUNTIME_DIR=/tmp LD_LIBRARY_PATH=/usr/local/nvidia/lib64 VK_ICD_FILENAMES=/tmp/nv.json VK_DRIVER_FILES=/tmp/nv.json UE- -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":1177.109730898,"data":"[1175s] \tapiVersion         = 1.4.312\n"}
-,{"stream_name":"stdout","time":1177.109741899,"data":"\tdeviceName         = Tesla T4\n"}
-,{"stream_name":"stdout","time":1177.109745721,"data":"\tapiVersion         = 1.4.312\n"}
-,{"stream_name":"stdout","time":1177.109749137,"data":"\tdeviceName         = Tesla T4\n"}
-,{"stream_name":"stdout","time":1177.109752394,"data":"\n"}
-,{"stream_name":"stdout","time":1177.828438927,"data":"[1176s] $ LD_LIBRARY_PATH=/usr/local/nvidia/lib64 ldd /tmp/ue/UnrealEngine/Engine/Binaries/Linux/UnrealEditor | grep 'not found' | head; true -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":1208.331656888,"data":"[1207s] $ runuser -u ue4 -- env HOME=/home/ue4 XDG_RUNTIME_DIR=/tmp LD_LIBRARY_PATH=/usr/local/nvidia/lib64 VK_ICD_FILENAMES=/tmp/nv.json VK_DRIVER_FILES=/tmp/nv.json UE- -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":1208.337406578,"data":"[1207s] $ grep -E 'SCENE:|Traceback|LogPython: Error|Fatal' /kaggle/working/scene_build.log | cut -c1-220 | tail -25; true -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":1208.337480383,"data":"[1207s] [2026.12.22-22.29.06:998][  0]LogPython: SCENE: new level created\n"}
-,{"stream_name":"stdout","time":1208.337489948,"data":"[2026.12.22-22.29.07:027][  0]LogPython: SCENE: nanite on for Cube (verify: True)\n"}
-,{"stream_name":"stdout","time":1208.337496398,"data":"[2026.12.22-22.29.07:048][  0]LogPython: SCENE: nanite on for Sphere (verify: True)\n"}
-,{"stream_name":"stdout","time":1208.337502791,"data":"[2026.12.22-22.29.07:060][  0]LogPython: SCENE: nanite on for Cylinder (verify: True)\n"}
-,{"stream_name":"stdout","time":1208.337508611,"data":"[2026.12.22-22.29.07:070][  0]LogPython: SCENE: nanite on for Cone (verify: True)\n"}
-,{"stream_name":"stdout","time":1208.337525313,"data":"[2026.12.22-22.29.07:130][  0]LogPython: SCENE: parent material: \u003cObject '/Game/Materials/M_Solid.M_Solid' (0x55981403800) Class 'Material'\u003e\n"}
-,{"stream_name":"stdout","time":1208.337529953,"data":"[2026.12.22-22.29.07:182][  0]LogPython: SCENE: post process set (Lumen GI + reflections)\n"}
-,{"stream_name":"stdout","time":1208.337533935,"data":"[2026.12.22-22.29.07:224][  0]LogPython: SCENE: SCENE_OK\n"}
-,{"stream_name":"stdout","time":1208.337537961,"data":"\n"}
-,{"stream_name":"stdout","time":1508.352423151,"data":"[1507s] rendering... 115926 bytes of log\n"}
-,{"stream_name":"stdout","time":1808.363669843,"data":"[1807s] rendering... 115926 bytes of log\n"}
-,{"stream_name":"stdout","time":2108.372776224,"data":"[2107s] rendering... 115926 bytes of log\n"}
-,{"stream_name":"stdout","time":2408.389359497,"data":"[2407s] rendering... 115926 bytes of log\n"}
-,{"stream_name":"stdout","time":2538.425476968,"data":"[2537s] $ pkill -TERM -u ue4; sleep 10; pkill -KILL -u ue4; true -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":2538.425709096,"data":"[2537s] unreal_sm6 NO screenshot after 1330s\n"}
-,{"stream_name":"stdout","time":2538.431001508,"data":"[2537s] $ grep -aE 'LogVulkanRHI|Feature ?Level|SM6|Nanite|Lumen|Fatal error|Assertion|Caught signal' /kaggle/working/unreal_sm6.log | cut -c1-200 | head -40; true -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":2538.431043508,"data":"[2537s] ed:1]]\n"}
-,{"stream_name":"stdout","time":2538.431051575,"data":"[2026.12.22-22.29.13:453][  0]LogConfig: Set CVar [[r.Lumen.HardwareRayTracing:0]]\n"}
-,{"stream_name":"stdout","time":2538.431056482,"data":"[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.DiffuseIndirect.Allow:1]]\n"}
-,{"stream_name":"stdout","time":2538.431061083,"data":"[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.LumenScene.DirectLighting.MaxLightsPerTile:8]]\n"}
-,{"stream_name":"stdout","time":2538.431065519,"data":"[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.LumenScene.DirectLighting.UpdateFactor:32]]\n"}
-,{"stream_name":"stdout","time":2538.431070375,"data":"[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.LumenScene.Radiosity.UpdateFactor:64]]\n"}
-,{"stream_name":"stdout","time":2538.431075552,"data":"[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.LumenScene.Radiosity.ProbeSpacing:4]]\n"}
-,{"stream_name":"stdout","time":2538.431080532,"data":"[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.LumenScene.Radiosity.HemisphereProbeResolution:4]]\n"}
-,{"stream_name":"stdout","time":2538.431085399,"data":"[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.TraceMeshSDFs.Allow:1]]\n"}
-,{"stream_name":"stdout","time":2538.43109018,"data":"[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.RadianceCache.ProbeResolution:32]]\n"}
-,{"stream_name":"stdout","time":2538.431096024,"data":"[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.RadianceCache.NumProbesToTraceBudget:100]]\n"}
-,{"stream_name":"stdout","time":2538.431101083,"data":"[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.DownsampleFactor:16]]\n"}
-,{"stream_name":"stdout","time":2538.431105734,"data":"[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.NumAdaptiveProbes:8]]\n"}
-,{"stream_name":"stdout","time":2538.431110364,"data":"[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.TracingOctahedronResolution:8]]\n"}
-,{"stream_name":"stdout","time":2538.431114822,"data":"[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.IrradianceFormat:0]]\n"}
-,{"stream_name":"stdout","time":2538.43112032,"data":"[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.StochasticInterpolation:0]]\n"}
-,{"stream_name":"stdout","time":2538.431155326,"data":"[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.FullResolutionJitterWidth:1]]\n"}
-,{"stream_name":"stdout","time":2538.431160175,"data":"[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.TwoSidedFoliageBackfaceDiffuse:1]]\n"}
-,{"stream_name":"stdout","time":2538.431163642,"data":"[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.ScreenTraces.HZBTraversal.FullResDepth:1]]\n"}
-,{"stream_name":"stdout","time":2538.431167064,"data":"[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.ShortRangeAO.HardwareRayTracing:0]]\n"}
-,{"stream_name":"stdout","time":2538.431172876,"data":"[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.ShortRangeAO.BentNormal:1]]\n"}
-,{"stream_name":"stdout","time":2538.431176683,"data":"[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.GridPixelSize:32]]\n"}
-,{"stream_name":"stdout","time":2538.43118024,"data":"[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.TraceFromVolume:1]]\n"}
-,{"stream_name":"stdout","time":2538.431183704,"data":"[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.TracingOctahedronResolution:3]]\n"}
-,{"stream_name":"stdout","time":2538.431187681,"data":"[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.RadianceCache.ProbeResolution:8]]\n"}
-,{"stream_name":"stdout","time":2538.431191342,"data":"[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.RadianceCache.NumProbesToTraceBudget:70]]\n"}
-,{"stream_name":"stdout","time":2538.431194754,"data":"[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.Reflections.Allow:1]]\n"}
-,{"stream_name":"stdout","time":2538.431198323,"data":"[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.Reflections.DownsampleFactor:1]]\n"}
-,{"stream_name":"stdout","time":2538.431201898,"data":"[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.Reflections.MaxRoughnessToTraceForFoliage:0.4]]\n"}
-,{"stream_name":"stdout","time":2538.431205659,"data":"[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.MaxRoughnessToEvaluateRoughSpecularForFoliage:0.8]]\n"}
-,{"stream_name":"stdout","time":2538.431209744,"data":"[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.Reflections.ScreenSpaceReconstruction.NumSamples:5]]\n"}
-,{"stream_name":"stdout","time":2538.431213444,"data":"[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.Reflections.ScreenSpaceReconstruction.MinWeight:0]]\n"}
-,{"stream_name":"stdout","time":2538.431217103,"data":"[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyReflections.FrontLayer.Allow:1]]\n"}
-,{"stream_name":"stdout","time":2538.431220834,"data":"[2026.12.22-22.29.13:454][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyReflections.FrontLayer.Enable:0]]\n"}
-,{"stream_name":"stdout","time":2538.431224849,"data":"[2026.12.22-22.29.14:113][  0]LogVulkanRHI: Display: Found VULKAN_SDK=\n"}
-,{"stream_name":"stdout","time":2538.431228718,"data":"[2026.12.22-22.29.14:113][  0]LogVulkanRHI: Display: Registering provided Vulkan validation layers\n"}
-,{"stream_name":"stdout","time":2538.431232576,"data":"[2026.12.22-22.29.14:113][  0]LogVulkanRHI: Display: Updated VK_LAYER_PATH=../../../Engine/Binaries/ThirdParty/Vulkan/Linux\n"}
-,{"stream_name":"stdout","time":2538.431236618,"data":"[2026.12.22-22.29.14:113][  0]LogVulkanRHI: Display: Updated LD_LIBRARY_PATH=/usr/local/nvidia/lib64:../../../Engine/Binaries/ThirdParty/Vulkan/Linux\n"}
-,{"stream_name":"stdout","time":2538.431240535,"data":"[2026.12.22-22.29.14:113][  0]LogVulkanRHI: Display: Installed Vulkan Loader Path: /lib/x86_64-linux-gnu\n"}
-,{"stream_name":"stdout","time":2538.431248694,"data":"\n"}
-,{"stream_name":"stdout","time":2538.436763233,"data":"[2537s] $ grep -a -A30 -m1 'Fatal error' /kaggle/working/unreal_sm6.log | cut -c1-200; tail -8 /kaggle/working/unreal_sm6.log | cut -c1-200 -\u003e exit 0\n"}
-,{"stream_name":"stdout","time":2538.436783515,"data":"[2537s] \t\t(ID: 0x80000cae) [Not Started]\t\t\t\t\tHZB\n"}
-,{"stream_name":"stdout","time":2538.436790705,"data":"\t\t(ID: 0x80000caf) [Not Started]\t\t\t\t\t\tBuildHZB(ViewId=0)\n"}
-,{"stream_name":"stdout","time":2538.436795267,"data":"\t\t(ID: 0x80000cb0) [Not Started]\t\t\t\t\t\t\tBuildHZB\n"}
-,{"stream_name":"stdout","time":2538.436799388,"data":"\n"}
-,{"stream_name":"stdout","time":2538.436803167,"data":"[2026.12.22-22.51.03:642][ 19]LogCore: FUnixPlatformMisc::RequestExit(1, FVulkanDynamicRHI.TerminateOnGPUCrash)\n"}
-,{"stream_name":"stdout","time":2538.436807047,"data":"LogConfig: No local boot hotfix file found at: [../../../Engine/Programs/ShaderCompileWorker/Saved/PersistentDownloadDir/HotfixForNextBoot.txt]\n"}
-,{"stream_name":"stdout","time":2538.436811174,"data":"LogConfig: No local boot hotfix file found at: [../../../Engine/Programs/ShaderCompileWorker/Saved/PersistentDownloadDir/HotfixForNextBoot.txt]\n"}
-,{"stream_name":"stdout","time":2538.436815145,"data":"LogConfig: No local boot hotfix file found at: [../../../Engine/Programs/ShaderCompileWorker/Saved/PersistentDownloadDir/HotfixForNextBoot.txt]\n"}
-,{"stream_name":"stdout","time":2538.43681885,"data":"\n"}
-,{"stream_name":"stdout","time":2538.441944545,"data":"[2537s] done\n"}
-,{"stream_name":"stderr","time":2541.097184953,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
-,{"stream_name":"stderr","time":2541.097235031,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
-,{"stream_name":"stderr","time":2541.420296385,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
-,{"stream_name":"stderr","time":2541.420330344,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
-,{"stream_name":"stderr","time":2543.557927253,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
-,{"stream_name":"stderr","time":2544.605543536,"data":"[NbConvertApp] Writing 314513 bytes to __results__.html\n"}
+[{"stream_name":"stderr","time":0.855620555,"data":"/kaggle/src/script.py:32: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n"}
+,{"stream_name":"stderr","time":0.855655355,"data":"  tarfile.open(fileobj=io.BytesIO(base64.b64decode(PAYLOAD)), mode=\"r:gz\").extractall(W)\n"}
+,{"stream_name":"stdout","time":1.029539968,"data":"[0s] $ nvidia-smi -L; df -h /tmp | tail -1 -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":1.029567064,"data":"[0s] GPU 0: Tesla T4 (UUID: GPU-a73d304d-66a0-096a-e6f1-603ea5fdc65e)\n"}
+,{"stream_name":"stdout","time":1.029589243,"data":"GPU 1: Tesla T4 (UUID: GPU-7e767d4f-836c-d22c-a93c-e71d148eb1a3)\n"}
+,{"stream_name":"stdout","time":1.029595071,"data":"overlay         8.0T  5.6T  2.5T  70% /\n"}
+,{"stream_name":"stdout","time":1.029600736,"data":"\n"}
+,{"stream_name":"stdout","time":12.672886191,"data":"[11s] $ apt-get update -qq \u003e/dev/null 2\u003e\u00261; apt-get install -y -qq libvulkan1 vulkan-tools libx11-6 libxext6 libegl1 libgl1 xvfb \u003e/dev/null 2\u003e\u00261; echo $? -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":12.672928603,"data":"[11s] 0\n"}
+,{"stream_name":"stdout","time":12.672935078,"data":"\n"}
+,{"stream_name":"stdout","time":13.08951001,"data":"[12s] 29 layers, 19 GB compressed\n"}
+,{"stream_name":"stdout","time":13.08995407,"data":"[12s] layer 1/29: 29 MB\n"}
+,{"stream_name":"stdout","time":14.114178349,"data":"[13s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":14.720192428,"data":"[13s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
+,{"stream_name":"stdout","time":14.724594472,"data":"[13s] layer 2/29: 6 MB\n"}
+,{"stream_name":"stdout","time":15.206058969,"data":"[14s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":15.354088209,"data":"[14s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
+,{"stream_name":"stdout","time":15.355238718,"data":"[14s] layer 3/29: 0 MB\n"}
+,{"stream_name":"stdout","time":15.787335307,"data":"[14s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":15.79297639,"data":"[14s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
+,{"stream_name":"stdout","time":15.793031765,"data":"[14s] layer 4/29: 0 MB\n"}
+,{"stream_name":"stdout","time":16.19421092,"data":"[15s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":16.199640989,"data":"[15s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
+,{"stream_name":"stdout","time":16.199834905,"data":"[15s] layer 5/29: 125 MB\n"}
+,{"stream_name":"stdout","time":18.858794369,"data":"[18s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":21.794505809,"data":"[20s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
+,{"stream_name":"stdout","time":21.812855151,"data":"[20s] layer 6/29: 0 MB\n"}
+,{"stream_name":"stdout","time":22.14662363,"data":"[21s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":22.15252825,"data":"[21s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
+,{"stream_name":"stdout","time":22.152667474,"data":"[21s] layer 7/29: 15 MB\n"}
+,{"stream_name":"stdout","time":22.764809786,"data":"[21s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":23.18620012,"data":"[22s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
+,{"stream_name":"stdout","time":23.188639892,"data":"[22s] layer 8/29: 143 MB\n"}
+,{"stream_name":"stdout","time":25.536930673,"data":"[24s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":28.779232279,"data":"[27s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
+,{"stream_name":"stdout","time":28.801055732000002,"data":"[27s] layer 9/29: 38 MB\n"}
+,{"stream_name":"stdout","time":29.721099818,"data":"[28s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":30.556742072,"data":"[29s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
+,{"stream_name":"stdout","time":30.56355,"data":"[29s] layer 10/29: 0 MB\n"}
+,{"stream_name":"stdout","time":30.934081377,"data":"[30s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":30.939245921,"data":"[30s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
+,{"stream_name":"stdout","time":30.939353716,"data":"[30s] layer 11/29: 0 MB\n"}
+,{"stream_name":"stdout","time":31.374399705,"data":"[30s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":31.381262427,"data":"[30s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
+,{"stream_name":"stdout","time":31.381406139,"data":"[30s] layer 12/29: 13 MB\n"}
+,{"stream_name":"stdout","time":32.012531506,"data":"[31s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":32.305132304,"data":"[31s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
+,{"stream_name":"stdout","time":32.307223973,"data":"[31s] layer 13/29: 5 MB\n"}
+,{"stream_name":"stdout","time":32.825470501,"data":"[31s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":32.931677892,"data":"[32s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
+,{"stream_name":"stdout","time":32.932730643,"data":"[32s] layer 14/29: 0 MB\n"}
+,{"stream_name":"stdout","time":33.306170019,"data":"[32s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":33.311418217,"data":"[32s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
+,{"stream_name":"stdout","time":33.311577554,"data":"[32s] layer 15/29: 88 MB\n"}
+,{"stream_name":"stdout","time":34.953337939,"data":"[34s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":36.548801563,"data":"[35s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":36.56116817,"data":"[35s] layer 16/29: 4216 MB\n"}
+,{"stream_name":"stdout","time":114.484286724,"data":"[113s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":239.369436757,"data":"[238s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":239.794609153,"data":"[238s] layer 17/29: 543 MB\n"}
+,{"stream_name":"stdout","time":250.766390784,"data":"[249s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":261.075222112,"data":"[260s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":261.167386896,"data":"[260s] layer 18/29: 1440 MB\n"}
+,{"stream_name":"stdout","time":290.047905772,"data":"[289s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":321.425430048,"data":"[320s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":321.609798535,"data":"[320s] layer 19/29: 713 MB\n"}
+,{"stream_name":"stdout","time":334.095864313,"data":"[333s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":364.073844991,"data":"[363s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":364.172283886,"data":"[363s] layer 20/29: 10460 MB\n"}
+,{"stream_name":"stdout","time":538.388138594,"data":"[537s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":775.139071036,"data":"[774s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":775.367987627,"data":"[774s] layer 21/29: 652 MB\n"}
+,{"stream_name":"stdout","time":785.73563932,"data":"[784s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":807.555196416,"data":"[806s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":807.643428279,"data":"[806s] layer 22/29: 1185 MB\n"}
+,{"stream_name":"stdout","time":826.226553021,"data":"[825s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":838.414720435,"data":"[837s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":838.570653995,"data":"[837s] layer 23/29: 0 MB\n"}
+,{"stream_name":"stdout","time":838.92770685,"data":"[838s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":838.932870622,"data":"[838s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
+,{"stream_name":"stdout","time":838.933055448,"data":"[838s] layer 24/29: 0 MB\n"}
+,{"stream_name":"stdout","time":839.272738912,"data":"[838s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":839.27812536,"data":"[838s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
+,{"stream_name":"stdout","time":839.278304343,"data":"[838s] layer 25/29: 0 MB\n"}
+,{"stream_name":"stdout","time":839.687988017,"data":"[838s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":839.693403494,"data":"[838s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
+,{"stream_name":"stdout","time":839.693562437,"data":"[838s] layer 26/29: 0 MB\n"}
+,{"stream_name":"stdout","time":840.079440465,"data":"[839s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":840.084454104,"data":"[839s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
+,{"stream_name":"stdout","time":840.084558176,"data":"[839s] layer 27/29: 0 MB\n"}
+,{"stream_name":"stdout","time":840.48720228,"data":"[839s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":840.492316444,"data":"[839s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
+,{"stream_name":"stdout","time":840.492486706,"data":"[839s] layer 28/29: 2 MB\n"}
+,{"stream_name":"stdout","time":840.924999144,"data":"[840s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":841.032544565,"data":"[840s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":841.033113017,"data":"[840s] layer 29/29: 0 MB\n"}
+,{"stream_name":"stdout","time":841.446321774,"data":"[840s] $ sha256sum /tmp/layer.bin -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":841.471806309,"data":"[840s] $ tar -xf /tmp/layer.bin -C /tmp/ue/UnrealEngine --strip-components=3 --wildcards 'home/ue4/UnrealEngine/*' -\u003e exit 2\n"}
+,{"stream_name":"stdout","time":843.813359136,"data":"[842s] $ du -sh /tmp/ue; df -h /tmp | tail -1 -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":843.813807056,"data":"[842s] 46G\t/tmp/ue\n"}
+,{"stream_name":"stdout","time":843.813827514,"data":"overlay         8.0T  5.6T  2.4T  70% /\n"}
+,{"stream_name":"stdout","time":843.813832233,"data":"\n"}
+,{"stream_name":"stdout","time":844.254412019,"data":"[843s] $ id ue4 \u003e/dev/null 2\u003e\u00261 || useradd -m ue4 -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":847.067642005,"data":"[846s] $ chown -R ue4 /tmp/ue /tmp/w -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":848.307421491,"data":"[847s] $ runuser -u ue4 -- env HOME=/home/ue4 XDG_RUNTIME_DIR=/tmp LD_LIBRARY_PATH=/usr/local/nvidia/lib64 VK_ICD_FILENAMES=/tmp/nv.json VK_DRIVER_FILES=/tmp/nv.json UE- -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":848.307518363,"data":"[847s] \tapiVersion         = 1.4.312\n"}
+,{"stream_name":"stdout","time":848.307530119,"data":"\tdeviceName         = Tesla T4\n"}
+,{"stream_name":"stdout","time":848.307533928,"data":"\tapiVersion         = 1.4.312\n"}
+,{"stream_name":"stdout","time":848.307537299,"data":"\tdeviceName         = Tesla T4\n"}
+,{"stream_name":"stdout","time":848.307540579,"data":"\n"}
+,{"stream_name":"stdout","time":848.939552776,"data":"[848s] $ LD_LIBRARY_PATH=/usr/local/nvidia/lib64 ldd /tmp/ue/UnrealEngine/Engine/Binaries/Linux/UnrealEditor | grep 'not found' | head; true -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":876.46265663,"data":"[875s] $ runuser -u ue4 -- env HOME=/home/ue4 XDG_RUNTIME_DIR=/tmp LD_LIBRARY_PATH=/usr/local/nvidia/lib64 VK_ICD_FILENAMES=/tmp/nv.json VK_DRIVER_FILES=/tmp/nv.json UE- -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":876.467780351,"data":"[875s] $ grep -E 'SCENE:|Traceback|LogPython: Error|Fatal' /kaggle/working/scene_build.log | cut -c1-220 | tail -25; true -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":876.467905824,"data":"[875s] [2026.12.23-00.19.22:286][  0]LogPython: SCENE: new level created\n"}
+,{"stream_name":"stdout","time":876.467923152,"data":"[2026.12.23-00.19.22:315][  0]LogPython: SCENE: nanite on for Cube (verify: True)\n"}
+,{"stream_name":"stdout","time":876.467928188,"data":"[2026.12.23-00.19.22:330][  0]LogPython: SCENE: nanite on for Sphere (verify: True)\n"}
+,{"stream_name":"stdout","time":876.467932632,"data":"[2026.12.23-00.19.22:342][  0]LogPython: SCENE: nanite on for Cylinder (verify: True)\n"}
+,{"stream_name":"stdout","time":876.467936716,"data":"[2026.12.23-00.19.22:353][  0]LogPython: SCENE: nanite on for Cone (verify: True)\n"}
+,{"stream_name":"stdout","time":876.467941062,"data":"[2026.12.23-00.19.22:409][  0]LogPython: SCENE: parent material: \u003cObject '/Game/Materials/M_Solid.M_Solid' (0xaa1d3903800) Class 'Material'\u003e\n"}
+,{"stream_name":"stdout","time":876.467955915,"data":"[2026.12.23-00.19.22:465][  0]LogPython: SCENE: post process set (Lumen GI + reflections)\n"}
+,{"stream_name":"stdout","time":876.467959963,"data":"[2026.12.23-00.19.22:506][  0]LogPython: SCENE: SCENE_OK\n"}
+,{"stream_name":"stdout","time":876.467963792,"data":"\n"}
+,{"stream_name":"stdout","time":1176.478934551,"data":"[1175s] rendering... 116136 bytes of log\n"}
+,{"stream_name":"stdout","time":1476.486929154,"data":"[1475s] rendering... 116136 bytes of log\n"}
+,{"stream_name":"stdout","time":1776.495136955,"data":"[1775s] rendering... 116136 bytes of log\n"}
+,{"stream_name":"stdout","time":2076.503033461,"data":"[2075s] rendering... 122740 bytes of log\n"}
+,{"stream_name":"stdout","time":2196.525314277,"data":"[2195s] $ pkill -TERM -u ue4; sleep 10; pkill -KILL -u ue4; true -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":2196.525521291,"data":"[2195s] unreal_sm6 NO screenshot after 1320s\n"}
+,{"stream_name":"stdout","time":2196.529532926,"data":"[2195s] $ grep -a -B1 -A14 -m1 'Active GPU breadcrumbs' /kaggle/working/unreal_sm6.log | cut -c1-160; true -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":2196.529550568,"data":"[2195s] \n"}
+,{"stream_name":"stdout","time":2196.529556091,"data":"[2026.12.23-00.41.07:391][ 19]LogRHI: Error: Active GPU breadcrumbs:\n"}
+,{"stream_name":"stdout","time":2196.529560533,"data":"\n"}
+,{"stream_name":"stdout","time":2196.529564544,"data":"\tDevice 0, Pipeline Graphics: (In: 0x800003ad, Out: 0x800003a9)\n"}
+,{"stream_name":"stdout","time":2196.529568933,"data":"\t\t(ID: 0x80000157) [     Active]\tFrame 1\n"}
+,{"stream_name":"stdout","time":2196.529573632,"data":"\t\t(ID: 0x8000035e) [     Active]\t\tSceneRender - ViewFamilies\n"}
+,{"stream_name":"stdout","time":2196.52957818,"data":"\t\t(ID: 0x800003ff) [     Active]\t\t\tRenderGraphExecute - /ViewFamilies\n"}
+,{"stream_name":"stdout","time":2196.529582561,"data":"\t\t(ID: 0x80000369) [     Active]\t\t\t\tScene\n"}
+,{"stream_name":"stdout","time":2196.529587169,"data":"\t\t(ID: 0x8000039b) [   Finished]\t\t\t\t\tLumenSceneLighting\n"}
+,{"stream_name":"stdout","time":2196.529592121,"data":"\t\t(ID: 0x8000039d) [   Finished]\t\t\t\t\t\tDirectLighting\n"}
+,{"stream_name":"stdout","time":2196.529596828,"data":"\t\t(ID: 0x8000039e) [   Finished]\t\t\t\t\t\t\tCullTiles 1 lights\n"}
+,{"stream_name":"stdout","time":2196.529602003,"data":"\t\t(ID: 0x8000039f) [   Finished]\t\t\t\t\t\t\tLight Attenuation ShadowMask\n"}
+,{"stream_name":"stdout","time":2196.529606868,"data":"\t\t(ID: 0x800003a0) [   Finished]\t\t\t\t\t\t\tOffscreen shadows\n"}
+,{"stream_name":"stdout","time":2196.529612288,"data":"\t\t(ID: 0x800003a1) [   Finished]\t\t\t\t\t\t\tLights\n"}
+,{"stream_name":"stdout","time":2196.529616941,"data":"\t\t(ID: 0x800003a2) [   Finished]\t\t\t\t\t\tRadiosity\n"}
+,{"stream_name":"stdout","time":2196.529622089,"data":"\t\t(ID: 0x800003a3) [   Finished]\t\t\t\t\tBasePass\n"}
+,{"stream_name":"stdout","time":2196.529626567,"data":"\n"}
+,{"stream_name":"stdout","time":2196.534334772,"data":"[2195s] $ grep -aE 'LogVulkanRHI|Feature ?Level|SM6|Nanite|Lumen|Fatal error|Assertion|Caught signal' /kaggle/working/unreal_sm6.log | cut -c1-200 | head -40; true -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":2196.534390278,"data":"[2195s] ed:1]]\n"}
+,{"stream_name":"stdout","time":2196.53439601,"data":"[2026.12.23-00.19.28:737][  0]LogConfig: Set CVar [[r.Lumen.HardwareRayTracing:0]]\n"}
+,{"stream_name":"stdout","time":2196.534399916,"data":"[2026.12.23-00.19.28:738][  0]LogConfig: Set CVar [[r.Lumen.DiffuseIndirect.Allow:1]]\n"}
+,{"stream_name":"stdout","time":2196.534404072,"data":"[2026.12.23-00.19.28:738][  0]LogConfig: Set CVar [[r.LumenScene.DirectLighting.MaxLightsPerTile:8]]\n"}
+,{"stream_name":"stdout","time":2196.534407925,"data":"[2026.12.23-00.19.28:738][  0]LogConfig: Set CVar [[r.LumenScene.DirectLighting.UpdateFactor:32]]\n"}
+,{"stream_name":"stdout","time":2196.534411607,"data":"[2026.12.23-00.19.28:738][  0]LogConfig: Set CVar [[r.LumenScene.Radiosity.UpdateFactor:64]]\n"}
+,{"stream_name":"stdout","time":2196.534415156,"data":"[2026.12.23-00.19.28:738][  0]LogConfig: Set CVar [[r.LumenScene.Radiosity.ProbeSpacing:4]]\n"}
+,{"stream_name":"stdout","time":2196.534418582,"data":"[2026.12.23-00.19.28:738][  0]LogConfig: Set CVar [[r.LumenScene.Radiosity.HemisphereProbeResolution:4]]\n"}
+,{"stream_name":"stdout","time":2196.534422181,"data":"[2026.12.23-00.19.28:738][  0]LogConfig: Set CVar [[r.Lumen.TraceMeshSDFs.Allow:1]]\n"}
+,{"stream_name":"stdout","time":2196.534426511,"data":"[2026.12.23-00.19.28:738][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.RadianceCache.ProbeResolution:32]]\n"}
+,{"stream_name":"stdout","time":2196.534429941,"data":"[2026.12.23-00.19.28:738][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.RadianceCache.NumProbesToTraceBudget:100]]\n"}
+,{"stream_name":"stdout","time":2196.534433245,"data":"[2026.12.23-00.19.28:738][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.DownsampleFactor:16]]\n"}
+,{"stream_name":"stdout","time":2196.534436557,"data":"[2026.12.23-00.19.28:738][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.NumAdaptiveProbes:8]]\n"}
+,{"stream_name":"stdout","time":2196.534440693,"data":"[2026.12.23-00.19.28:738][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.TracingOctahedronResolution:8]]\n"}
+,{"stream_name":"stdout","time":2196.534444195,"data":"[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.IrradianceFormat:0]]\n"}
+,{"stream_name":"stdout","time":2196.534447557,"data":"[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.StochasticInterpolation:0]]\n"}
+,{"stream_name":"stdout","time":2196.534450773,"data":"[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.FullResolutionJitterWidth:1]]\n"}
+,{"stream_name":"stdout","time":2196.534454455,"data":"[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.TwoSidedFoliageBackfaceDiffuse:1]]\n"}
+,{"stream_name":"stdout","time":2196.534457797,"data":"[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.ScreenTraces.HZBTraversal.FullResDepth:1]]\n"}
+,{"stream_name":"stdout","time":2196.534462617,"data":"[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.ShortRangeAO.HardwareRayTracing:0]]\n"}
+,{"stream_name":"stdout","time":2196.534466409,"data":"[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.ShortRangeAO.BentNormal:1]]\n"}
+,{"stream_name":"stdout","time":2196.534470154,"data":"[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.GridPixelSize:32]]\n"}
+,{"stream_name":"stdout","time":2196.534473766,"data":"[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.TraceFromVolume:1]]\n"}
+,{"stream_name":"stdout","time":2196.534477435,"data":"[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.TracingOctahedronResolution:3]]\n"}
+,{"stream_name":"stdout","time":2196.534481106,"data":"[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.RadianceCache.ProbeResolution:8]]\n"}
+,{"stream_name":"stdout","time":2196.534489307,"data":"[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.RadianceCache.NumProbesToTraceBudget:70]]\n"}
+,{"stream_name":"stdout","time":2196.534493449,"data":"[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.Reflections.Allow:1]]\n"}
+,{"stream_name":"stdout","time":2196.534497304,"data":"[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.Reflections.DownsampleFactor:1]]\n"}
+,{"stream_name":"stdout","time":2196.534500923,"data":"[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.Reflections.MaxRoughnessToTraceForFoliage:0.4]]\n"}
+,{"stream_name":"stdout","time":2196.53450486,"data":"[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.MaxRoughnessToEvaluateRoughSpecularForFoliage:0.8]]\n"}
+,{"stream_name":"stdout","time":2196.534508626,"data":"[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.Reflections.ScreenSpaceReconstruction.NumSamples:5]]\n"}
+,{"stream_name":"stdout","time":2196.534512361,"data":"[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.Reflections.ScreenSpaceReconstruction.MinWeight:0]]\n"}
+,{"stream_name":"stdout","time":2196.534516047,"data":"[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyReflections.FrontLayer.Allow:1]]\n"}
+,{"stream_name":"stdout","time":2196.534519936,"data":"[2026.12.23-00.19.28:739][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyReflections.FrontLayer.Enable:0]]\n"}
+,{"stream_name":"stdout","time":2196.534523549,"data":"[2026.12.23-00.19.29:389][  0]LogVulkanRHI: Display: Found VULKAN_SDK=\n"}
+,{"stream_name":"stdout","time":2196.534527141,"data":"[2026.12.23-00.19.29:389][  0]LogVulkanRHI: Display: Registering provided Vulkan validation layers\n"}
+,{"stream_name":"stdout","time":2196.534530932,"data":"[2026.12.23-00.19.29:389][  0]LogVulkanRHI: Display: Updated VK_LAYER_PATH=../../../Engine/Binaries/ThirdParty/Vulkan/Linux\n"}
+,{"stream_name":"stdout","time":2196.534534655,"data":"[2026.12.23-00.19.29:389][  0]LogVulkanRHI: Display: Updated LD_LIBRARY_PATH=/usr/local/nvidia/lib64:../../../Engine/Binaries/ThirdParty/Vulkan/Linux\n"}
+,{"stream_name":"stdout","time":2196.534539124,"data":"[2026.12.23-00.19.29:390][  0]LogVulkanRHI: Display: Installed Vulkan Loader Path: /lib/x86_64-linux-gnu\n"}
+,{"stream_name":"stdout","time":2196.534552871,"data":"\n"}
+,{"stream_name":"stdout","time":2196.539314216,"data":"[2195s] $ grep -a -A30 -m1 'Fatal error' /kaggle/working/unreal_sm6.log | cut -c1-200; tail -8 /kaggle/working/unreal_sm6.log | cut -c1-200 -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":2196.539328272,"data":"[2195s]  - Sponsored mode: 1\n"}
+,{"stream_name":"stdout","time":2196.539332184,"data":" - Directory: '/home/ue4/UnrealEngine/UnrealTrace/Store/001'\n"}
+,{"stream_name":"stdout","time":2196.53933585,"data":"Signalling parent 1243\n"}
+,{"stream_name":"stdout","time":2196.539338898,"data":"Terminating server, no sponsors or connections active.\n"}
+,{"stream_name":"stdout","time":2196.539342301,"data":"Listening cancelled, closing port...\n"}
+,{"stream_name":"stdout","time":2196.539345795,"data":"Listening cancelled, closing port...\n"}
+,{"stream_name":"stdout","time":2196.539348924,"data":"Received signal 15\n"}
+,{"stream_name":"stdout","time":2196.539351853,"data":"Daemon is exiting without errors.\n"}
+,{"stream_name":"stdout","time":2196.539355396,"data":"\n"}
+,{"stream_name":"stdout","time":2266.551510877,"data":"[2265s] $ pkill -TERM -u ue4; sleep 10; pkill -KILL -u ue4; true -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":2266.551727282,"data":"[2265s] unreal_sm6_retry NO screenshot after 70s\n"}
+,{"stream_name":"stdout","time":2266.555516892,"data":"[2265s] $ grep -a -B1 -A14 -m1 'Active GPU breadcrumbs' /kaggle/working/unreal_sm6_retry.log | cut -c1-160; true -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":2266.555837562,"data":"[2265s] \n"}
+,{"stream_name":"stdout","time":2266.555851413,"data":"[2026.12.23-00.42.13:726][ 18]LogRHI: Error: Active GPU breadcrumbs:\n"}
+,{"stream_name":"stdout","time":2266.555856796,"data":"\n"}
+,{"stream_name":"stdout","time":2266.555860955,"data":"\tDevice 0, Pipeline Graphics: (In: 0x80000304, Out: 0x80000300)\n"}
+,{"stream_name":"stdout","time":2266.555865371,"data":"\t\t(ID: 0x80000157) [     Active]\tFrame 1\n"}
+,{"stream_name":"stdout","time":2266.555869325,"data":"\t\t(ID: 0x800002b5) [     Active]\t\tSceneRender - ViewFamilies\n"}
+,{"stream_name":"stdout","time":2266.555873205,"data":"\t\t(ID: 0x80000356) [     Active]\t\t\tRenderGraphExecute - /ViewFamilies\n"}
+,{"stream_name":"stdout","time":2266.555877526,"data":"\t\t(ID: 0x800002c0) [     Active]\t\t\t\tScene\n"}
+,{"stream_name":"stdout","time":2266.555881459,"data":"\t\t(ID: 0x80000300) [     Active]\t\t\t\t\tCopyStencilToLightingChannels\n"}
+,{"stream_name":"stdout","time":2266.555885669,"data":"\t\t(ID: 0x80000301) [     Active]\t\t\t\t\tShadowDepths\n"}
+,{"stream_name":"stdout","time":2266.555889854,"data":"\t\t(ID: 0x80000304) [     Active]\t\t\t\t\t\tFVirtualShadowMapArray::BuildPageAllocation\n"}
+,{"stream_name":"stdout","time":2266.555894212,"data":"\t\t(ID: 0x80000305) [Not Started]\t\t\t\t\t\t\tInitializePhysicalPages\n"}
+,{"stream_name":"stdout","time":2266.555898542,"data":"\t\t(ID: 0x80000306) [Not Started]\t\t\t\t\t\tRenderVirtualShadowMaps(Nanite)\n"}
+,{"stream_name":"stdout","time":2266.555902976,"data":"\t\t(ID: 0x80000309) [Not Started]\t\t\t\t\t\t\tNanite::DrawGeometry\n"}
+,{"stream_name":"stdout","time":2266.555907287,"data":"\t\t(ID: 0x8000030a) [Not Started]\t\t\t\t\t\t\t\tMainPass\n"}
+,{"stream_name":"stdout","time":2266.555911378,"data":"\t\t(ID: 0x8000030b) [Not Started]\t\t\t\t\t\t\t\t\tInstanceCulling\n"}
+,{"stream_name":"stdout","time":2266.555915575,"data":"\n"}
+,{"stream_name":"stdout","time":2266.560069897,"data":"[2265s] $ grep -aE 'LogVulkanRHI|Feature ?Level|SM6|Nanite|Lumen|Fatal error|Assertion|Caught signal' /kaggle/working/unreal_sm6_retry.log | cut -c1-200 | head -40; true -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":2266.560142998,"data":"[2265s] ed:1]]\n"}
+,{"stream_name":"stdout","time":2266.560156907,"data":"[2026.12.23-00.41.28:727][  0]LogConfig: Set CVar [[r.Lumen.HardwareRayTracing:0]]\n"}
+,{"stream_name":"stdout","time":2266.560161029,"data":"[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.DiffuseIndirect.Allow:1]]\n"}
+,{"stream_name":"stdout","time":2266.560164649,"data":"[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.LumenScene.DirectLighting.MaxLightsPerTile:8]]\n"}
+,{"stream_name":"stdout","time":2266.560168245,"data":"[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.LumenScene.DirectLighting.UpdateFactor:32]]\n"}
+,{"stream_name":"stdout","time":2266.560175528,"data":"[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.LumenScene.Radiosity.UpdateFactor:64]]\n"}
+,{"stream_name":"stdout","time":2266.56017802,"data":"[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.LumenScene.Radiosity.ProbeSpacing:4]]\n"}
+,{"stream_name":"stdout","time":2266.560180514,"data":"[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.LumenScene.Radiosity.HemisphereProbeResolution:4]]\n"}
+,{"stream_name":"stdout","time":2266.560189965,"data":"[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.TraceMeshSDFs.Allow:1]]\n"}
+,{"stream_name":"stdout","time":2266.560192468,"data":"[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.RadianceCache.ProbeResolution:32]]\n"}
+,{"stream_name":"stdout","time":2266.560194967,"data":"[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.RadianceCache.NumProbesToTraceBudget:100]]\n"}
+,{"stream_name":"stdout","time":2266.560197368,"data":"[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.DownsampleFactor:16]]\n"}
+,{"stream_name":"stdout","time":2266.560199705,"data":"[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.NumAdaptiveProbes:8]]\n"}
+,{"stream_name":"stdout","time":2266.560202114,"data":"[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.TracingOctahedronResolution:8]]\n"}
+,{"stream_name":"stdout","time":2266.560204408,"data":"[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.IrradianceFormat:0]]\n"}
+,{"stream_name":"stdout","time":2266.560206743,"data":"[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.StochasticInterpolation:0]]\n"}
+,{"stream_name":"stdout","time":2266.560209021,"data":"[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.FullResolutionJitterWidth:1]]\n"}
+,{"stream_name":"stdout","time":2266.560211338,"data":"[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.TwoSidedFoliageBackfaceDiffuse:1]]\n"}
+,{"stream_name":"stdout","time":2266.560213643,"data":"[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.ScreenTraces.HZBTraversal.FullResDepth:1]]\n"}
+,{"stream_name":"stdout","time":2266.56021855,"data":"[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.ShortRangeAO.HardwareRayTracing:0]]\n"}
+,{"stream_name":"stdout","time":2266.560221353,"data":"[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.ShortRangeAO.BentNormal:1]]\n"}
+,{"stream_name":"stdout","time":2266.560223852,"data":"[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.GridPixelSize:32]]\n"}
+,{"stream_name":"stdout","time":2266.560227123,"data":"[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.TraceFromVolume:1]]\n"}
+,{"stream_name":"stdout","time":2266.560229493,"data":"[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.TracingOctahedronResolution:3]]\n"}
+,{"stream_name":"stdout","time":2266.560231874,"data":"[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.RadianceCache.ProbeResolution:8]]\n"}
+,{"stream_name":"stdout","time":2266.560234148,"data":"[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.RadianceCache.NumProbesToTraceBudget:70]]\n"}
+,{"stream_name":"stdout","time":2266.560236525,"data":"[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.Reflections.Allow:1]]\n"}
+,{"stream_name":"stdout","time":2266.560238835,"data":"[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.Reflections.DownsampleFactor:1]]\n"}
+,{"stream_name":"stdout","time":2266.56024108,"data":"[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.Reflections.MaxRoughnessToTraceForFoliage:0.4]]\n"}
+,{"stream_name":"stdout","time":2266.560243463,"data":"[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.MaxRoughnessToEvaluateRoughSpecularForFoliage:0.8]]\n"}
+,{"stream_name":"stdout","time":2266.560245863,"data":"[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.Reflections.ScreenSpaceReconstruction.NumSamples:5]]\n"}
+,{"stream_name":"stdout","time":2266.560288807,"data":"[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.Reflections.ScreenSpaceReconstruction.MinWeight:0]]\n"}
+,{"stream_name":"stdout","time":2266.560292696,"data":"[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyReflections.FrontLayer.Allow:1]]\n"}
+,{"stream_name":"stdout","time":2266.560296497,"data":"[2026.12.23-00.41.28:728][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyReflections.FrontLayer.Enable:0]]\n"}
+,{"stream_name":"stdout","time":2266.560300282,"data":"[2026.12.23-00.41.29:342][  0]LogVulkanRHI: Display: Found VULKAN_SDK=\n"}
+,{"stream_name":"stdout","time":2266.560304061,"data":"[2026.12.23-00.41.29:342][  0]LogVulkanRHI: Display: Registering provided Vulkan validation layers\n"}
+,{"stream_name":"stdout","time":2266.560307806,"data":"[2026.12.23-00.41.29:342][  0]LogVulkanRHI: Display: Updated VK_LAYER_PATH=../../../Engine/Binaries/ThirdParty/Vulkan/Linux\n"}
+,{"stream_name":"stdout","time":2266.560311751,"data":"[2026.12.23-00.41.29:342][  0]LogVulkanRHI: Display: Updated LD_LIBRARY_PATH=/usr/local/nvidia/lib64:../../../Engine/Binaries/ThirdParty/Vulkan/Linux\n"}
+,{"stream_name":"stdout","time":2266.560315513,"data":"[2026.12.23-00.41.29:342][  0]LogVulkanRHI: Display: Installed Vulkan Loader Path: /lib/x86_64-linux-gnu\n"}
+,{"stream_name":"stdout","time":2266.560319298,"data":"\n"}
+,{"stream_name":"stdout","time":2266.565109892,"data":"[2265s] $ grep -a -A30 -m1 'Fatal error' /kaggle/working/unreal_sm6_retry.log | cut -c1-200; tail -8 /kaggle/working/unreal_sm6_retry.log | cut -c1-200 -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":2266.565167949,"data":"[2265s]  - Sponsored mode: 1\n"}
+,{"stream_name":"stdout","time":2266.565177752,"data":" - Directory: '/home/ue4/UnrealEngine/UnrealTrace/Store/001'\n"}
+,{"stream_name":"stdout","time":2266.565181974,"data":"Signalling parent 1364\n"}
+,{"stream_name":"stdout","time":2266.565185714,"data":"Terminating server, no sponsors or connections active.\n"}
+,{"stream_name":"stdout","time":2266.565189554,"data":"Listening cancelled, closing port...\n"}
+,{"stream_name":"stdout","time":2266.565193144,"data":"Listening cancelled, closing port...\n"}
+,{"stream_name":"stdout","time":2266.5651969,"data":"Received signal 15\n"}
+,{"stream_name":"stdout","time":2266.565200185,"data":"Daemon is exiting without errors.\n"}
+,{"stream_name":"stdout","time":2266.565203418,"data":"\n"}
+,{"stream_name":"stdout","time":2346.578166353,"data":"[2345s] $ pkill -TERM -u ue4; sleep 10; pkill -KILL -u ue4; true -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":2346.578344686,"data":"[2345s] unreal_sm6_no_vsm NO screenshot after 80s\n"}
+,{"stream_name":"stdout","time":2346.582295637,"data":"[2345s] $ grep -a -B1 -A14 -m1 'Active GPU breadcrumbs' /kaggle/working/unreal_sm6_no_vsm.log | cut -c1-160; true -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":2346.582313792,"data":"[2345s] \n"}
+,{"stream_name":"stdout","time":2346.582318764,"data":"[2026.12.23-00.43.32:959][ 18]LogRHI: Error: Active GPU breadcrumbs:\n"}
+,{"stream_name":"stdout","time":2346.582323487,"data":"\n"}
+,{"stream_name":"stdout","time":2346.582328176,"data":"\tDevice 0, Pipeline Graphics: (In: 0x8000023f, Out: 0x80000230)\n"}
+,{"stream_name":"stdout","time":2346.58233323,"data":"\t\t(ID: 0x80000166) [     Active]\tFrame 1\n"}
+,{"stream_name":"stdout","time":2346.582337907,"data":"\t\t(ID: 0x80000218) [     Active]\t\tSceneRender - ViewFamilies\n"}
+,{"stream_name":"stdout","time":2346.582342551,"data":"\t\t(ID: 0x800002bf) [     Active]\t\t\tRenderGraphExecute - /ViewFamilies\n"}
+,{"stream_name":"stdout","time":2346.582359553,"data":"\t\t(ID: 0x80000221) [     Active]\t\t\t\tScene\n"}
+,{"stream_name":"stdout","time":2346.582363062,"data":"\t\t(ID: 0x80000230) [     Active]\t\t\t\t\tNanite::VisBuffer\n"}
+,{"stream_name":"stdout","time":2346.582366883,"data":"\t\t(ID: 0x80000232) [     Active]\t\t\t\t\t\tNanite::DrawGeometry\n"}
+,{"stream_name":"stdout","time":2346.582371096,"data":"\t\t(ID: 0x8000023a) [     Active]\t\t\t\t\t\t\tPostPass\n"}
+,{"stream_name":"stdout","time":2346.582375114,"data":"\t\t(ID: 0x8000023c) [     Active]\t\t\t\t\t\t\t\tNodeAndClusterCull\n"}
+,{"stream_name":"stdout","time":2346.582378889,"data":"\t\t(ID: 0x8000023d) [     Active]\t\t\t\t\t\t\t\tPatchSplit\n"}
+,{"stream_name":"stdout","time":2346.582382414,"data":"\t\t(ID: 0x8000023e) [     Active]\t\t\t\t\tNaniteBasePass\n"}
+,{"stream_name":"stdout","time":2346.582385879,"data":"\t\t(ID: 0x8000023f) [     Active]\t\t\t\t\t\tNanite::EmitDepthTargets\n"}
+,{"stream_name":"stdout","time":2346.582389651,"data":"\t\t(ID: 0x80000240) [Not Started]\t\t\t\t\tHZB\n"}
+,{"stream_name":"stdout","time":2346.582393811,"data":"\n"}
+,{"stream_name":"stdout","time":2346.586789041,"data":"[2345s] $ grep -aE 'LogVulkanRHI|Feature ?Level|SM6|Nanite|Lumen|Fatal error|Assertion|Caught signal' /kaggle/working/unreal_sm6_no_vsm.log | cut -c1-200 | head -40; true -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":2346.586802912,"data":"[2345s] ed:1]]\n"}
+,{"stream_name":"stdout","time":2346.586806912,"data":"[2026.12.23-00.42.38:728][  0]LogConfig: Set CVar [[r.Lumen.HardwareRayTracing:0]]\n"}
+,{"stream_name":"stdout","time":2346.586825528,"data":"[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.DiffuseIndirect.Allow:1]]\n"}
+,{"stream_name":"stdout","time":2346.586829339,"data":"[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.LumenScene.DirectLighting.MaxLightsPerTile:8]]\n"}
+,{"stream_name":"stdout","time":2346.586832756,"data":"[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.LumenScene.DirectLighting.UpdateFactor:32]]\n"}
+,{"stream_name":"stdout","time":2346.586836971,"data":"[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.LumenScene.Radiosity.UpdateFactor:64]]\n"}
+,{"stream_name":"stdout","time":2346.586840762,"data":"[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.LumenScene.Radiosity.ProbeSpacing:4]]\n"}
+,{"stream_name":"stdout","time":2346.586843959,"data":"[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.LumenScene.Radiosity.HemisphereProbeResolution:4]]\n"}
+,{"stream_name":"stdout","time":2346.586847362,"data":"[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.TraceMeshSDFs.Allow:1]]\n"}
+,{"stream_name":"stdout","time":2346.586850815,"data":"[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.RadianceCache.ProbeResolution:32]]\n"}
+,{"stream_name":"stdout","time":2346.586854237,"data":"[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.RadianceCache.NumProbesToTraceBudget:100]]\n"}
+,{"stream_name":"stdout","time":2346.586858137,"data":"[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.DownsampleFactor:16]]\n"}
+,{"stream_name":"stdout","time":2346.586862433,"data":"[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.NumAdaptiveProbes:8]]\n"}
+,{"stream_name":"stdout","time":2346.586866092,"data":"[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.TracingOctahedronResolution:8]]\n"}
+,{"stream_name":"stdout","time":2346.586869832,"data":"[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.IrradianceFormat:0]]\n"}
+,{"stream_name":"stdout","time":2346.586881169,"data":"[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.StochasticInterpolation:0]]\n"}
+,{"stream_name":"stdout","time":2346.586884965,"data":"[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.FullResolutionJitterWidth:1]]\n"}
+,{"stream_name":"stdout","time":2346.586888629,"data":"[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.TwoSidedFoliageBackfaceDiffuse:1]]\n"}
+,{"stream_name":"stdout","time":2346.586891921,"data":"[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.ScreenTraces.HZBTraversal.FullResDepth:1]]\n"}
+,{"stream_name":"stdout","time":2346.58689685,"data":"[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.ShortRangeAO.HardwareRayTracing:0]]\n"}
+,{"stream_name":"stdout","time":2346.58690035,"data":"[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.ShortRangeAO.BentNormal:1]]\n"}
+,{"stream_name":"stdout","time":2346.586904135,"data":"[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.GridPixelSize:32]]\n"}
+,{"stream_name":"stdout","time":2346.586907565,"data":"[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.TraceFromVolume:1]]\n"}
+,{"stream_name":"stdout","time":2346.586910917,"data":"[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.TracingOctahedronResolution:3]]\n"}
+,{"stream_name":"stdout","time":2346.586914912,"data":"[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.RadianceCache.ProbeResolution:8]]\n"}
+,{"stream_name":"stdout","time":2346.58691846,"data":"[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyVolume.RadianceCache.NumProbesToTraceBudget:70]]\n"}
+,{"stream_name":"stdout","time":2346.586922264,"data":"[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.Reflections.Allow:1]]\n"}
+,{"stream_name":"stdout","time":2346.586925822,"data":"[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.Reflections.DownsampleFactor:1]]\n"}
+,{"stream_name":"stdout","time":2346.586929448,"data":"[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.Reflections.MaxRoughnessToTraceForFoliage:0.4]]\n"}
+,{"stream_name":"stdout","time":2346.586933588,"data":"[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.ScreenProbeGather.MaxRoughnessToEvaluateRoughSpecularForFoliage:0.8]]\n"}
+,{"stream_name":"stdout","time":2346.586937221,"data":"[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.Reflections.ScreenSpaceReconstruction.NumSamples:5]]\n"}
+,{"stream_name":"stdout","time":2346.586940527,"data":"[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.Reflections.ScreenSpaceReconstruction.MinWeight:0]]\n"}
+,{"stream_name":"stdout","time":2346.586944295,"data":"[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyReflections.FrontLayer.Allow:1]]\n"}
+,{"stream_name":"stdout","time":2346.586948214,"data":"[2026.12.23-00.42.38:730][  0]LogConfig: Set CVar [[r.Lumen.TranslucencyReflections.FrontLayer.Enable:0]]\n"}
+,{"stream_name":"stdout","time":2346.586951902,"data":"[2026.12.23-00.42.39:367][  0]LogVulkanRHI: Display: Found VULKAN_SDK=\n"}
+,{"stream_name":"stdout","time":2346.586955441,"data":"[2026.12.23-00.42.39:367][  0]LogVulkanRHI: Display: Registering provided Vulkan validation layers\n"}
+,{"stream_name":"stdout","time":2346.586959298,"data":"[2026.12.23-00.42.39:367][  0]LogVulkanRHI: Display: Updated VK_LAYER_PATH=../../../Engine/Binaries/ThirdParty/Vulkan/Linux\n"}
+,{"stream_name":"stdout","time":2346.586963079,"data":"[2026.12.23-00.42.39:367][  0]LogVulkanRHI: Display: Updated LD_LIBRARY_PATH=/usr/local/nvidia/lib64:../../../Engine/Binaries/ThirdParty/Vulkan/Linux\n"}
+,{"stream_name":"stdout","time":2346.586972606,"data":"[2026.12.23-00.42.39:367][  0]LogVulkanRHI: Display: Installed Vulkan Loader Path: /lib/x86_64-linux-gnu\n"}
+,{"stream_name":"stdout","time":2346.586976429,"data":"\n"}
+,{"stream_name":"stdout","time":2346.5919019,"data":"[2345s] $ grep -a -A30 -m1 'Fatal error' /kaggle/working/unreal_sm6_no_vsm.log | cut -c1-200; tail -8 /kaggle/working/unreal_sm6_no_vsm.log | cut -c1-200 -\u003e exit 0\n"}
+,{"stream_name":"stdout","time":2346.591916098,"data":"[2345s]  - Sponsored mode: 1\n"}
+,{"stream_name":"stdout","time":2346.591920317,"data":" - Directory: '/home/ue4/UnrealEngine/UnrealTrace/Store/001'\n"}
+,{"stream_name":"stdout","time":2346.591924009,"data":"Signalling parent 1464\n"}
+,{"stream_name":"stdout","time":2346.591927343,"data":"Terminating server, no sponsors or connections active.\n"}
+,{"stream_name":"stdout","time":2346.591930834,"data":"Listening cancelled, closing port...\n"}
+,{"stream_name":"stdout","time":2346.591934495,"data":"Listening cancelled, closing port...\n"}
+,{"stream_name":"stdout","time":2346.591937653,"data":"Received signal 15\n"}
+,{"stream_name":"stdout","time":2346.591941156,"data":"Daemon is exiting without errors.\n"}
+,{"stream_name":"stdout","time":2346.591944803,"data":"\n"}
+,{"stream_name":"stdout","time":2346.594011732,"data":"[2345s] done\n"}
+,{"stream_name":"stderr","time":2348.918849587,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":2348.918874838,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":2349.175493512,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":2349.175516686,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":2350.651512746,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":2351.666811057,"data":"[NbConvertApp] Writing 316038 bytes to __results__.html\n"}
 ]
