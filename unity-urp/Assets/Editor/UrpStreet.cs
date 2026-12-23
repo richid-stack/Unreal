@@ -149,7 +149,8 @@ public static class UrpStreet
             }
             Box(P(a, 1.55f, -0.22f), S(1.7f, 2.5f, 0.06f), frame);
             Box(P(a, 1.62f, -0.18f), S(1.5f, 2.2f, 0.04f), glass);
-            Box(P(a, 2.98f, 0.55f), S(1.9f, 0.1f, 1.0f), ((int)(a * 3 + width)) % 2 == 0 ? awningA : awningB);
+            var awning = Box(P(a, 2.9f, 0.55f), S(1.9f, 0.07f, 1.1f), ((int)(a * 3 + width)) % 2 == 0 ? awningA : awningB);
+            awning.transform.RotateAround(P(a, 2.9f, 0.55f), along, -22f);
         }
         for (float a = 1.3f; a < width - 0.8f; a += 2.2f)
         {
@@ -314,7 +315,7 @@ public static class UrpStreet
         var walk = Surface("sidewalk", Color.white);
         var brick = Surface("brick", Color.white);
         var plaster = Surface("plaster", new Color(0.92f, 0.85f, 0.72f));
-        var glass = Lit("glass", new Color(0.22f, 0.27f, 0.32f), 0.92f, 0.96f);
+        var glass = Lit("glass", new Color(0.5f, 0.58f, 0.66f), 0.92f, 0.96f);
         var frame = Lit("frame", new Color(0.07f, 0.09f, 0.08f), 0.1f, 0.45f);
         var trim = Lit("trim", new Color(0.55f, 0.53f, 0.48f), 0, 0.25f);
         var paint = Lit("paint", new Color(0.75f, 0.74f, 0.68f), 0, 0.35f);
@@ -420,36 +421,16 @@ public static class UrpStreet
             Lightmapping.lightingSettings = ls;
             bool ok = Lightmapping.Bake();
             Debug.Log("SHOT bake ok=" + ok + " maps=" + LightmapSettings.lightmaps.Length);
-            if (ok) Snap(cam, "street_urp_baked", 6);
+            if (ok)
+            {
+                Snap(cam, "street_urp_baked", 6);
+                cam.transform.position = new Vector3(-2.8f, 1.6f, -0.6f);
+                cam.transform.rotation = Quaternion.Euler(3, -42, 0);
+                cam.fieldOfView = 45;
+                Snap(cam, "street_urp_people", 6);
+            }
         }
         catch (Exception e) { Debug.Log("SHOT bake failed: " + e.Message); }
 
-        try
-        {
-            var vt = TypeCache.GetTypesDerivedFrom<VolumeComponent>().FirstOrDefault(x => x.Name.Contains("SurfaceCache"));
-            // Drop the baked lightmaps first, so any bounce light in the next shots is from Surface Cache only.
-            Lightmapping.Clear(); LightmapSettings.lightmaps = new LightmapData[0];
-            Snap(cam, "street_urp_nogi", 6);
-            if (vt != null && AddFeature("SurfaceCache"))
-            {
-                var c = profile.Add(vt, true); c.name = vt.Name; AssetDatabase.AddObjectToAsset(c, profile); AssetDatabase.SaveAssets();
-                foreach (var f in vt.GetFields()) if (f.GetValue(c) is VolumeParameter vp) Debug.Log("SHOT scgi param " + f.Name + " = " + vp);
-                var ft = TypeCache.GetTypesDerivedFrom<ScriptableRendererFeature>().First(x => x.Name.Contains("SurfaceCache"));
-                var it = new SerializedObject(Renderer_().rendererFeatures.First(x => x.GetType() == ft)).GetIterator();
-                while (it.NextVisible(true)) Debug.Log("SHOT scgi feature field " + it.propertyPath + " " + it.propertyType);
-                Debug.Log("SHOT compute=" + SystemInfo.supportsComputeShaders + " rayquery=" + SystemInfo.supportsRayTracing);
-                Snap(cam, "street_urp_scgi", 300);
-                // Bounce light has less sky fill than the baked version, so lift exposure to compare fairly.
-                VolumeProfile vp2 = profile;
-                if (vp2.TryGet(out ColorAdjustments ca)) ca.postExposure.Override(0.9f);
-                Snap(cam, "street_urp_scgi_bright", 60);
-                cam.transform.position = new Vector3(-2.8f, 1.65f, -0.8f);
-                cam.transform.rotation = Quaternion.Euler(3, -40, 0);
-                cam.fieldOfView = 45;
-                Snap(cam, "street_urp_people", 90);
-            }
-            else Debug.Log("SHOT surface cache GI types not found");
-        }
-        catch (Exception e) { Debug.Log("SHOT surface cache failed: " + e); }
     }
 }
