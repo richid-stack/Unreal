@@ -98,11 +98,11 @@ FLAGS = "-unattended -nosplash -NoSound -stdout -FullStdOutLogOutput"
 sh(f"{AS} {ED}-Cmd {PROJ}/Scene.uproject -run=pythonscript -script={W}/scripts/scene.py -nullrhi {FLAGS} > {OUT}/scene_build.log 2>&1", timeout=2400)
 sh(f"grep -E 'SCENE:|Traceback|LogPython: Error|Fatal' {OUT}/scene_build.log | cut -c1-220 | tail -25; true")
 
-def render(name, limit):
+def render(name, limit, extra=""):
     shots = f"{PROJ}/Saved/Screenshots"
     shutil.rmtree(shots, ignore_errors=True)
     log = f"{OUT}/{name}.log"
-    cmd = (f"exec {AS} {ED} {PROJ}/Scene.uproject -game -vulkan -sm6 -RenderOffscreen -ForceRes -ResX=1920 -ResY=1080 {FLAGS} "
+    cmd = (f"exec {AS} {ED} {PROJ}/Scene.uproject -game -vulkan -sm6 -RenderOffscreen {extra} -ForceRes -ResX=1920 -ResY=1080 {FLAGS} "
            f"-ExecCmds='r.HighResScreenshotDelay 300,HighResShot 1920x1080' > {log} 2>&1")
     p = subprocess.Popen(["bash", "-c", cmd]); start = time.time(); beat = 0
     while p.poll() is None and time.time() - start < limit:
@@ -114,9 +114,15 @@ def render(name, limit):
     got = glob.glob(f"{shots}/**/*.png", recursive=True)
     if got: shutil.copy(got[0], f"{OUT}/{name}.png")
     say(name, "screenshot" if got else "NO screenshot", f"after {int(time.time()-start)}s")
+    sh(f"grep -a -B1 -A14 -m1 'Active GPU breadcrumbs' {log} | cut -c1-160; true", show=2000)
     sh(f"grep -aE 'LogVulkanRHI|Feature ?Level|SM6|Nanite|Lumen|Fatal error|Assertion|Caught signal' {log} | cut -c1-200 | head -40; true", show=4000)
     sh(f"grep -a -A30 -m1 'Fatal error' {log} | cut -c1-200; tail -8 {log} | cut -c1-200", show=4000)
+    return bool(got)
 
-render("unreal_sm6", 5400)
+# Same session, so a retry reuses the download and the compiled shaders.
+# The GPU was lost inside Virtual Shadow Maps once; if it happens again, fall back to ordinary shadow maps.
+if not render("unreal_sm6", 3600):
+    if not render("unreal_sm6_retry", 2400):
+        render("unreal_sm6_no_vsm", 2400, "-dpcvars=r.Shadow.Virtual.Enable=0")
 shutil.rmtree(f"{W}/ddc", ignore_errors=True)
 say("done")
