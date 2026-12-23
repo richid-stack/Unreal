@@ -21,6 +21,8 @@ jobs:
           restore-keys: urplib-
       - name: Fetch CC0 assets (Poly Haven)
         run: python3 -I scripts/fetch_polyhaven.py unity-urp/Assets/PH
+      - name: Fetch characters (Microsoft Rocketbox, MIT)
+        run: python3 -I scripts/fetch_people.py unity-urp/Assets/PH/people
       - name: Render
         run: |
           mkdir -p out

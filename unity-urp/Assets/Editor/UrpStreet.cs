@@ -86,7 +86,8 @@ public static class UrpStreet
             var r = right * (w / 2); var u = up * (hh / 2);
             int i = v.Count;
             v.Add(c - r - u); v.Add(c - r + u); v.Add(c + r + u); v.Add(c + r - u);
-            uv.Add(new Vector2(0, 0)); uv.Add(new Vector2(0, hh / tile)); uv.Add(new Vector2(w / tile, hh / tile)); uv.Add(new Vector2(w / tile, 0));
+            float u0 = Vector3.Dot(center + c - r - u, right) / tile, v0 = Vector3.Dot(center + c - r - u, up) / tile;
+            uv.Add(new Vector2(u0, v0)); uv.Add(new Vector2(u0, v0 + hh / tile)); uv.Add(new Vector2(u0 + w / tile, v0 + hh / tile)); uv.Add(new Vector2(u0 + w / tile, v0));
             t.AddRange(new[] { i, i + 1, i + 2, i, i + 2, i + 3 });
         }
         Face(Vector3.back, Vector3.right, Vector3.up, size.x, size.y);
@@ -114,26 +115,46 @@ public static class UrpStreet
     {
         Vector3 S(float w, float h, float d) => new Vector3(Mathf.Abs(along.x) * w + Mathf.Abs(face.x) * d, h, Mathf.Abs(along.z) * w + Mathf.Abs(face.z) * d);
         Vector3 P(float a, float y, float out_) => origin + along * a + Vector3.up * y + face * out_;
-        Box(P(width / 2, height / 2, -2f), S(width, height, 4f), wall);
+        Box(P(width / 2, height / 2, -2.125f), S(width, height, 3.75f), wall);
+        // The front 25 cm of wall is built around the openings, so windows and doors sit back in the wall.
+        void Piece(float a0, float a1, float y0, float y1) { if (a1 - a0 > 0.01f && y1 - y0 > 0.01f) Box(P((a0 + a1) / 2, (y0 + y1) / 2, -0.125f), S(a1 - a0, y1 - y0, 0.25f), wall); }
+        void Floor(float y0, float y1, float openWidth, List<Vector2> rows)
+        {
+            float last = 0;
+            for (float a = 1.3f; a < width - 0.8f; a += 2.2f)
+            {
+                float left = a - openWidth / 2, right = Mathf.Min(width, a + openWidth / 2);
+                Piece(last, left, y0, y1);
+                float low = y0;
+                foreach (var row in rows) { Piece(left, right, low, row.x); low = row.y; }
+                Piece(left, right, low, y1);
+                last = right;
+            }
+            Piece(last, width, y0, y1);
+        }
+        var upper = new List<Vector2>();
+        for (float y = 4.9f; y < height - 1f; y += 2.7f) upper.Add(new Vector2(y - 0.825f, y + 0.825f));
+        Floor(0f, 3.3f, 1.7f, new List<Vector2> { new Vector2(0.3f, 2.8f) });
+        Floor(3.3f, height, 1.15f, upper);
         Box(P(width / 2, height + 0.15f, 0.05f), S(width + 0.3f, 0.3f, 0.4f), trim);
         Box(P(width / 2, 3.35f, 0.1f), S(width, 0.22f, 0.25f), trim);
         for (float a = 1.3f; a < width - 0.8f; a += 2.2f)
         {
             for (float y = 4.9f; y < height - 1f; y += 2.7f)
             {
-                Box(P(a, y, 0.01f), S(1.15f, 1.65f, 0.06f), frame);
-                Box(P(a, y, 0.05f), S(0.98f, 1.48f, 0.04f), glass);
-                Box(P(a, y, 0.08f), S(0.05f, 1.48f, 0.04f), frame);
-                Box(P(a, y - 0.92f, 0.1f), S(1.35f, 0.12f, 0.24f), trim);
+                Box(P(a, y, -0.22f), S(1.15f, 1.65f, 0.06f), frame);
+                Box(P(a, y, -0.19f), S(0.98f, 1.48f, 0.04f), glass);
+                Box(P(a, y, -0.165f), S(0.05f, 1.48f, 0.04f), frame);
+                Box(P(a, y - 0.89f, -0.04f), S(1.35f, 0.12f, 0.36f), trim);
             }
-            Box(P(a, 1.55f, 0.02f), S(1.7f, 2.5f, 0.08f), frame);
-            Box(P(a, 1.62f, 0.07f), S(1.5f, 2.2f, 0.04f), glass);
+            Box(P(a, 1.55f, -0.22f), S(1.7f, 2.5f, 0.06f), frame);
+            Box(P(a, 1.62f, -0.18f), S(1.5f, 2.2f, 0.04f), glass);
             Box(P(a, 2.98f, 0.55f), S(1.9f, 0.1f, 1.0f), ((int)(a * 3 + width)) % 2 == 0 ? awningA : awningB);
         }
         for (float a = 1.3f; a < width - 0.8f; a += 2.2f)
         {
             int k = (int)(a * 7 + height * 3);
-            if (k % 3 == 0) Box(P(a, 4.9f + 2.7f * (k % 2), 0.075f), S(0.9f, 1.4f, 0.005f), lit);
+            if (k % 3 == 0) Box(P(a, 4.9f + 2.7f * (k % 2), -0.16f), S(0.9f, 1.4f, 0.005f), lit);
             if (k % 4 == 1) Box(P(a, 4.9f - 1.15f, 0.22f), S(0.8f, 0.45f, 0.4f), metalBox);
         }
         Box(P(0.25f, height / 2, 0.1f), S(0.12f, height, 0.12f), metalBox);
@@ -176,6 +197,52 @@ public static class UrpStreet
         var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
         g.transform.position += new Vector3(pos.x - b.center.x, pos.y - b.min.y, pos.z - b.center.z);
         Debug.Log("SHOT model " + role + " size " + b.size);
+    }
+
+    // A Rocketbox character, posed from a mocap clip and stood on the pavement.
+    static void Person(string name, string clipName, float time, Vector3 feet, float yaw)
+    {
+        string dir = "Assets/PH/people/" + name, anim = "Assets/PH/people/anim/" + clipName + ".fbx", model = dir + "/" + name + ".fbx";
+        foreach (var path in new[] { model, anim })
+            if (AssetImporter.GetAtPath(path) is ModelImporter mi && mi.animationType != ModelImporterAnimationType.Legacy)
+            { mi.animationType = ModelImporterAnimationType.Legacy; mi.SaveAndReimport(); }
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(model);
+        if (!prefab) { Debug.Log("SHOT missing person " + name); return; }
+        var g = UnityEngine.Object.Instantiate(prefab);
+        var clip = AssetDatabase.LoadAllAssetsAtPath(anim).OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__"));
+        var bones = g.GetComponentsInChildren<Transform>();
+        var arm = bones.FirstOrDefault(b => b.name.EndsWith("L UpperArm"));
+        var before = arm ? arm.rotation : Quaternion.identity;
+        if (clip) clip.SampleAnimation(g, Mathf.Min(time, clip.length));
+        Debug.Log("SHOT person " + name + " clip=" + (clip ? clip.name : "none") + " armMoved=" + (arm ? Quaternion.Angle(before, arm.rotation) : -1));
+        foreach (var r in g.GetComponentsInChildren<SkinnedMeshRenderer>())
+        {
+            r.updateWhenOffscreen = true;
+            var mats = r.sharedMaterials;
+            for (int i = 0; i < mats.Length; i++)
+            {
+                var key = mats[i] ? mats[i].name : "";
+                var path = "Assets/PH/m_" + name + "_" + key + ".mat";
+                var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (!m)
+                {
+                    string col = dir + "/" + key + "_color.tga", nor = dir + "/" + key + "_normal.tga";
+                    bool hair = key.Contains("opacity");
+                    m = Lit(name + "_" + key, Color.white, 0, hair ? 0.15f : 0.3f, Tex(col), Tex(nor, true));
+                    if (hair) { m.SetFloat("_AlphaClip", 1); m.SetFloat("_Cutoff", 0.4f); m.SetFloat("_Cull", 0); m.EnableKeyword("_ALPHATEST_ON"); m.renderQueue = 2450; }
+                    Debug.Log("SHOT material " + key + " colour=" + File.Exists(col));
+                }
+                mats[i] = m;
+            }
+            r.sharedMaterials = mats;
+        }
+        // Turn, then move so the hips are over the spot and the lowest toe touches the ground.
+        g.transform.rotation = Quaternion.Euler(0, yaw, 0) * g.transform.rotation;
+        var hips = bones.FirstOrDefault(b => b.name.EndsWith("Pelvis")) ?? g.transform;
+        var toes = bones.Where(b => b.name.Contains("Toe")).ToArray();
+        float low = toes.Length > 0 ? toes.Min(b => b.position.y) : g.transform.position.y;
+        g.transform.position += new Vector3(feet.x - hips.position.x, feet.y + 0.02f - low, feet.z - hips.position.z);
+        Debug.Log("SHOT person height " + (hips.position.y - feet.y));
     }
 
     static void Snap(Camera cam, string name, int frames)
@@ -283,6 +350,11 @@ public static class UrpStreet
         Props("crate", new Vector3(8.2f, 0.15f, 12.2f), 15);
         Props("car", new Vector3(-2.6f, 0f, 13f), 0);
 
+        Person("Male_Adult_12", "m_idle", 1.5f, new Vector3(-5.9f, 0.15f, 3.2f), 140);
+        Person("Female_Adult_01", "f_idle", 3.0f, new Vector3(-6.6f, 0.15f, 2.4f), 40);
+        Person("Male_Adult_17", "m_walk", 0.4f, new Vector3(0.2f, 0f, 6.4f), 90);
+        Person("Female_Adult_07", "f_walk", 0.7f, new Vector3(-6.5f, 0.15f, 11f), 180);
+
         var sun = new GameObject("Sun").AddComponent<Light>();
         sun.type = LightType.Directional;
         sun.intensity = 2.2f;
@@ -371,6 +443,10 @@ public static class UrpStreet
                 VolumeProfile vp2 = profile;
                 if (vp2.TryGet(out ColorAdjustments ca)) ca.postExposure.Override(0.9f);
                 Snap(cam, "street_urp_scgi_bright", 60);
+                cam.transform.position = new Vector3(-2.8f, 1.65f, -0.8f);
+                cam.transform.rotation = Quaternion.Euler(3, -40, 0);
+                cam.fieldOfView = 45;
+                Snap(cam, "street_urp_people", 90);
             }
             else Debug.Log("SHOT surface cache GI types not found");
         }
