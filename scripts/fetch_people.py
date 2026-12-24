@@ -1,5 +1,5 @@
 """Download a few Microsoft Rocketbox characters (MIT licence) and two mocap clips each sex (run on the CI runner)."""
-import os, sys, urllib.request
+import os, sys, time, urllib.request
 
 RAW = "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/master/Assets"
 OUT = sys.argv[1]
@@ -7,13 +7,17 @@ PEOPLE = {"Male_Adult_12": "m", "Male_Adult_17": "m", "Female_Adult_01": "f", "F
 
 def save(url, path, required=True):
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "unity-test"})
-        data = urllib.request.urlopen(req, timeout=300).read()
-    except Exception as e:
-        print("skip", url.rsplit("/", 1)[-1], e)
-        if required: raise
-        return
+    for attempt in range(6):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "unity-test"})
+            data = urllib.request.urlopen(req, timeout=300).read()
+            break
+        except Exception as e:
+            print("retry", url.rsplit("/", 1)[-1], e, flush=True)
+            if attempt == 5:
+                if required: raise
+                return
+            time.sleep(20 * (attempt + 1))   # GitHub rate-limits shared runner addresses for a short while
     open(path, "wb").write(data)
 
 TEXTURES = {'Male_Adult_12': ['m007_body_color.tga', 'm007_body_normal.tga', 'm007_head_color.tga', 'm007_head_normal.tga'], 'Male_Adult_17': ['m022_body_color.tga', 'm022_body_normal.tga', 'm022_head_color.tga', 'm022_head_normal.tga'], 'Female_Adult_01': ['f001_body_color.tga', 'f001_body_normal.tga', 'f001_head_color.tga', 'f001_head_normal.tga', 'f001_opacity_color.tga'], 'Female_Adult_07': ['f007_body_color.tga', 'f007_body_normal.tga', 'f007_head_color.tga', 'f007_head_normal.tga', 'f007_opacity_color.tga']}
