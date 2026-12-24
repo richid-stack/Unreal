@@ -108,6 +108,7 @@ public static class UrpStreet
         g.transform.position = center;
         g.AddComponent<MeshFilter>().sharedMesh = mesh;
         g.AddComponent<MeshRenderer>().sharedMaterial = mat;
+        if (size.y >= 0.05f) g.AddComponent<BoxCollider>().size = size;   // flat paint markings need none
         GameObjectUtility.SetStaticEditorFlags(g, StaticEditorFlags.ContributeGI | StaticEditorFlags.ReflectionProbeStatic);
         return g;
     }
@@ -199,6 +200,8 @@ public static class UrpStreet
         var rs = g.GetComponentsInChildren<Renderer>();
         var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
         g.transform.position += new Vector3(pos.x - b.center.x, pos.y - b.min.y, pos.z - b.center.z);
+        foreach (var mf in g.GetComponentsInChildren<MeshFilter>())
+            if (mf.sharedMesh) mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
         Debug.Log("SHOT model " + role + " size " + b.size);
     }
 
@@ -246,14 +249,131 @@ public static class UrpStreet
         float low = toes.Length > 0 ? toes.Min(b => b.position.y) : g.transform.position.y;
         g.transform.position += new Vector3(feet.x - hips.position.x, feet.y + 0.02f - low, feet.z - hips.position.z);
         Debug.Log("SHOT person height " + (hips.position.y - feet.y));
+        var solid = new GameObject(name + " solid");
+        solid.transform.position = new Vector3(hips.position.x, feet.y, hips.position.z);
+        var capsule = solid.AddComponent<CapsuleCollider>();
+        capsule.radius = 0.28f; capsule.height = 1.8f; capsule.center = Vector3.up * 0.9f;
         if (Web && clip)
         {
             var player = g.GetComponent<Animation>(); if (!player) player = g.AddComponent<Animation>();
             clip.wrapMode = WrapMode.Loop;
             player.AddClip(clip, "move"); player.clip = player.GetClip("move"); player.playAutomatically = true; player.wrapMode = WrapMode.Loop;
             player.cullingType = AnimationCullingType.AlwaysAnimate;
-            if (clipName.EndsWith("walk")) { var w = g.AddComponent<Walker>(); w.hips = hips; w.distance = name.StartsWith("Male") ? 6.5f : 7f; }
+            if (clipName.EndsWith("walk")) { var w = g.AddComponent<Walker>(); w.hips = hips; w.solid = solid.transform; w.distance = name.StartsWith("Male") ? 6.5f : 7f; }
         }
+    }
+
+    const string Library = "Assets/PH/ual/UAL1_Standard.fbx";
+    static readonly string[] Moves = { "Idle_Loop", "Walk_Loop", "Jog_Fwd_Loop", "Sprint_Loop", "Crouch_Idle_Loop", "Crouch_Fwd_Loop" };
+
+    static void Humanoid(string path)
+    {
+        var mi = (ModelImporter)AssetImporter.GetAtPath(path);
+        mi.animationType = ModelImporterAnimationType.Human;
+        mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+        mi.SaveAndReimport();
+    }
+
+    // The CC0 clips, made loopable and retargetable to any human.
+    static AnimationClip[] PlayerClips()
+    {
+        Humanoid(Library);
+        var mi = (ModelImporter)AssetImporter.GetAtPath(Library);
+        var takes = mi.defaultClipAnimations;
+        foreach (var t in takes)
+        {
+            t.loopTime = true;
+            t.lockRootRotation = t.lockRootHeightY = t.lockRootPositionXZ = true;
+            t.keepOriginalOrientation = t.keepOriginalPositionY = t.keepOriginalPositionXZ = true;
+        }
+        mi.clipAnimations = takes;
+        mi.SaveAndReimport();
+        var all = AssetDatabase.LoadAllAssetsAtPath(Library).OfType<AnimationClip>().Where(c => !c.name.StartsWith("__")).ToArray();
+        return Moves.Select(n => { var c = all.FirstOrDefault(x => x.name.Split('|').Last() == n);
+            Debug.Log("SHOT clip " + n + " found=" + (c != null) + (c ? " human=" + c.humanMotion : "")); return c; }).ToArray();
+    }
+
+    static GameObject Hero(Vector3 feet)
+    {
+        const string name = "Military_Male_01";
+        string dir = "Assets/PH/people/" + name, model = dir + "/" + name + ".fbx";
+        var g = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(model));
+        g.name = "Player";
+        foreach (var r in g.GetComponentsInChildren<SkinnedMeshRenderer>())
+        {
+            r.updateWhenOffscreen = true;
+            var mats = r.sharedMaterials;
+            for (int i = 0; i < mats.Length; i++)
+            {
+                var key = mats[i] ? mats[i].name : "";
+                var path = "Assets/PH/m_hero_" + key + ".mat";
+                var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (!m)
+                {
+                    string col = dir + "/" + key + "_color.tga";
+                    if (!File.Exists(col)) col = dir + "/" + key + "_color_acu.tga";
+                    // Darkened clothing for night work; the face keeps its colour.
+                    var tint = key.Contains("head") ? Color.white : new Color(0.32f, 0.35f, 0.4f);
+                    m = Lit("hero_" + key, tint, 0, 0.25f, Tex(col), Tex(dir + "/" + key + "_normal.tga", true));
+                    Debug.Log("SHOT hero material " + key + " colour=" + File.Exists(col));
+                }
+                mats[i] = m;
+            }
+            r.sharedMaterials = mats;
+        }
+        g.transform.position = feet;
+        return g;
+    }
+
+    // Four copies frozen mid-move, to check the retargeted animations by eye.
+    static void PoseSheet(Camera cam, AnimationClip[] clips)
+    {
+        var made = new List<GameObject>();
+        var graphs = new List<UnityEngine.Playables.PlayableGraph>();
+        int[] shown = { 0, 2, 4, 5 };
+        for (int i = 0; i < shown.Length; i++)
+        {
+            var g = Hero(new Vector3(-2.4f + 1.6f * i, 0, 1.5f));
+            g.transform.rotation = Quaternion.Euler(0, 130, 0);
+            made.Add(g);
+            var animator = g.GetComponent<Animator>();
+            Debug.Log("SHOT hero avatar valid=" + (animator && animator.avatar && animator.avatar.isValid && animator.avatar.isHuman));
+            var graph = UnityEngine.Playables.PlayableGraph.Create();
+            var clip = UnityEngine.Animations.AnimationClipPlayable.Create(graph, clips[shown[i]]);
+            UnityEngine.Animations.AnimationPlayableOutput.Create(graph, "o", animator).SetSourcePlayable(clip);
+            clip.SetTime(clips[shown[i]].length * 0.3f);
+            graph.Evaluate(0);
+            graphs.Add(graph);
+        }
+        var pos = cam.transform.position; var rot = cam.transform.rotation; var fov = cam.fieldOfView;
+        cam.transform.position = new Vector3(0, 1.3f, -3.2f); cam.transform.rotation = Quaternion.Euler(5, 0, 0); cam.fieldOfView = 50;
+        Snap(cam, "street_poses", 3);
+        cam.transform.position = pos; cam.transform.rotation = rot; cam.fieldOfView = fov;
+        foreach (var g in graphs) g.Destroy();
+        foreach (var g in made) UnityEngine.Object.DestroyImmediate(g);
+    }
+
+    // Push a test body at solid things and report where it stops.
+    static void CollisionTest()
+    {
+        var g = new GameObject("probe body");
+        var c = g.AddComponent<CharacterController>();
+        c.height = 1.8f; c.radius = 0.3f; c.center = Vector3.up * 0.9f;
+        void Push(string what, Vector3 from, Vector3 to)
+        {
+            c.enabled = false; g.transform.position = from; c.enabled = true;
+            Physics.SyncTransforms();
+            var step = (to - from).normalized * 0.05f;
+            for (int i = 0; i < Mathf.CeilToInt((to - from).magnitude / 0.05f); i++) c.Move(step + Vector3.down * 0.02f);
+            var left = to - g.transform.position; left.y = 0;
+            Debug.Log("SHOT collide " + what + " blocked=" + (left.magnitude > 0.2f) + " stoppedAt=" + g.transform.position.ToString("F2"));
+        }
+        Push("building", new Vector3(-6f, 0.2f, 14.5f), new Vector3(-10f, 0.2f, 14.5f));
+        Push("car", new Vector3(0.5f, 0.05f, 13f), new Vector3(-4.5f, 0.05f, 13f));
+        Push("person", new Vector3(-5.9f, 0.2f, 1f), new Vector3(-5.9f, 0.2f, 5f));
+        Push("barrel", new Vector3(6.2f, 0.2f, 10f), new Vector3(6.2f, 0.2f, 12.6f));
+        Push("open road (should pass)", new Vector3(1f, 0.05f, -2f), new Vector3(1f, 0.05f, 4f));
+        UnityEngine.Object.DestroyImmediate(g);
     }
 
     static void Snap(Camera cam, string name, int frames)
@@ -445,16 +565,34 @@ public static class UrpStreet
         }
         catch (Exception e) { Debug.Log("SHOT bake failed: " + e.Message); }
 
-        if (Web) BuildWeb(scene, cam);
+        // Invisible walls at the edge of the play area.
+        void Edge(Vector3 at, Vector3 size) { var e = new GameObject("edge"); e.transform.position = at; e.AddComponent<BoxCollider>().size = size; }
+        Edge(new Vector3(-9.1f, 3, 15), new Vector3(1, 6, 56));
+        Edge(new Vector3(30.5f, 3, 15), new Vector3(1, 6, 56));
+        Edge(new Vector3(10, 3, -12.5f), new Vector3(42, 6, 1));
+        Edge(new Vector3(10, 3, 42.2f), new Vector3(42, 6, 1));
+
+        var clips = PlayerClips();
+        Humanoid("Assets/PH/people/Military_Male_01/Military_Male_01.fbx");
+        CollisionTest();
+        PoseSheet(cam, clips);
+
+        if (Web) BuildWeb(scene, cam, clips);
     }
 
-    static void BuildWeb(UnityEngine.SceneManagement.Scene scene, Camera cam)
+    static void BuildWeb(UnityEngine.SceneManagement.Scene scene, Camera cam, AnimationClip[] clips)
     {
         cam.targetTexture = null;
-        cam.transform.position = new Vector3(2.2f, 1.6f, -6.5f);
-        cam.transform.rotation = Quaternion.Euler(0, -17, 0);
         cam.gameObject.tag = "MainCamera";
-        cam.gameObject.AddComponent<Walk>();
+        cam.nearClipPlane = 0.1f;
+        var hero = Hero(new Vector3(0.5f, 0.02f, -3f));
+        hero.layer = 2;   // Ignore Raycast: the camera and head-room checks skip the player
+        var body = hero.AddComponent<CharacterController>();
+        body.height = 1.8f; body.radius = 0.3f; body.center = Vector3.up * 0.9f; body.stepOffset = 0.3f; body.skinWidth = 0.03f;
+        var player = hero.AddComponent<Player>();
+        player.cam = cam; player.clips = clips;
+        cam.transform.position = hero.transform.position + new Vector3(0.35f, 2f, -3.2f);
+        cam.transform.rotation = Quaternion.Euler(12, 0, 0);
         EditorSceneManager.SaveScene(scene, "Assets/PH/street.unity");
         PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
         PlayerSettings.WebGL.decompressionFallback = true;   // GitHub Pages sends no Content-Encoding header

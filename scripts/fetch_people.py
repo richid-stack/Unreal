@@ -31,3 +31,17 @@ for name in PEOPLE:
 for sex in "mf":
     save(f"{RAW}/Animations/all_animations_max_motextr_static/{sex}_idle_neutral_01.max.fbx", f"{OUT}/anim/{sex}_idle.fbx")
     save(f"{RAW}/Animations/all_animations_max_motextr_xy/{sex}_walk_neutral.max.fbx", f"{OUT}/anim/{sex}_walk.fbx")
+
+# The player character (Rocketbox, MIT) and the CC0 animation library by Quaternius.
+hero = "Military_Male_01"
+base = f"{RAW}/Avatars/Professions/{hero}"
+save(f"{base}/Export/{hero}.fbx", f"{OUT}/{hero}/{hero}.fbx")
+for part in ("body", "head", "equipment", "helmet", "combat_knife"):
+    colour = "color" if part in ("head", "combat_knife") else "color_acu"
+    for t in (f"sm002_{part}_{colour}.tga", f"sm002_{part}_normal.tga"):
+        save(f"{base}/Textures/{t}", f"{OUT}/{hero}/{t}")
+print("person", hero)
+UAL = ("https://raw.githubusercontent.com/TusiimeAllan/3DCharacterController/6564d40c9b7137b7cf7f6330ae55d24d1991c19a"
+       "/Packages/com.novark.charactercontroller/Animations/UAL")
+for f in ("UAL1_Standard.fbx", "UAL_License.txt"):
+    save(f"{UAL}/{f}", f"{OUT}/../ual/{f}")

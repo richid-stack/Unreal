@@ -1,0 +1,174 @@
+using UnityEngine;
+using UnityEngine.Animations;
+using UnityEngine.Playables;
+
+// Third-person character: walk, run, sprint, crouch. Solid things stop it (CharacterController).
+// Phone: left side drags to move (small push walks, full push runs), right side looks, button crouches.
+// Computer: WASD move, mouse drag looks, Alt walks slowly, Shift sprints, C crouches.
+[RequireComponent(typeof(CharacterController))]
+public class Player : MonoBehaviour
+{
+    public Camera cam;
+    public AnimationClip[] clips;   // idle, walk, jog, sprint, crouch idle, crouch walk
+
+    const float StandHeight = 1.8f, CrouchHeight = 1.2f;
+    const float WalkSpeed = 1.5f, JogSpeed = 3.2f, SprintSpeed = 5.2f, CrouchSpeed = 1.2f;
+
+    CharacterController body;
+    PlayableGraph graph;
+    AnimationMixerPlayable mixer;
+    AnimationClipPlayable[] playables;
+    float[] weights;
+    float yaw, pitch = 12, fall, speed, distance = 3.2f;
+    bool crouched;
+    int moveId = -1, buttonId = -1;
+    Vector2 moveStart, lastMouse;
+
+    void Start()
+    {
+        Application.targetFrameRate = 60;
+        body = GetComponent<CharacterController>();
+        yaw = transform.eulerAngles.y;
+        var animator = GetComponent<Animator>();
+        animator.applyRootMotion = false;
+        animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        graph = PlayableGraph.Create("player");
+        graph.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
+        mixer = AnimationMixerPlayable.Create(graph, clips.Length);
+        playables = new AnimationClipPlayable[clips.Length];
+        weights = new float[clips.Length];
+        for (int i = 0; i < clips.Length; i++)
+        {
+            playables[i] = AnimationClipPlayable.Create(graph, clips[i]);
+            graph.Connect(playables[i], 0, mixer, i);
+        }
+        weights[0] = 1; mixer.SetInputWeight(0, 1);
+        AnimationPlayableOutput.Create(graph, "out", animator).SetSourcePlayable(mixer);
+        graph.Play();
+    }
+
+    void OnDestroy() { if (graph.IsValid()) graph.Destroy(); }
+
+    Rect Button()   // screen coordinates, origin bottom left
+    {
+        float s = Mathf.Min(Screen.width, Screen.height) * 0.17f;
+        return new Rect(Screen.width - s * 1.35f, s * 0.35f, s, s);
+    }
+
+    void Update()
+    {
+        Vector2 stick = Vector2.zero;
+        float unit = Mathf.Min(Screen.width, Screen.height);
+        bool moving = false;
+        foreach (var t in Input.touches)
+        {
+            if (t.phase == TouchPhase.Began)
+            {
+                if (Button().Contains(t.position)) { buttonId = t.fingerId; ToggleCrouch(); }
+                else if (t.position.x < Screen.width / 2 && moveId < 0) { moveId = t.fingerId; moveStart = t.position; }
+            }
+            bool done = t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled;
+            if (t.fingerId == buttonId) { if (done) buttonId = -1; }
+            else if (t.fingerId == moveId)
+            {
+                moving = true;
+                stick = Vector2.ClampMagnitude((t.position - moveStart) / (unit * 0.18f), 1);
+                if (done) moveId = -1;
+            }
+            else Look(t.deltaPosition / unit);
+        }
+        if (!moving) moveId = -1;
+        if (Input.touchCount == 0)
+        {
+            Vector2 m = Input.mousePosition;
+            if (Input.GetMouseButtonDown(0) && Button().Contains(m)) ToggleCrouch();
+            else if (Input.GetMouseButton(0) && !Input.GetMouseButtonDown(0) && !Application.isMobilePlatform) Look((m - lastMouse) / unit);
+            lastMouse = m;
+        }
+        Vector2 keys = Vector2.zero;
+        if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) keys.y += 1;
+        if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) keys.y -= 1;
+        if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) keys.x += 1;
+        if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) keys.x -= 1;
+        if (keys != Vector2.zero) stick = keys.normalized * (Input.GetKey(KeyCode.LeftAlt) ? 0.45f : 1);
+        if (Input.GetKeyDown(KeyCode.C)) ToggleCrouch();
+
+        float push = stick.magnitude, want = 0;
+        if (push > 0.1f)
+        {
+            if (crouched) want = CrouchSpeed * Mathf.Min(1, push * 1.4f);
+            else if (Input.GetKey(KeyCode.LeftShift)) want = SprintSpeed;
+            else want = push < 0.6f ? WalkSpeed : JogSpeed;
+        }
+        speed = Mathf.MoveTowards(speed, want, 10 * Time.deltaTime);
+        if (push > 0.1f)
+        {
+            var dir = Quaternion.Euler(0, yaw, 0) * new Vector3(stick.x, 0, stick.y);
+            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), 1 - Mathf.Exp(-12 * Time.deltaTime));
+        }
+        fall = body.isGrounded ? -2 : fall - 9.81f * Time.deltaTime;
+        var before = transform.position;
+        body.Move((transform.forward * speed + Vector3.up * fall) * Time.deltaTime);
+        var moved = transform.position - before; moved.y = 0;
+        Animate(Time.deltaTime > 0 ? moved.magnitude / Time.deltaTime : 0);
+    }
+
+    void ToggleCrouch()
+    {
+        // Only stand up if there is room above.
+        if (crouched && Physics.CheckCapsule(transform.position + Vector3.up * 1.0f, transform.position + Vector3.up * (StandHeight - body.radius),
+                body.radius * 0.9f, ~(1 << gameObject.layer), QueryTriggerInteraction.Ignore)) return;
+        crouched = !crouched;
+        body.height = crouched ? CrouchHeight : StandHeight;
+        body.center = Vector3.up * (body.height / 2);
+    }
+
+    // Blend by the speed actually travelled, so pushing against a wall does not run on the spot.
+    void Animate(float real)
+    {
+        var target = new float[clips.Length];
+        if (crouched) { float k = Mathf.Clamp01(real / CrouchSpeed); target[4] = 1 - k; target[5] = k; }
+        else if (real < WalkSpeed) { float k = real / WalkSpeed; target[0] = 1 - k; target[1] = k; }
+        else if (real < JogSpeed) { float k = (real - WalkSpeed) / (JogSpeed - WalkSpeed); target[1] = 1 - k; target[2] = k; }
+        else { float k = Mathf.Clamp01((real - JogSpeed) / (SprintSpeed - JogSpeed)); target[2] = 1 - k; target[3] = k; }
+        for (int i = 0; i < clips.Length; i++)
+        {
+            weights[i] = Mathf.MoveTowards(weights[i], target[i], 5 * Time.deltaTime);
+            mixer.SetInputWeight(i, weights[i]);
+            if (playables[i].GetTime() > clips[i].length) playables[i].SetTime(playables[i].GetTime() % clips[i].length);
+        }
+        float total = 0; foreach (var w in weights) total += w;
+        if (total > 0) for (int i = 0; i < clips.Length; i++) mixer.SetInputWeight(i, weights[i] / total);
+        playables[1].SetSpeed(Mathf.Clamp(real / WalkSpeed, 0.7f, 1.6f));
+        playables[5].SetSpeed(Mathf.Clamp(real / CrouchSpeed, 0.6f, 1.4f));
+    }
+
+    void Look(Vector2 d)
+    {
+        yaw += d.x * 160;
+        pitch = Mathf.Clamp(pitch - d.y * 100, -20, 60);
+    }
+
+    void LateUpdate()
+    {
+        cam.fieldOfView = cam.aspect < 1 ? 75 : 55;
+        var turn = Quaternion.Euler(pitch, yaw, 0);
+        var head = transform.position + Vector3.up * (crouched ? 1.15f : 1.55f);
+        var pivot = head + Quaternion.Euler(0, yaw, 0) * Vector3.right * 0.35f;
+        if (Physics.Linecast(head, pivot, out var side, ~(1 << gameObject.layer), QueryTriggerInteraction.Ignore)) pivot = head;
+        float free = 3.2f;
+        if (Physics.SphereCast(pivot, 0.2f, turn * Vector3.back, out var hit, free, ~(1 << gameObject.layer), QueryTriggerInteraction.Ignore)) free = hit.distance;
+        distance = free < distance ? free : Mathf.MoveTowards(distance, free, 3 * Time.deltaTime);
+        cam.transform.SetPositionAndRotation(pivot + turn * Vector3.back * distance, turn);
+    }
+
+    void OnGUI()
+    {
+        var b = Button();
+        var button = new GUIStyle(GUI.skin.button) { fontSize = Mathf.Max(12, (int)(b.width / 5)) };
+        GUI.Button(new Rect(b.x, Screen.height - b.yMax, b.width, b.height), crouched ? "STAND" : "CROUCH", button);
+        var style = new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(14, Screen.width / 40), alignment = TextAnchor.UpperCenter };
+        if (Time.timeSinceLevelLoad < 10)
+            GUI.Label(new Rect(0, 20, Screen.width, 120), "Left side: drag a little to walk, far to run\nRight side: drag to look", style);
+    }
+}
