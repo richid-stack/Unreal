@@ -248,10 +248,10 @@ public static class UrpStreet
         Debug.Log("SHOT person height " + (hips.position.y - feet.y));
         if (Web && clip)
         {
-            var anim = g.GetComponent<Animation>(); if (!anim) anim = g.AddComponent<Animation>();
+            var player = g.GetComponent<Animation>(); if (!player) player = g.AddComponent<Animation>();
             clip.wrapMode = WrapMode.Loop;
-            anim.AddClip(clip, "move"); anim.clip = anim.GetClip("move"); anim.playAutomatically = true; anim.wrapMode = WrapMode.Loop;
-            anim.cullingType = AnimationCullingType.AlwaysAnimate;
+            player.AddClip(clip, "move"); player.clip = player.GetClip("move"); player.playAutomatically = true; player.wrapMode = WrapMode.Loop;
+            player.cullingType = AnimationCullingType.AlwaysAnimate;
             if (clipName.EndsWith("walk")) { var w = g.AddComponent<Walker>(); w.hips = hips; w.distance = name.StartsWith("Male") ? 6.5f : 7f; }
         }
     }
