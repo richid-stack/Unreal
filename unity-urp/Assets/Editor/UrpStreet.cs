@@ -10,6 +10,8 @@ using UnityEngine.Rendering.Universal;
 
 public static class UrpStreet
 {
+    static bool Web => EditorUserBuildSettings.activeBuildTarget == BuildTarget.WebGL;
+
     static Texture2D Tex(string path, bool normal = false, bool linear = false, bool readable = false)
     {
         if (!File.Exists(path)) return null;
@@ -19,7 +21,7 @@ public static class UrpStreet
             imp.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
             imp.sRGBTexture = !(linear || normal);
             imp.isReadable = readable;
-            imp.maxTextureSize = 2048;
+            imp.maxTextureSize = Web ? 1024 : 2048;
             imp.anisoLevel = 8;
             imp.SaveAndReimport();
         }
@@ -100,7 +102,7 @@ public static class UrpStreet
         mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetTriangles(t, 0);
         mesh.RecalculateNormals(); mesh.RecalculateTangents(); mesh.RecalculateBounds();
         Unwrapping.GenerateSecondaryUVSet(mesh);
-        mesh.vertexBufferTarget |= GraphicsBuffer.Target.Raw; mesh.indexBufferTarget |= GraphicsBuffer.Target.Raw;
+        if (!Web) { mesh.vertexBufferTarget |= GraphicsBuffer.Target.Raw; mesh.indexBufferTarget |= GraphicsBuffer.Target.Raw; }
         AssetDatabase.CreateAsset(mesh, "Assets/PH/box" + (meshId++) + ".asset");
         var g = new GameObject("box");
         g.transform.position = center;
@@ -244,6 +246,14 @@ public static class UrpStreet
         float low = toes.Length > 0 ? toes.Min(b => b.position.y) : g.transform.position.y;
         g.transform.position += new Vector3(feet.x - hips.position.x, feet.y + 0.02f - low, feet.z - hips.position.z);
         Debug.Log("SHOT person height " + (hips.position.y - feet.y));
+        if (Web && clip)
+        {
+            var anim = g.GetComponent<Animation>(); if (!anim) anim = g.AddComponent<Animation>();
+            clip.wrapMode = WrapMode.Loop;
+            anim.AddClip(clip, "move"); anim.clip = anim.GetClip("move"); anim.playAutomatically = true; anim.wrapMode = WrapMode.Loop;
+            anim.cullingType = AnimationCullingType.AlwaysAnimate;
+            if (clipName.EndsWith("walk")) { var w = g.AddComponent<Walker>(); w.hips = hips; w.distance = name.StartsWith("Male") ? 6.5f : 7f; }
+        }
     }
 
     static void Snap(Camera cam, string name, int frames)
@@ -293,13 +303,16 @@ public static class UrpStreet
         var so = new SerializedObject(rp);
         void Set(string n, int v) { var p = so.FindProperty(n); if (p == null) { Debug.Log("SHOT no field " + n); return; }
             if (p.propertyType == SerializedPropertyType.Boolean) p.boolValue = v != 0; else if (p.propertyType == SerializedPropertyType.Float) p.floatValue = v; else p.intValue = v; }
-        Set("m_SupportsHDR", 1); Set("m_MSAA", 4); Set("m_ShadowDistance", 70); Set("m_ShadowCascadeCount", 4);
-        Set("m_MainLightShadowmapResolution", 4096); Set("m_SoftShadowsSupported", 1);
+        Set("m_SupportsHDR", 1); Set("m_MSAA", Web ? 2 : 4); Set("m_ShadowDistance", 70); Set("m_ShadowCascadeCount", 4);
+        Set("m_MainLightShadowmapResolution", Web ? 2048 : 4096); Set("m_SoftShadowsSupported", 1);
         so.ApplyModifiedProperties();
         GraphicsSettings.defaultRenderPipeline = rp;
         QualitySettings.renderPipeline = rp;
+        var project = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]);
+        var input = project.FindProperty("activeInputHandler");
+        if (input != null) { input.intValue = 0; project.ApplyModifiedPropertiesWithoutUndo(); }
         AssetDatabase.SaveAssets();
-        UnityEditor.Rendering.EditorGraphicsSettings.defaultMeshBufferTarget = UnityEditor.Rendering.DefaultMeshBufferTarget.Raw;
+        if (!Web) UnityEditor.Rendering.EditorGraphicsSettings.defaultMeshBufferTarget = UnityEditor.Rendering.DefaultMeshBufferTarget.Raw;
         AssetDatabase.SaveAssets();
         Debug.Log("SHOT setting meshBufferTarget=" + UnityEditor.Rendering.EditorGraphicsSettings.defaultMeshBufferTarget);
         Debug.Log("SHOT setup done");
@@ -392,7 +405,7 @@ public static class UrpStreet
         var vol = new GameObject("Volume").AddComponent<Volume>();
         vol.isGlobal = true; vol.sharedProfile = profile;
 
-        AddFeature("ScreenSpaceAmbientOcclusion");
+        if (!Web) AddFeature("ScreenSpaceAmbientOcclusion");
 
         var cam = new GameObject("Cam").AddComponent<Camera>();
         var cd = cam.GetUniversalAdditionalCameraData();
@@ -403,7 +416,7 @@ public static class UrpStreet
         cam.fieldOfView = 55;
 
         foreach (var mf in UnityEngine.Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None))
-            if (mf.sharedMesh) { mf.sharedMesh.vertexBufferTarget |= GraphicsBuffer.Target.Raw; mf.sharedMesh.indexBufferTarget |= GraphicsBuffer.Target.Raw; }
+            if (!Web && mf.sharedMesh) { mf.sharedMesh.vertexBufferTarget |= GraphicsBuffer.Target.Raw; mf.sharedMesh.indexBufferTarget |= GraphicsBuffer.Target.Raw; }
 
         Snap(cam, "street_urp", 6);
 
@@ -432,5 +445,27 @@ public static class UrpStreet
         }
         catch (Exception e) { Debug.Log("SHOT bake failed: " + e.Message); }
 
+        if (Web) BuildWeb(scene, cam);
+    }
+
+    static void BuildWeb(UnityEngine.SceneManagement.Scene scene, Camera cam)
+    {
+        cam.targetTexture = null;
+        cam.transform.position = new Vector3(2.2f, 1.6f, -6.5f);
+        cam.transform.rotation = Quaternion.Euler(0, -17, 0);
+        cam.gameObject.tag = "MainCamera";
+        cam.gameObject.AddComponent<Walk>();
+        EditorSceneManager.SaveScene(scene, "Assets/PH/street.unity");
+        PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+        PlayerSettings.WebGL.decompressionFallback = true;   // GitHub Pages sends no Content-Encoding header
+        EditorUserBuildSettings.webGLBuildSubtarget = WebGLTextureSubtarget.ASTC;   // phone GPUs
+        PlayerSettings.productName = "Street";
+        var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+        {
+            scenes = new[] { "Assets/PH/street.unity" }, locationPathName = "/out/web",
+            target = BuildTarget.WebGL, options = BuildOptions.None
+        });
+        Debug.Log("SHOT build " + report.summary.result + " size " + report.summary.totalSize + " errors " + report.summary.totalErrors);
+        if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded) EditorApplication.Exit(1);
     }
 }

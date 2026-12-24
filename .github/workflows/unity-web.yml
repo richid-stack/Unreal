@@ -1,0 +1,52 @@
+name: Unity walkable web build
+
+# Builds the street scene for the browser and publishes it to the gh-pages branch (approved by the repo owner).
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: unity-license
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+      UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: unity-urp/Library
+          key: weblib-none
+          restore-keys: weblib-
+      - name: Fetch CC0 and MIT assets
+        run: |
+          python3 -I scripts/fetch_polyhaven.py unity-urp/Assets/PH
+          python3 -I scripts/fetch_people.py unity-urp/Assets/PH/people
+      - name: Build
+        run: |
+          mkdir -p out
+          TAG=$(curl -fsS "https://hub.docker.com/v2/repositories/unityci/editor/tags?page_size=100&name=ubuntu-6000.7" | jq -r '.results[].name' | grep -E '^ubuntu-6000\.7\.[0-9]+f[0-9]+-webgl-[0-9]+$' | sort -V | tail -1)
+          [ -n "$TAG" ] || { echo "no 6.7 webgl image"; exit 1; }
+          echo "IMAGE $TAG"
+          docker run --rm --shm-size=4g -e PROJECT=unity-urp -e TARGET=WebGL -e SETUP=UrpStreet.Setup -e METHOD=UrpStreet.Render -e UNITY_EMAIL -e UNITY_PASSWORD -v "$PWD:/work" -v "$PWD/out:/out" "unityci/editor:$TAG" bash /work/scripts/unity_render.sh
+          test -f out/web/index.html
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: unity-urp/Library
+          key: weblib-${{ github.run_id }}
+      - name: Publish to gh-pages
+        run: |
+          cd out/web
+          sudo chown -R "$USER" .
+          # fill the whole phone screen
+          sed -i 's|</head>|<style>body{margin:0;overflow:hidden;touch-action:none}#unity-container{position:fixed!important;left:0!important;top:0!important;width:100%!important;height:100%!important;transform:none!important}#unity-canvas{width:100%!important;height:100%!important}#unity-footer{display:none!important}</style></head>|' index.html
+          touch .nojekyll
+          du -sh .; find . -type f -size +95M
+          git init -q -b gh-pages
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git add -A; git commit -q -m "Walkable street build ${{ github.run_id }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" gh-pages
