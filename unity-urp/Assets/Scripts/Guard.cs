@@ -112,7 +112,8 @@ public class Guard : MonoBehaviour
         float distance = Vector3.Distance(transform.position, player.transform.position);
         if (sees)
         {
-            float rate = light01 * Mathf.Lerp(2.4f, 0.3f, distance / ViewDistance);
+            float rate = light01 * light01 * Mathf.Lerp   // shadow hides you well
+                (2.4f, 0.3f, distance / ViewDistance);
             if (distance < 2.5f) rate = 3;
             if (player.Crouched) rate *= 0.5f;
             if (player.Speed > 0.3f) rate *= 1.3f;
@@ -196,9 +197,9 @@ public class Guard : MonoBehaviour
         float w = unit * 0.45f, h = unit * 0.028f;
         GUI.Label(new Rect(16, 8, w * 2, h * 3), light01 > 0.55f ? "IN THE LIGHT" : "IN SHADOW", text);
         Bar(new Rect(16, 8 + h * 2.2f, w, h), light01, new Color(0.85f, 0.85f, 0.7f));
-        string alert = state == State.Chase ? "SPOTTED! RUN AND HIDE" : state == State.Investigate ? "HE HEARD OR SAW SOMETHING" : meter > 0.02f ? "he is noticing you" : "unseen";
+        string alert = state == State.Chase || state == State.Caught ? "SPOTTED! RUN AND HIDE" : state == State.Investigate ? "HE HEARD OR SAW SOMETHING" : meter > 0.02f ? "he is noticing you" : "unseen";
         GUI.Label(new Rect(16, 8 + h * 3.8f, w * 2, h * 3), alert, text);
-        Bar(new Rect(16, 8 + h * 6f, w, h), state == State.Chase ? 1 : meter, Color.Lerp(new Color(1f, 0.85f, 0.2f), Color.red, state == State.Chase ? 1 : meter));
+        Bar(new Rect(16, 8 + h * 6f, w, h), state == State.Chase || state == State.Caught ? 1 : meter, Color.Lerp(new Color(1f, 0.85f, 0.2f), Color.red, state == State.Chase ? 1 : meter));
         if (state == State.Caught)
         {
             var big = new GUIStyle(text) { fontSize = (int)(unit / 9), alignment = TextAnchor.MiddleCenter };

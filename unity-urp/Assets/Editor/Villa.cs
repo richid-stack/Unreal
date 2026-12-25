@@ -385,7 +385,9 @@ public static partial class UrpStreet
         if (Web)
         {
             new GameObject("Floor map").AddComponent<NavData>().data = nav;
-            var hero = AddPlayer(cam, clips, new Vector3(2.5f, 0.05f, -15));
+            // Start in a dark corner inside the wall, facing the house.
+            var hero = AddPlayer(cam, clips, new Vector3(13, 0.05f, -16));
+            hero.transform.rotation = Quaternion.Euler(0, -30, 0);
             AddGuard(hero, guardModel, route, clips.Take(3).ToArray());
             Publish(scene, "Assets/PH/villa.unity", "Night Villa");
         }
