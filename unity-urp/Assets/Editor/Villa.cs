@@ -268,6 +268,10 @@ public static partial class UrpStreet
         for (float x = 0.9f; x <= 4.1f; x += 0.22f) Box(new Vector3(x, 1.15f, -18), new Vector3(0.05f, 2.3f, 0.05f), dark);
         Box(new Vector3(2.5f, 2.2f, -18), new Vector3(3.4f, 0.08f, 0.08f), dark);
         Barrier(new Vector3(2.5f, 1.3f, -18), new Vector3(3.6f, 2.6f, 0.3f));
+        // Things to climb: a garden store (grab, hang, pull up) and a low wall (vault).
+        Box(new Vector3(14, 1.2f, -3), new Vector3(3, 2.4f, 3), white);
+        Box(new Vector3(14, 2.45f, -3), new Vector3(3.2f, 0.1f, 3.2f), dark);
+        Box(new Vector3(9, 0.55f, -12), new Vector3(3.5f, 1.1f, 0.45f), stone);
         // Lights on the wall and along the path.
         foreach (var at in new[] { new Vector3(0.3f, 2.2f, -17.7f), new Vector3(4.7f, 2.2f, -17.7f) })
         { Box(at, new Vector3(0.18f, 0.3f, 0.12f), bulb); Lamp(at + new Vector3(0, -0.1f, 0.35f), Warm, 4, 7); }

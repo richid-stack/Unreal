@@ -2,11 +2,11 @@ using UnityEngine;
 using UnityEngine.Animations;
 using UnityEngine.Playables;
 
-// Third-person character: walk, run, sprint, crouch. Solid things stop it (CharacterController).
+// Third-person character: walk, run, sprint, crouch, climb (see Climb.cs). Solid things stop it (CharacterController).
 // Phone: left side drags to move (small push walks, full push runs), right side looks, button crouches.
-// Computer: WASD move, mouse drag looks, Alt walks slowly, Shift sprints, C crouches.
+// Computer: WASD move, mouse drag looks, Alt walks slowly, Shift sprints, C crouches, Space climbs.
 [RequireComponent(typeof(CharacterController))]
-public class Player : MonoBehaviour
+public partial class Player : MonoBehaviour
 {
     public Camera cam;
     public AnimationClip[] clips;   // idle, walk, jog, sprint, crouch idle, crouch walk
@@ -49,6 +49,16 @@ public class Player : MonoBehaviour
         weights[0] = 1; mixer.SetInputWeight(0, 1);
         AnimationPlayableOutput.Create(graph, "out", animator).SetSourcePlayable(mixer);
         graph.Play();
+        LoadMotion();
+        // Testing: open the page with ?climbtest to start facing the back wall.
+        if (Application.absoluteURL.Contains("climbtest"))
+        {
+            body.enabled = false;
+            transform.position = new Vector3(-6, 0.05f, -17.2f);
+            transform.rotation = Quaternion.Euler(0, 180, 0);
+            yaw = 180;
+            body.enabled = true;
+        }
     }
 
     void OnDestroy() { if (graph.IsValid()) graph.Destroy(); }
@@ -58,6 +68,8 @@ public class Player : MonoBehaviour
         float s = Mathf.Min(Screen.width, Screen.height) * 0.17f;
         return new Rect(Screen.width - s * 1.35f, s * 0.35f, s, s);
     }
+
+    Rect ClimbButton() { var b = Button(); b.y += b.height * 1.2f; return b; }
 
     void Update()
     {
@@ -69,7 +81,8 @@ public class Player : MonoBehaviour
         {
             if (t.phase == TouchPhase.Began)
             {
-                if (Button().Contains(t.position)) { buttonId = t.fingerId; ToggleCrouch(); }
+                if (Button().Contains(t.position)) { buttonId = t.fingerId; if (climb == Climb.None) ToggleCrouch(); }
+                else if ((canClimb || climb == Climb.Hang) && ClimbButton().Contains(t.position)) { buttonId = t.fingerId; ClimbPressed(); }
                 else if (t.position.x < Screen.width / 2 && moveId < 0) { moveId = t.fingerId; moveStart = t.position; }
             }
             bool done = t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled;
@@ -86,7 +99,8 @@ public class Player : MonoBehaviour
         if (Input.touchCount == 0)
         {
             Vector2 m = Input.mousePosition;
-            if (Input.GetMouseButtonDown(0) && Button().Contains(m)) ToggleCrouch();
+            if (Input.GetMouseButtonDown(0) && Button().Contains(m)) { if (climb == Climb.None) ToggleCrouch(); }
+            else if (Input.GetMouseButtonDown(0) && (canClimb || climb == Climb.Hang) && ClimbButton().Contains(m)) ClimbPressed();
             else if (Input.GetMouseButton(0) && !Input.GetMouseButtonDown(0) && !Application.isMobilePlatform) Look((m - lastMouse) / unit);
             lastMouse = m;
         }
@@ -96,7 +110,11 @@ public class Player : MonoBehaviour
         if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) keys.x += 1;
         if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) keys.x -= 1;
         if (keys != Vector2.zero) stick = keys.normalized * (Input.GetKey(KeyCode.LeftAlt) ? 0.45f : 1);
-        if (Input.GetKeyDown(KeyCode.C)) ToggleCrouch();
+        if (Input.GetKeyDown(KeyCode.C) && climb == Climb.None) ToggleCrouch();
+        if (Input.GetKeyDown(KeyCode.Space)) ClimbPressed();
+        canClimb = climb == Climb.None && body.enabled && FindLedge(out ahead);
+        if (Time.time > nextReport) { nextReport = Time.time + 3; Report(); }
+        if (climb != Climb.None) { ClimbUpdate(stick); return; }
 
         float push = stick.magnitude, want = 0;
         if (push > 0.1f)
@@ -117,7 +135,6 @@ public class Player : MonoBehaviour
         var moved = transform.position - before; moved.y = 0;
         Speed = Time.deltaTime > 0 ? moved.magnitude / Time.deltaTime : 0;
         Animate(Speed);
-        if (Time.time > nextReport) { nextReport = Time.time + 3; Report(); }
     }
 
     float nextReport = 2;
@@ -127,7 +144,13 @@ public class Player : MonoBehaviour
     {
         var a = GetComponent<Animator>();
         float Y(HumanBodyBones b) => a.GetBoneTransform(b).position.y - transform.position.y;
-        Debug.Log($"POSE root={transform.position} speed={speed:F1} crouched={crouched} head={Y(HumanBodyBones.Head):F2} hips={Y(HumanBodyBones.Hips):F2} foot={Y(HumanBodyBones.LeftFoot):F2} knee={Y(HumanBodyBones.LeftLowerLeg):F2} cam={cam.transform.position - transform.position}");
+        Debug.Log($"POSE root={transform.position} speed={speed:F1} crouched={crouched} climb={climb} canClimb={canClimb} head={Y(HumanBodyBones.Head):F2} hips={Y(HumanBodyBones.Hips):F2} foot={Y(HumanBodyBones.LeftFoot):F2} knee={Y(HumanBodyBones.LeftLowerLeg):F2} cam={cam.transform.position - transform.position}");
+    }
+
+    void ClimbPressed()
+    {
+        if (climb == Climb.Hang) Drop();
+        else StartClimb();
     }
 
     void ToggleCrouch()
@@ -168,6 +191,7 @@ public class Player : MonoBehaviour
 
     void LateUpdate()
     {
+        ClimbPose();
         cam.fieldOfView = cam.aspect < 1 ? 75 : 55;
         var turn = Quaternion.Euler(pitch, yaw, 0);
         var head = transform.position + Vector3.up * (crouched ? 1.15f : 1.55f);
@@ -184,6 +208,14 @@ public class Player : MonoBehaviour
         var b = Button();
         var button = new GUIStyle(GUI.skin.button) { fontSize = Mathf.Max(12, (int)(b.width / 5)) };
         GUI.Button(new Rect(b.x, Screen.height - b.yMax, b.width, b.height), crouched ? "STAND" : "CROUCH", button);
+        if (canClimb || climb == Climb.Hang)
+        {
+            var c = ClimbButton();
+            GUI.Button(new Rect(c.x, Screen.height - c.yMax, c.width, c.height), climb == Climb.Hang ? "DROP" : "CLIMB", button);
+        }
+        if (climb == Climb.Hang)
+            GUI.Label(new Rect(0, Screen.height * 0.88f, Screen.width, Screen.height * 0.1f), "Push forward to pull up, sideways to move along",
+                new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(14, Screen.width / 45), alignment = TextAnchor.UpperCenter });
         var style = new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(14, Screen.width / 40), alignment = TextAnchor.UpperCenter };
         if (Time.timeSinceLevelLoad < 10)
             GUI.Label(new Rect(0, Screen.height * 0.82f, Screen.width, Screen.height * 0.18f), "Left side: drag a little to walk, far to run\nRight side: drag to look", style);
