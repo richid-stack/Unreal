@@ -112,8 +112,9 @@ public partial class Player
         else if (climb == Climb.Hang)
         {
             poseWeight = 1;
-            float into = released && climbTime > 0.35f ? Vector3.Dot(want, transform.forward) : 0;
-            float along = Vector3.Dot(want, transform.right);
+            // Stick up pulls up and stick down drops, wherever the camera is; sideways follows the screen.
+            float into = released && climbTime > 0.35f && Mathf.Abs(stick.y) > Mathf.Abs(stick.x) ? stick.y : 0;
+            float along = into == 0 && Mathf.Abs(stick.x) > Mathf.Abs(stick.y) ? Vector3.Dot(want, transform.right) : 0;
             shimmy = 0;
             if (into > 0.7f) { pullFrom = transform.position; Begin(Climb.Mantle, "hang"); poseWeight = 1; Debug.Log("CLIMB pull up"); Animate(0); return; }
             if (into < -0.7f) { Drop(); return; }
@@ -230,7 +231,7 @@ public partial class Player
     // From hanging: haul up with the arms while the feet walk up the wall, then knee over and stand.
     void PullUp()
     {
-        var face = ledge.edge + ledge.normal * 0.33f; var low = pullFrom;
+        var face = ledge.edge + ledge.normal * 0.42f; var low = pullFrom;
         var near = new Vector3(face.x, ledge.edge.y - 1.05f, face.z);
         if (Mathf.Abs(transform.right.x) > 0.7f) near.x = low.x; else near.z = low.z;
         if (climbTime < PullTime)
@@ -246,9 +247,9 @@ public partial class Player
             {
                 float s = side == 0 ? -1 : 1;
                 float step = Mathf.Sin(t * Mathf.PI * 4 + side * Mathf.PI);
-                var foot = transform.position + Vector3.up * (0.3f + 0.22f * Mathf.Max(0, step)) + transform.right * s * 0.17f;
+                var foot = transform.position + Vector3.up * (0.1f + 0.28f * Mathf.Max(0, step)) + transform.right * s * 0.15f;
                 foot += ledge.normal * (Vector3.Dot(ledge.edge - foot, ledge.normal) + 0.04f + 0.1f * Mathf.Max(0, step));
-                Reach(side + 2, foot, transform.right * s + Vector3.up * 0.2f, Ease(0, 0.15f, t));
+                Reach(side + 2, foot, transform.right * s * 0.45f + Vector3.up - transform.forward * 0.15f, Ease(0, 0.15f, t));
             }
         }
         else

@@ -51,7 +51,7 @@ public partial class Player : MonoBehaviour
         graph.Play();
         LoadMotion();
         // Testing: add "slow" to the address to watch a move in slow motion.
-        if (Application.absoluteURL.Contains("slow")) Time.timeScale = 0.12f;
+        if (Application.absoluteURL.Contains("slow")) Time.timeScale = 0.06f;
         // Testing: open the page with ?climbtest to start facing the back wall.
         if (Application.absoluteURL.Contains("climbtest"))
         {
@@ -231,7 +231,7 @@ public partial class Player : MonoBehaviour
             GUI.Label(new Rect(0, Screen.height * 0.88f, Screen.width, Screen.height * 0.1f), "Push forward to pull up, sideways to move along",
                 new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(14, Screen.width / 45), alignment = TextAnchor.UpperCenter });
         var style = new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(14, Screen.width / 40), alignment = TextAnchor.UpperCenter };
-        if (Time.timeSinceLevelLoad < 10)
+        if (Time.timeSinceLevelLoad < 10 && climb == Climb.None)
             GUI.Label(new Rect(0, Screen.height * 0.82f, Screen.width, Screen.height * 0.18f), "Left side: drag a little to walk, far to run\nRight side: drag to look", style);
     }
 }
