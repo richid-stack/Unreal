@@ -318,7 +318,7 @@ public static partial class UrpStreet
                     string col = dir + "/" + key + "_color.tga";
                     if (!File.Exists(col)) col = dir + "/" + key + "_color_acu.tga";
                     // Darkened clothing for night work; the face keeps its colour.
-                    var tint = key.Contains("head") ? Color.white : new Color(0.32f, 0.35f, 0.4f);
+                    var tint = key.Contains("head") ? Color.white : new Color(0.55f, 0.58f, 0.65f);
                     m = Lit("hero_" + key, tint, 0, 0.25f, Tex(col), Tex(dir + "/" + key + "_normal.tga", true));
                     Debug.Log("SHOT hero material " + key + " colour=" + File.Exists(col));
                 }
@@ -591,7 +591,7 @@ public static partial class UrpStreet
         if (Web) BuildWeb(scene, cam, clips);
     }
 
-    static void AddPlayer(Camera cam, AnimationClip[] clips, Vector3 feet)
+    static GameObject AddPlayer(Camera cam, AnimationClip[] clips, Vector3 feet)
     {
         cam.targetTexture = null;
         cam.gameObject.tag = "MainCamera";
@@ -605,6 +605,7 @@ public static partial class UrpStreet
         cam.fieldOfView = 55;
         cam.transform.position = feet + new Vector3(0.35f, 2f, -3.2f);
         cam.transform.rotation = Quaternion.Euler(12, 0, 0);
+        return hero;
     }
 
     static void Publish(UnityEngine.SceneManagement.Scene scene, string path, string title)

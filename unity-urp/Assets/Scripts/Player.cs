@@ -14,6 +14,10 @@ public class Player : MonoBehaviour
     const float StandHeight = 1.8f, CrouchHeight = 1.2f;
     const float WalkSpeed = 1.5f, JogSpeed = 3.2f, SprintSpeed = 5.2f, CrouchSpeed = 1.2f;
 
+    public static bool Frozen;   // set when caught
+    public bool Crouched => crouched;
+    public float Speed { get; private set; }
+
     CharacterController body;
     PlayableGraph graph;
     AnimationMixerPlayable mixer;
@@ -57,6 +61,7 @@ public class Player : MonoBehaviour
 
     void Update()
     {
+        if (Frozen) { Speed = 0; Animate(0); return; }
         Vector2 stick = Vector2.zero;
         float unit = Mathf.Min(Screen.width, Screen.height);
         bool moving = false;
@@ -110,7 +115,8 @@ public class Player : MonoBehaviour
         var before = transform.position;
         body.Move((transform.forward * speed + Vector3.up * fall) * Time.deltaTime);
         var moved = transform.position - before; moved.y = 0;
-        Animate(Time.deltaTime > 0 ? moved.magnitude / Time.deltaTime : 0);
+        Speed = Time.deltaTime > 0 ? moved.magnitude / Time.deltaTime : 0;
+        Animate(Speed);
         if (Time.time > nextReport) { nextReport = Time.time + 3; Report(); }
     }
 
@@ -180,6 +186,6 @@ public class Player : MonoBehaviour
         GUI.Button(new Rect(b.x, Screen.height - b.yMax, b.width, b.height), crouched ? "STAND" : "CROUCH", button);
         var style = new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(14, Screen.width / 40), alignment = TextAnchor.UpperCenter };
         if (Time.timeSinceLevelLoad < 10)
-            GUI.Label(new Rect(0, 20, Screen.width, 120), "Left side: drag a little to walk, far to run\nRight side: drag to look", style);
+            GUI.Label(new Rect(0, Screen.height * 0.82f, Screen.width, Screen.height * 0.18f), "Left side: drag a little to walk, far to run\nRight side: drag to look", style);
     }
 }

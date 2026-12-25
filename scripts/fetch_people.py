@@ -45,3 +45,12 @@ UAL = ("https://raw.githubusercontent.com/TusiimeAllan/3DCharacterController/656
        "/Packages/com.novark.charactercontroller/Animations/UAL")
 for f in ("UAL1_Standard.fbx", "UAL_License.txt"):
     save(f"{UAL}/{f}", f"{OUT}/../ual/{f}")
+
+# The guard (Rocketbox, MIT).
+guard = "Security_Male_01"
+base = f"{RAW}/Avatars/Professions/{guard}"
+save(f"{base}/Export/{guard}.fbx", f"{OUT}/{guard}/{guard}.fbx")
+for part in ("body", "head", "equipment"):
+    for t in (f"m171_{part}_color.tga", f"m171_{part}_normal.tga"):
+        save(f"{base}/Textures/{t}", f"{OUT}/{guard}/{t}")
+print("person", guard)

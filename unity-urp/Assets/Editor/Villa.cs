@@ -3,6 +3,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
@@ -59,6 +60,70 @@ public static partial class UrpStreet
     // A flat area given by its edges, with its top at `top`.
     static GameObject Slab(float x0, float x1, float z0, float z1, float top, float thick, Material m, float tile = 2f) =>
         Box(new Vector3((x0 + x1) / 2, top - thick / 2, (z0 + z1) / 2), new Vector3(x1 - x0, thick, z1 - z0), m, tile);
+
+    static NavMeshData BakeFloor(Vector3[] route)
+    {
+        Physics.SyncTransforms();
+        var bounds = new Bounds(new Vector3(0, 1.2f, 3), new Vector3(40, 3.4f, 46));
+        var sources = new System.Collections.Generic.List<NavMeshBuildSource>();
+        UnityEngine.AI.NavMeshBuilder.CollectSources(bounds, ~0, NavMeshCollectGeometry.PhysicsColliders, 0, new System.Collections.Generic.List<NavMeshBuildMarkup>(), sources);
+        var settings = NavMesh.GetSettingsByID(0);
+        settings.agentRadius = 0.35f; settings.agentHeight = 1.8f; settings.agentClimb = 0.25f;
+        var data = UnityEngine.AI.NavMeshBuilder.BuildNavMeshData(settings, sources, bounds, Vector3.zero, Quaternion.identity);
+        AssetDatabase.CreateAsset(data, "Assets/PH/floor.asset");
+        // Prove the guard can walk every leg of his round.
+        var added = NavMesh.AddNavMeshData(data);
+        var path = new NavMeshPath();
+        for (int i = 0; i < route.Length; i++)
+        {
+            var a = route[i]; var b = route[(i + 1) % route.Length];
+            bool found = NavMesh.SamplePosition(a, out var ha, 1, NavMesh.AllAreas) & NavMesh.SamplePosition(b, out var hb, 1, NavMesh.AllAreas);
+            if (found) NavMesh.CalculatePath(ha.position, hb.position, NavMesh.AllAreas, path);
+            Debug.Log("SHOT route leg " + i + " " + (found ? path.status.ToString() : "off the floor"));
+        }
+        added.Remove();
+        return data;
+    }
+
+    static void AddGuard(GameObject hero, string model, Vector3[] route, AnimationClip[] clips)
+    {
+        string dir = System.IO.Path.GetDirectoryName(model);
+        var g = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(model));
+        g.name = "Guard";
+        foreach (var r in g.GetComponentsInChildren<SkinnedMeshRenderer>())
+        {
+            r.updateWhenOffscreen = true;
+            var mats = r.sharedMaterials;
+            for (int i = 0; i < mats.Length; i++)
+            {
+                var key = mats[i] ? mats[i].name : "";
+                var path = "Assets/PH/m_guard_" + key + ".mat";
+                var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (!m)
+                {
+                    m = Lit("guard_" + key, Color.white, 0, 0.25f, Tex(dir + "/" + key + "_color.tga"), Tex(dir + "/" + key + "_normal.tga", true));
+                    Debug.Log("SHOT guard material " + key + " colour=" + System.IO.File.Exists(dir + "/" + key + "_color.tga"));
+                }
+                mats[i] = m;
+            }
+            r.sharedMaterials = mats;
+        }
+        g.transform.position = route[0];
+        g.transform.rotation = Quaternion.Euler(0, 90, 0);
+        g.layer = 2;
+        var solid = g.AddComponent<CapsuleCollider>();
+        solid.radius = 0.3f; solid.height = 1.8f; solid.center = Vector3.up * 0.9f;
+
+        var torch = new GameObject("torch").AddComponent<Light>();
+        torch.transform.SetParent(g.transform, false);
+        torch.transform.localPosition = new Vector3(0.2f, 1.35f, 0.35f);
+        torch.transform.localRotation = Quaternion.Euler(14, 0, 0);
+        torch.type = LightType.Spot; torch.spotAngle = 50; torch.innerSpotAngle = 25; torch.range = 14; torch.intensity = 14;
+        torch.color = new Color(0.92f, 0.95f, 1f); torch.shadows = LightShadows.Soft;
+
+        var guard = g.AddComponent<Guard>();
+        guard.player = hero.GetComponent<Player>(); guard.route = route; guard.clips = clips; guard.torch = torch;
+    }
 
     public static void RenderVilla()
     {
@@ -133,7 +198,7 @@ public static partial class UrpStreet
         Box(new Vector3(5.5f, 1.75f, 16), new Vector3(0.25f, 3.2f, 5.4f), stone);
         // Glass front with a 2.4 m doorway at x 0.8..3.2.
         foreach (var x in new[] { -10.85f, -7f, -3.1f, 0.8f, 3.2f, 7f, 10.85f }) Box(new Vector3(x, 1.75f, 8.2f), new Vector3(0.14f, 3.2f, 0.18f), dark);
-        void Pane(float a, float b) { Box(new Vector3((a + b) / 2, 1.7f, 8.2f), new Vector3(b - a - 0.14f, 3.1f, 0.04f), glass); }
+        void Pane(float a, float b) { Box(new Vector3((a + b) / 2, 1.7f, 8.2f), new Vector3(b - a - 0.14f, 3.1f, 0.04f), glass).layer = 1; }   // see-through for the guard
         Pane(-10.85f, -7); Pane(-7, -3.1f); Pane(-3.1f, 0.8f); Pane(3.2f, 7); Pane(7, 10.85f);
         Slab(-12, 12, 6.8f, 19.6f, 3.7f, 0.35f, white);
         Box(new Vector3(0, 3.33f, 7), new Vector3(23.6f, 0.04f, 0.08f), bulb);   // light strip under the overhang
@@ -310,9 +375,18 @@ public static partial class UrpStreet
             ("closed gate", new Vector3(2.5f, 0.05f, -15), new Vector3(2.5f, 0.05f, -20)),
             ("doorway (should pass)", new Vector3(2, 0.1f, 6), new Vector3(2, 0.2f, 11)));
 
+        // The guard's round: terrace, poolside, through the living room and back.
+        Vector3[] route = { new Vector3(-3, 0.15f, 10.5f), new Vector3(2, 0.15f, 11), new Vector3(2, 0.05f, 6), new Vector3(6, 0.05f, -4),
+                            new Vector3(2, 0.05f, -9), new Vector3(-12, 0, -8), new Vector3(-12.5f, 0, 7.5f), new Vector3(2, 0.05f, 7) };
+        var nav = BakeFloor(route);
+        const string guardModel = "Assets/PH/people/Security_Male_01/Security_Male_01.fbx";
+        Humanoid(guardModel);
+
         if (Web)
         {
-            AddPlayer(cam, clips, new Vector3(2.5f, 0.05f, -15));
+            new GameObject("Floor map").AddComponent<NavData>().data = nav;
+            var hero = AddPlayer(cam, clips, new Vector3(2.5f, 0.05f, -15));
+            AddGuard(hero, guardModel, route, clips.Take(3).ToArray());
             Publish(scene, "Assets/PH/villa.unity", "Night Villa");
         }
     }
