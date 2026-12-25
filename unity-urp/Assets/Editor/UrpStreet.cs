@@ -292,8 +292,30 @@ public static partial class UrpStreet
         mi.clipAnimations = takes;
         mi.SaveAndReimport();
         var all = AssetDatabase.LoadAllAssetsAtPath(Library).OfType<AnimationClip>().Where(c => !c.name.StartsWith("__")).ToArray();
-        return Moves.Select(n => { var c = all.FirstOrDefault(x => x.name.Split('|').Last() == n);
+        var walking = Moves.Select(n => { var c = all.FirstOrDefault(x => x.name.Split('|').Last() == n);
             Debug.Log("SHOT clip " + n + " found=" + (c != null) + (c ? " human=" + c.humanMotion : "")); return c; }).ToArray();
+        return walking.Concat(ClimbClips()).ToArray();
+    }
+
+    // One-off moves for climbing and jumping, in the order Player expects after the walking clips.
+    static AnimationClip[] ClimbClips()
+    {
+        const string file = "Assets/Moves/ClimbMoves.fbx";
+        Humanoid(file);
+        var mi = (ModelImporter)AssetImporter.GetAtPath(file);
+        var takes = mi.defaultClipAnimations;
+        foreach (var t in takes)
+        {
+            t.loopTime = false;
+            t.lockRootRotation = t.lockRootHeightY = t.lockRootPositionXZ = true;
+            t.keepOriginalOrientation = t.keepOriginalPositionY = t.keepOriginalPositionXZ = false;
+            t.heightFromFeet = true;
+        }
+        mi.clipAnimations = takes;
+        mi.SaveAndReimport();
+        var all = AssetDatabase.LoadAllAssetsAtPath(file).OfType<AnimationClip>().Where(c => !c.name.StartsWith("__")).ToArray();
+        return new[] { "ClimbUp_1m", "NinjaJump_Start", "NinjaJump_Land" }.Select(n => { var c = all.FirstOrDefault(x => x.name.Split('|').Last() == n);
+            Debug.Log("SHOT clip " + n + " found=" + (c != null) + (c ? " human=" + c.humanMotion + " length=" + c.length : "")); return c; }).ToArray();
     }
 
     const string Hero_ = "Assets/PH/people/Military_Male_01/Military_Male_01.fbx";

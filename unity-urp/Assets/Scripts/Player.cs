@@ -50,6 +50,8 @@ public partial class Player : MonoBehaviour
         AnimationPlayableOutput.Create(graph, "out", animator).SetSourcePlayable(mixer);
         graph.Play();
         LoadMotion();
+        // Testing: add "slow" to the address to watch a move in slow motion.
+        if (Application.absoluteURL.Contains("slow")) Time.timeScale = 0.12f;
         // Testing: open the page with ?climbtest to start facing the back wall.
         if (Application.absoluteURL.Contains("climbtest"))
         {
@@ -139,6 +141,7 @@ public partial class Player : MonoBehaviour
         body.Move((transform.forward * speed + Vector3.up * fall) * Time.deltaTime);
         var moved = transform.position - before; moved.y = 0;
         Speed = Time.deltaTime > 0 ? moved.magnitude / Time.deltaTime : 0;
+        Landing(Speed > 0.3f);
         Animate(Speed);
     }
 
@@ -169,6 +172,10 @@ public partial class Player : MonoBehaviour
     }
 
     // Blend by the speed actually travelled, so pushing against a wall does not run on the spot.
+    int act = -1;              // a one-off move (climbing, jumping), and how far through it we are
+    float actTime, actWeight;
+    int actShown = -1;
+
     void Animate(float real)
     {
         var target = new float[clips.Length];
@@ -180,10 +187,12 @@ public partial class Player : MonoBehaviour
         {
             weights[i] = Mathf.MoveTowards(weights[i], target[i], 5 * Time.deltaTime);
             mixer.SetInputWeight(i, weights[i]);
-            if (playables[i].GetTime() > clips[i].length) playables[i].SetTime(playables[i].GetTime() % clips[i].length);
+            if (i < 6 && playables[i].GetTime() > clips[i].length) playables[i].SetTime(playables[i].GetTime() % clips[i].length);
         }
         float total = 0; foreach (var w in weights) total += w;
-        if (total > 0) for (int i = 0; i < clips.Length; i++) mixer.SetInputWeight(i, weights[i] / total);
+        if (act >= 0 && act < clips.Length) { actShown = act; playables[act].SetSpeed(0); playables[act].SetTime(actTime * clips[act].length); }
+        actWeight = Mathf.MoveTowards(actWeight, act >= 0 ? 1 : 0, 6 * Time.deltaTime);
+        if (total > 0) for (int i = 0; i < clips.Length; i++) mixer.SetInputWeight(i, weights[i] / total * (1 - actWeight) + (i == actShown ? actWeight : 0));
         playables[1].SetSpeed(Mathf.Clamp(real / WalkSpeed, 0.7f, 1.6f));
         playables[5].SetSpeed(Mathf.Clamp(real / CrouchSpeed, 0.6f, 1.4f));
     }

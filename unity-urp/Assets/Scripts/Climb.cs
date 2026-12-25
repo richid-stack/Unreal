@@ -68,6 +68,16 @@ public partial class Player
         return true;
     }
 
+    // Moves animated by hand (Assets/Moves), after the six walking and running clips.
+    const int ClimbOver = 6, Leap = 7, Land = 8;
+    const float PullTime = 1.3f, OverTime = 1.4f, VaultTime = 1.15f, GrabTime = 0.95f;
+    Vector3 pullFrom;
+    float landing = -1;
+
+    bool High => ledge.height > HangFrom;
+    static float Ease(float a, float b, float t) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(a, b, t));
+    Vector3 OnTop => ledge.edge - ledge.normal * ledge.stand + Vector3.up * 0.03f;
+
     void StartClimb()
     {
         if (climb != Climb.None || !canClimb) return;
@@ -76,53 +86,66 @@ public partial class Player
         body.enabled = false;
         climbFrom = transform.position;
         transform.rotation = Quaternion.LookRotation(-ledge.normal);
-        speed = Speed = 0; released = false;
-        if (ledge.height > HangFrom) Begin(Climb.Grab, "grab"); else Begin(Climb.Mantle, "pull");
+        speed = Speed = 0; released = false; landing = -1;
+        if (High) Begin(Climb.Grab, "grab"); else Begin(Climb.Mantle, "pull");
         Debug.Log($"CLIMB start height={ledge.height:F2} state={climb} edge={ledge.edge}");
     }
 
-    void Begin(Climb c, string name) { climb = c; climbTime = 0; clip = name; clipPos = 0; }
+    void Begin(Climb c, string name) { climb = c; climbTime = 0; clip = name; clipPos = 0; poseWeight = c == Climb.Hang ? 1 : 0; }
 
     void ClimbUpdate(Vector2 stick)
     {
         climbTime += Time.deltaTime;
         Speed = 0;
-        Animate(0);
         var want = Quaternion.Euler(0, yaw, 0) * new Vector3(stick.x, 0, stick.y);
         if (stick.magnitude < 0.2f) released = true;
+        act = -1;
         if (climb == Climb.Grab)
         {
-            float t = Mathf.Clamp01(climbTime / 0.6f);
-            clipPos = t; poseWeight = Mathf.Clamp01(t * 2.5f);
+            float t = climbTime / GrabTime;
+            // Bend the knees, spring, then reach for the edge.
+            if (t < 0.7f) { act = Leap; actTime = t < 0.3f ? Ease(0, 0.3f, t) * 0.04f : Mathf.Lerp(0.04f, 0.3f, Ease(0.3f, 0.7f, t)); }
+            clipPos = Ease(0.35f, 1, t);
+            poseWeight = Ease(0.35f, 0.75f, t);
             if (t >= 1) { Begin(Climb.Hang, "hang"); released = false; Debug.Log("CLIMB hanging"); }
         }
         else if (climb == Climb.Hang)
         {
             poseWeight = 1;
-            float into = released ? Vector3.Dot(want, transform.forward) : 0;
+            float into = released && climbTime > 0.35f ? Vector3.Dot(want, transform.forward) : 0;
             float along = Vector3.Dot(want, transform.right);
             shimmy = 0;
-            if (into > 0.7f) { climbFrom = transform.position; Begin(Climb.Mantle, "pull"); Debug.Log("CLIMB pull up"); return; }
+            if (into > 0.7f) { pullFrom = transform.position; Begin(Climb.Mantle, "hang"); poseWeight = 1; Debug.Log("CLIMB pull up"); Animate(0); return; }
             if (into < -0.7f) { Drop(); return; }
             if (Mathf.Abs(along) > 0.4f && CanShimmy(Mathf.Sign(along))) shimmy = Mathf.Sign(along);
             if (shimmy != 0)
             {
-                ledge.edge += transform.right * shimmy * 0.55f * Time.deltaTime;
-                clip = "shimmy"; shimmyTime += Time.deltaTime * 0.45f * shimmy;
-                clipPos = Mathf.PingPong(shimmyTime + 100, 1);
+                // Reach and catch, not a steady glide.
+                shimmyTime += Time.deltaTime * 0.9f;
+                ledge.edge += transform.right * shimmy * (0.25f + 0.5f * Mathf.Abs(Mathf.Sin(shimmyTime * Mathf.PI))) * Time.deltaTime;
+                clip = "shimmy"; clipPos = Mathf.PingPong(shimmyTime * 0.5f, 1);
                 Speed = 0.55f;
             }
             else { clip = "hang"; clipPos = Mathf.PingPong(Time.time * 0.35f, 1); }
         }
+        else if (High)
+        {
+            if (climbTime < PullTime) poseWeight = 1;
+            else
+            {
+                float t = (climbTime - PullTime) / OverTime;
+                act = ClimbOver; actTime = Mathf.Lerp(0.12f, 1, t);
+                poseWeight = 1 - Ease(0, 0.2f, t);
+                if (t >= 1) Finish();
+            }
+        }
         else
         {
-            float length = ledge.height > HangFrom ? 1.3f : 0.55f + ledge.height * 0.25f;
-            float t = climbTime / length;
-            clipPos = Mathf.Clamp01(t / 0.45f);
-            // High ledge: pull with the arms first, then swing up and over. Low ledge: just vault up.
-            poseWeight = ledge.height > HangFrom ? Mathf.Clamp01((0.8f - t) / 0.3f) : 0;
+            float t = climbTime / VaultTime;
+            act = ClimbOver; actTime = Mathf.Clamp01(t);
             if (t >= 1) Finish();
         }
+        Animate(0);
     }
 
     bool CanShimmy(float side)
@@ -135,18 +158,28 @@ public partial class Player
 
     void Drop()
     {
-        climb = Climb.None; poseWeight = 0; fall = 0;
+        climb = Climb.None; poseWeight = 0; fall = 0; act = -1;
         var p = transform.position + ledge.normal * 0.15f;
         if (Physics.Raycast(new Vector3(p.x, ledge.edge.y - 1f, p.z), Vector3.down, out var floor, 5, Solid, QueryTriggerInteraction.Ignore)) p.y = Mathf.Max(p.y, floor.point.y + 0.02f);
         transform.position = p;
         body.enabled = true;
+        landing = 0;
         Debug.Log("CLIMB drop at " + p);
+    }
+
+    // After letting go: bend the knees on landing.
+    void Landing(bool moving)
+    {
+        if (landing < 0) return;
+        if (body.isGrounded || landing > 0) landing += Time.deltaTime;
+        if (landing > 0.6f || moving && landing > 0.15f) { landing = -1; act = -1; return; }
+        if (landing > 0) { act = Land; actTime = landing / 0.6f * 0.6f; }
     }
 
     void Finish()
     {
-        climb = Climb.None; poseWeight = 0; fall = 0;
-        transform.position = ledge.edge - ledge.normal * ledge.stand + Vector3.up * 0.03f;
+        climb = Climb.None; poseWeight = 0; fall = 0; act = -1;
+        transform.position = OnTop;
         body.enabled = true;
         if (ledge.crouch != crouched) ToggleCrouch();
         Debug.Log("CLIMB on top at " + transform.position);
@@ -165,23 +198,68 @@ public partial class Player
     {
         if (climb == Climb.None) return;
         Pose();
-        if (climb == Climb.Mantle)
-        {
-            float length = ledge.height > HangFrom ? 1.3f : 0.55f + ledge.height * 0.25f;
-            float t = Mathf.Clamp01(climbTime / length);
-            var up = climbFrom; up.y = ledge.edge.y + 0.05f;
-            var end = ledge.edge - ledge.normal * ledge.stand + Vector3.up * 0.03f;
-            transform.position = t < 0.6f ? Vector3.Lerp(climbFrom, up, Mathf.SmoothStep(0, 1, t / 0.6f)) : Vector3.Lerp(up, end, Mathf.SmoothStep(0, 1, (t - 0.6f) / 0.4f));
-            return;
-        }
-        var hang = HangPosition();
         if (climb == Climb.Grab)
         {
-            float t = Mathf.Clamp01(climbTime / 0.6f);
-            transform.position = Vector3.Lerp(climbFrom, hang, Mathf.SmoothStep(0, 1, t)) + Vector3.up * Mathf.Sin(Mathf.PI * t) * 0.12f;
-            if (t > 0.6f) Grip((t - 0.6f) / 0.4f);
+            float t = climbTime / GrabTime;
+            var hang = HangPosition();
+            float up = Ease(0.3f, 0.85f, t);
+            transform.position = Vector3.Lerp(climbFrom, hang, up) + Vector3.up * Mathf.Sin(Mathf.PI * up) * 0.1f;
+            Grip(Ease(0.65f, 0.85f, t));
         }
-        else { transform.position = hang; Grip(1); }
+        else if (climb == Climb.Hang)
+        {
+            // The body swings and settles after the catch.
+            float swing = Mathf.Exp(-4 * climbTime) * Mathf.Sin(10 * climbTime);
+            transform.position = HangPosition() + ledge.normal * swing * 0.12f + Vector3.down * Mathf.Abs(swing) * 0.08f;
+            Grip(1);
+        }
+        else if (High) PullUp();
+        else
+        {
+            float t = Mathf.Clamp01(climbTime / VaultTime);
+            var up = climbFrom; up.y = ledge.edge.y;
+            var p = Vector3.Lerp(climbFrom, up, Ease(0.1f, 0.5f, t));
+            var end = OnTop;
+            p.x = Mathf.Lerp(climbFrom.x, end.x, Ease(0.25f, 1, t)); p.z = Mathf.Lerp(climbFrom.z, end.z, Ease(0.25f, 1, t));
+            if (t > 0.5f) p.y = Mathf.Lerp(p.y, end.y, Ease(0.5f, 1, t));
+            transform.position = p;
+            Grip(Ease(0.05f, 0.2f, t) * (1 - Ease(0.4f, 0.55f, t)));
+        }
+    }
+
+    // From hanging: haul up with the arms while the feet walk up the wall, then knee over and stand.
+    void PullUp()
+    {
+        var face = ledge.edge + ledge.normal * 0.33f; var low = pullFrom;
+        var near = new Vector3(face.x, ledge.edge.y - 1.05f, face.z);
+        if (Mathf.Abs(transform.right.x) > 0.7f) near.x = low.x; else near.z = low.z;
+        if (climbTime < PullTime)
+        {
+            float t = climbTime / PullTime;
+            // Two heaves with a short strain between them.
+            float rise = Ease(0.08f, 0.5f, t) * 0.55f + Ease(0.62f, 1, t) * 0.45f;
+            var p = Vector3.Lerp(low, near, rise);
+            p += transform.right * Mathf.Sin(t * Mathf.PI * 3) * 0.05f + Vector3.up * Mathf.Sin(climbTime * 38) * 0.006f * Ease(0.4f, 0.55f, t) * (1 - Ease(0.62f, 0.75f, t));
+            transform.position = p;
+            Grip(1);
+            for (int side = 0; side < 2; side++)
+            {
+                float s = side == 0 ? -1 : 1;
+                float step = Mathf.Sin(t * Mathf.PI * 4 + side * Mathf.PI);
+                var foot = transform.position + Vector3.up * (0.3f + 0.22f * Mathf.Max(0, step)) + transform.right * s * 0.17f;
+                foot += ledge.normal * (Vector3.Dot(ledge.edge - foot, ledge.normal) + 0.04f + 0.1f * Mathf.Max(0, step));
+                Reach(side + 2, foot, transform.right * s + Vector3.up * 0.2f, Ease(0, 0.15f, t));
+            }
+        }
+        else
+        {
+            float t = Mathf.Clamp01((climbTime - PullTime) / OverTime);
+            var end = OnTop;
+            var p = near; p.y = Mathf.Lerp(near.y, end.y, Ease(0.05f, 0.62f, t));
+            p.x = Mathf.Lerp(near.x, end.x, Ease(0.35f, 1, t)); p.z = Mathf.Lerp(near.z, end.z, Ease(0.35f, 1, t));
+            transform.position = p;
+            Grip(1 - Ease(0.3f, 0.55f, t));
+        }
     }
 
     Transform Bone(HumanBodyBones b) => GetComponent<Animator>().GetBoneTransform(b);
@@ -206,25 +284,36 @@ public partial class Player
         return root + ledge.normal * push;
     }
 
-    // Hands that are up by the edge hold on to it exactly.
+    // Hands on the edge.
     void Grip(float weight)
     {
-        float high = Mathf.Max(Bone(HumanBodyBones.LeftHand).position.y, Bone(HumanBodyBones.RightHand).position.y);
+        if (weight <= 0) return;
         for (int side = 0; side < 2; side++)
         {
-            Transform a = Bone(Limbs[side * 3]), b = Bone(Limbs[side * 3 + 1]), c = Bone(Limbs[side * 3 + 2]);
-            float k = weight * Mathf.Clamp01(1 - (high - c.position.y - 0.08f) / 0.2f);
-            if (k <= 0) continue;
-            float lateral = Vector3.Dot(c.position - ledge.edge, transform.right);
-            var target = Vector3.Lerp(c.position, ledge.edge + transform.right * lateral + ledge.normal * 0.06f + Vector3.down * 0.02f, k);
-            float ab = Vector3.Distance(a.position, b.position), bc = Vector3.Distance(b.position, c.position);
-            float at = Mathf.Clamp(Vector3.Distance(a.position, target), 0.05f, ab + bc - 0.005f);
-            var axis = Vector3.Cross(a.position - b.position, c.position - b.position);
-            if (axis.sqrMagnitude < 1e-6f) axis = transform.right;
-            float bend = Mathf.Acos(Mathf.Clamp((ab * ab + bc * bc - at * at) / (2 * ab * bc), -1, 1)) * Mathf.Rad2Deg;
-            b.rotation = Quaternion.AngleAxis(bend - Vector3.Angle(a.position - b.position, c.position - b.position), axis.normalized) * b.rotation;
-            a.rotation = Quaternion.FromToRotation(c.position - a.position, target - a.position) * a.rotation;
+            float s2 = side == 0 ? -1 : 1;
+            var hand = Bone(Limbs[side * 3 + 2]);
+            float lateral = Mathf.Clamp(Vector3.Dot(hand.position - ledge.edge, transform.right), s2 < 0 ? -0.38f : 0.14f, s2 < 0 ? -0.14f : 0.38f);
+            var target = ledge.edge + transform.right * lateral + ledge.normal * 0.06f + Vector3.down * 0.02f;
+            Reach(side, target, transform.right * s2 * 0.8f + Vector3.down * 0.5f + ledge.normal * 0.3f, weight);
         }
+    }
+
+    // Two-bone reach: 0 left arm, 1 right arm, 2 left leg, 3 right leg. The bend goes towards 'pole'.
+    void Reach(int limb, Vector3 target, Vector3 pole, float weight)
+    {
+        if (weight <= 0) return;
+        Transform a = Bone(Limbs[limb * 3]), b = Bone(Limbs[limb * 3 + 1]), c = Bone(Limbs[limb * 3 + 2]);
+        target = Vector3.Lerp(c.position, target, weight);
+        float ab = Vector3.Distance(a.position, b.position), bc = Vector3.Distance(b.position, c.position);
+        var to = target - a.position;
+        float d = Mathf.Clamp(to.magnitude, Mathf.Abs(ab - bc) + 0.01f, ab + bc - 0.005f);
+        var dir = to.normalized;
+        var side = Vector3.ProjectOnPlane(pole, dir).normalized;
+        float x = (ab * ab - bc * bc + d * d) / (2 * d);
+        var joint = a.position + dir * x + side * Mathf.Sqrt(Mathf.Max(0, ab * ab - x * x));
+        var bend = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(b.position - a.position, joint - a.position), weight);
+        a.rotation = bend * a.rotation;
+        b.rotation = Quaternion.FromToRotation(c.position - b.position, target - b.position) * b.rotation;
     }
 
     // Turn each bone to point the way the person's did in the video.

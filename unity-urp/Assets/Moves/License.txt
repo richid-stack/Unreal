@@ -1,0 +1,3 @@
+ClimbMoves.fbx: ClimbUp_1m, NinjaJump_Start and NinjaJump_Land from
+Quaternius, Universal Animation Library 2 (Standard), CC0 1.0. https://quaternius.com
+Converted from GLB to FBX with Blender.
