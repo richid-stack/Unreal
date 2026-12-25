@@ -65,3 +65,47 @@ for role, words in [("lamp", ["street", "lamp"]), ("hydrant", ["hydrant"]), ("be
         print("model", role, "=", a)
     except KeyError as err:
         print("skip model", role, a, err)
+
+if URP:   # the night villa
+    for role, wanted, words in [
+        ("grass", ["sparse_grass", "forrest_ground_01"], ["grass"]),
+        ("paving", ["concrete_tiles_02", "patterned_concrete_pavers"], ["paving"]),
+        ("deck", ["wood_floor_deck", "weathered_planks"], ["wood", "planks"]),
+        ("floor", ["marble_01", "large_floor_tiles_02"], ["floor", "tiles"]),
+        ("pooltile", ["blue_floor_tiles_01", "square_tiles_03"], ["tiles"]),
+        ("stone", ["stone_brick_wall_001", "stone_wall"], ["stone", "wall"]),
+    ]:
+        a = pick(tex, wanted, words)
+        if not a:
+            print("no texture for", role); continue
+        f = json.loads(get(f"{API}/files/{a}"))
+        for key, short in [("Diffuse", "diff"), ("nor_gl", "nor"), ("Rough", "rough"), ("AO", "ao")]:
+            if key in f:
+                save(f[key]["2k"]["jpg"]["url"], f"{OUT}/tex/{role}_{short}.jpg")
+        print("texture", role, "=", a)
+    a = pick(sky, ["kloppenheim_02", "satara_night"], ["night"])
+    f = json.loads(get(f"{API}/files/{a}"))
+    save(f["hdri"]["2k"]["hdr"]["url"], f"{OUT}/sky/night.hdr")
+    print("night sky =", a)
+    for role, wanted, words in [
+        ("sofa", ["sofa_02", "Sofa_01"], ["sofa"]),
+        ("armchair", ["mid_century_lounge_chair", "ArmChair_01"], ["armchair"]),
+        ("coffeetable", ["modern_coffee_table_01", "coffee_table_round_01"], ["coffee", "table"]),
+        ("cabinet", ["modern_wooden_cabinet", "drawer_cabinet"], ["cabinet"]),
+        ("plant", ["potted_plant_01", "potted_plant_02"], ["potted", "plant"]),
+        ("patio", ["outdoor_table_chair_set_01"], ["outdoor", "table"]),
+        ("lounger", ["outdoor_lounger", "plastic_monobloc_chair_01"], ["outdoor", "chair"]),
+        ("shrub", ["shrub_02", "shrub_01"], ["shrub"]),
+    ]:
+        a = pick(mod, wanted, words)
+        if not a:
+            print("no model for", role); continue
+        f = json.loads(get(f"{API}/files/{a}"))
+        try:
+            e = f["fbx"]["1k"]["fbx"]
+            save(e["url"], f"{OUT}/models/{role}/{role}.fbx")
+            for rel, inc in e.get("include", {}).items():
+                save(inc["url"], f"{OUT}/models/{role}/{rel}")
+            print("model", role, "=", a)
+        except KeyError as err:
+            print("skip model", role, a, err)

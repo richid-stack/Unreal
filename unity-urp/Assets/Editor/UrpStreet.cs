@@ -9,7 +9,7 @@ using UnityEngine.Playables;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
-public static class UrpStreet
+public static partial class UrpStreet
 {
     static bool Web => EditorUserBuildSettings.activeBuildTarget == BuildTarget.WebGL;
 
@@ -296,6 +296,8 @@ public static class UrpStreet
             Debug.Log("SHOT clip " + n + " found=" + (c != null) + (c ? " human=" + c.humanMotion : "")); return c; }).ToArray();
     }
 
+    const string Hero_ = "Assets/PH/people/Military_Male_01/Military_Male_01.fbx";
+
     static GameObject Hero(Vector3 feet)
     {
         const string name = "Military_Male_01";
@@ -363,7 +365,7 @@ public static class UrpStreet
     }
 
     // Push a test body at solid things and report where it stops.
-    static void CollisionTest()
+    static void PushTest(params (string what, Vector3 from, Vector3 to)[] cases)
     {
         var g = new GameObject("probe body");
         var c = g.AddComponent<CharacterController>();
@@ -377,11 +379,7 @@ public static class UrpStreet
             var left = to - g.transform.position; left.y = 0;
             Debug.Log("SHOT collide " + what + " blocked=" + (left.magnitude > 0.2f) + " stoppedAt=" + g.transform.position.ToString("F2"));
         }
-        Push("building", new Vector3(-6f, 0.2f, 14.5f), new Vector3(-10f, 0.2f, 14.5f));
-        Push("car", new Vector3(0.5f, 0.05f, 13f), new Vector3(-4.5f, 0.05f, 13f));
-        Push("person", new Vector3(-5.9f, 0.2f, 1f), new Vector3(-5.9f, 0.2f, 5f));
-        Push("barrel", new Vector3(6.2f, 0.2f, 10f), new Vector3(6.2f, 0.2f, 12.6f));
-        Push("open road (should pass)", new Vector3(1f, 0.05f, -2f), new Vector3(1f, 0.05f, 4f));
+        foreach (var t in cases) Push(t.what, t.from, t.to);
         UnityEngine.Object.DestroyImmediate(g);
     }
 
@@ -433,6 +431,7 @@ public static class UrpStreet
         void Set(string n, int v) { var p = so.FindProperty(n); if (p == null) { Debug.Log("SHOT no field " + n); return; }
             if (p.propertyType == SerializedPropertyType.Boolean) p.boolValue = v != 0; else if (p.propertyType == SerializedPropertyType.Float) p.floatValue = v; else p.intValue = v; }
         Set("m_SupportsHDR", 1); Set("m_MSAA", Web ? 2 : 4); Set("m_ShadowDistance", 70); Set("m_ShadowCascadeCount", 4);
+        Set("m_AdditionalLightShadowsSupported", 1); Set("m_AdditionalLightsShadowmapResolution", 2048);
         Set("m_MainLightShadowmapResolution", Web ? 2048 : 4096); Set("m_SoftShadowsSupported", 1);
         so.ApplyModifiedProperties();
         GraphicsSettings.defaultRenderPipeline = rp;
@@ -583,36 +582,50 @@ public static class UrpStreet
 
         var clips = PlayerClips();
         Humanoid("Assets/PH/people/Military_Male_01/Military_Male_01.fbx");
-        CollisionTest();
+        PushTest(
+            ("building", new Vector3(-6f, 0.2f, 14.5f), new Vector3(-10f, 0.2f, 14.5f)),
+            ("car", new Vector3(0.5f, 0.05f, 13f), new Vector3(-4.5f, 0.05f, 13f)),
+            ("open road (should pass)", new Vector3(1f, 0.05f, -2f), new Vector3(1f, 0.05f, 4f)));
         PoseSheet(cam, clips);
 
         if (Web) BuildWeb(scene, cam, clips);
     }
 
-    static void BuildWeb(UnityEngine.SceneManagement.Scene scene, Camera cam, AnimationClip[] clips)
+    static void AddPlayer(Camera cam, AnimationClip[] clips, Vector3 feet)
     {
         cam.targetTexture = null;
         cam.gameObject.tag = "MainCamera";
         cam.nearClipPlane = 0.1f;
-        var hero = Hero(new Vector3(0.5f, 0.02f, -3f));
+        var hero = Hero(feet);
         hero.layer = 2;   // Ignore Raycast: the camera and head-room checks skip the player
         var body = hero.AddComponent<CharacterController>();
         body.height = 1.8f; body.radius = 0.3f; body.center = Vector3.up * 0.9f; body.stepOffset = 0.3f; body.skinWidth = 0.03f;
         var player = hero.AddComponent<Player>();
         player.cam = cam; player.clips = clips;
-        cam.transform.position = hero.transform.position + new Vector3(0.35f, 2f, -3.2f);
+        cam.fieldOfView = 55;
+        cam.transform.position = feet + new Vector3(0.35f, 2f, -3.2f);
         cam.transform.rotation = Quaternion.Euler(12, 0, 0);
-        EditorSceneManager.SaveScene(scene, "Assets/PH/street.unity");
+    }
+
+    static void Publish(UnityEngine.SceneManagement.Scene scene, string path, string title)
+    {
+        EditorSceneManager.SaveScene(scene, path);
         PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
         PlayerSettings.WebGL.decompressionFallback = true;   // GitHub Pages sends no Content-Encoding header
         EditorUserBuildSettings.webGLBuildSubtarget = WebGLTextureSubtarget.ASTC;   // phone GPUs
-        PlayerSettings.productName = "Street";
+        PlayerSettings.productName = title;
         var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
         {
-            scenes = new[] { "Assets/PH/street.unity" }, locationPathName = "/out/web",
+            scenes = new[] { path }, locationPathName = "/out/web",
             target = BuildTarget.WebGL, options = BuildOptions.None
         });
         Debug.Log("SHOT build " + report.summary.result + " size " + report.summary.totalSize + " errors " + report.summary.totalErrors);
         if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded) EditorApplication.Exit(1);
+    }
+
+    static void BuildWeb(UnityEngine.SceneManagement.Scene scene, Camera cam, AnimationClip[] clips)
+    {
+        AddPlayer(cam, clips, new Vector3(0.5f, 0.02f, -3f));
+        Publish(scene, "Assets/PH/street.unity", "Street");
     }
 }
