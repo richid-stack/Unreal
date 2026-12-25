@@ -9,7 +9,7 @@ using UnityEngine.Rendering.Universal;
 // Step 2: our own night villa with a pool, warm windows and moonlight.
 public static partial class UrpStreet
 {
-    static readonly Color Warm = new Color(1f, 0.72f, 0.42f);
+    static readonly Color Warm = new Color(1f, 0.8f, 0.58f);
     static readonly Color Pool = new Color(0.25f, 0.85f, 1f);
 
     static Material Glow(string name, Color c, float power)
@@ -17,7 +17,7 @@ public static partial class UrpStreet
         var m = Lit(name, c * 0.3f, 0, 0.5f);
         m.EnableKeyword("_EMISSION");
         m.SetColor("_EmissionColor", c * power);
-        m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+        m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;
         return m;
     }
 
@@ -156,24 +156,41 @@ public static partial class UrpStreet
         Props("armchair", new Vector3(-2.5f, 0.15f, 13), -90);
         Props("coffeetable", new Vector3(-5.5f, 0.15f, 13.2f), 0);
         Props("cabinet", new Vector3(8, 0.15f, 18.2f), 180);
+        var rug = Lit("rug", new Color(0.16f, 0.18f, 0.24f), 0, 0.05f);
+        var art = Lit("art", new Color(0.35f, 0.08f, 0.06f), 0, 0.3f);
+        Box(new Vector3(-5.5f, 0.165f, 13.8f), new Vector3(5.6f, 0.03f, 4.4f), rug);
+        Props("sofa", new Vector3(-5.5f, 0.15f, 11.3f), 0);
+        Props("cabinet", new Vector3(-5.5f, 0.15f, 18.3f), 180);
+        Box(new Vector3(-5.5f, 1.75f, 18.66f), new Vector3(2.2f, 1.25f, 0.06f), night);   // television
+        foreach (var x in new[] { -9f, -2f }) { Box(new Vector3(x, 1.8f, 18.66f), new Vector3(1.1f, 1.5f, 0.05f), dark); Box(new Vector3(x, 1.8f, 18.62f), new Vector3(0.9f, 1.3f, 0.03f), art); }
+        // Kitchen island and stools on the right.
+        Box(new Vector3(8.2f, 0.6f, 13.5f), new Vector3(1.1f, 0.9f, 3f), white);
+        Box(new Vector3(8.2f, 1.09f, 13.5f), new Vector3(1.3f, 0.08f, 3.2f), stone, 1);
+        foreach (var z in new[] { 12.5f, 13.5f, 14.5f }) { Box(new Vector3(7.2f, 0.52f, z), new Vector3(0.08f, 0.74f, 0.08f), dark); Box(new Vector3(7.2f, 0.93f, z), new Vector3(0.4f, 0.08f, 0.4f), deck); }
         Props("plant", new Vector3(-10, 0.15f, 17.8f), 0);
         Props("plant", new Vector3(4.6f, 0.15f, 9.2f), 40);
         foreach (var x in new[] { -7f, -1f, 4f, 8.5f })
         {
             Box(new Vector3(x, 3.33f, 13), new Vector3(0.5f, 0.04f, 0.5f), bulb);
-            Lamp(new Vector3(x, 2.9f, 13), Warm, 5, 9, false, x == -7f || x == 4f);
+            Lamp(new Vector3(x, 2.9f, 13), Warm, 3.2f, 8, false, x == -7f || x == 4f);
         }
 
         // Terrace furniture and planting.
         Props("patio", new Vector3(5.5f, 0.04f, 1), 20);
-        Props("lounger", new Vector3(0, 0.04f, -3), 90);
-        Props("lounger", new Vector3(0, 0.04f, -0.5f), 90);
+        var cushion = Lit("cushion", new Color(0.82f, 0.8f, 0.74f), 0, 0.15f);
+        foreach (var z in new[] { -3.2f, -0.8f })
+        {
+            Box(new Vector3(0.2f, 0.3f, z), new Vector3(1.9f, 0.1f, 0.75f), deck);
+            Box(new Vector3(0.3f, 0.4f, z), new Vector3(1.5f, 0.1f, 0.68f), cushion);
+            var back = Box(new Vector3(-0.62f, 0.62f, z), new Vector3(0.65f, 0.1f, 0.68f), cushion);
+            back.transform.rotation = Quaternion.Euler(0, 0, -48);
+            foreach (var x in new[] { -0.6f, 1f }) Box(new Vector3(x, 0.15f, z), new Vector3(0.1f, 0.22f, 0.7f), deck);
+        }
         Props("plant", new Vector3(-0.4f, 0.04f, 6.8f), 0);
         Props("plant", new Vector3(8.4f, 0.04f, 7.2f), 90);
         foreach (var at in new[] { new Vector3(-14, 0, -10), new Vector3(-15, 0, 2), new Vector3(-14, 0, 12), new Vector3(14, 0, -9), new Vector3(15, 0, 3), new Vector3(13.5f, 0, 14), new Vector3(-6, 0, -12), new Vector3(10, 0, -13) })
         {
             Props("shrub", at, at.x * 37);
-            Props("shrub", at + new Vector3(1.2f, 0, 0.7f), at.z * 53);
         }
 
         // Garden wall with a closed gate.
@@ -200,7 +217,7 @@ public static partial class UrpStreet
 
         var moon = new GameObject("Moon").AddComponent<Light>();
         moon.type = LightType.Directional;
-        moon.intensity = 0.45f;
+        moon.intensity = 1.0f;
         moon.color = new Color(0.55f, 0.68f, 1f);
         moon.shadows = LightShadows.Soft;
         moon.lightmapBakeType = LightmapBakeType.Mixed;
@@ -216,9 +233,9 @@ public static partial class UrpStreet
         RenderSettings.skybox = sky;
         RenderSettings.sun = moon;
         RenderSettings.ambientMode = AmbientMode.Trilight;
-        RenderSettings.ambientSkyColor = new Color(0.10f, 0.14f, 0.24f);
-        RenderSettings.ambientEquatorColor = new Color(0.07f, 0.09f, 0.14f);
-        RenderSettings.ambientGroundColor = new Color(0.03f, 0.035f, 0.045f);
+        RenderSettings.ambientSkyColor = new Color(0.26f, 0.34f, 0.55f);
+        RenderSettings.ambientEquatorColor = new Color(0.18f, 0.23f, 0.36f);
+        RenderSettings.ambientGroundColor = new Color(0.10f, 0.11f, 0.14f);
         RenderSettings.fog = true; RenderSettings.fogMode = FogMode.ExponentialSquared;
         RenderSettings.fogDensity = 0.012f; RenderSettings.fogColor = new Color(0.035f, 0.055f, 0.1f);
 
@@ -236,7 +253,7 @@ public static partial class UrpStreet
         T Add<T>() where T : VolumeComponent { var c = profile.Add<T>(false); c.name = typeof(T).Name; AssetDatabase.AddObjectToAsset(c, profile); return c; }
         Add<Tonemapping>().mode.Override(TonemappingMode.ACES);
         var bloom = Add<Bloom>(); bloom.intensity.Override(0.7f); bloom.threshold.Override(1f); bloom.scatter.Override(0.65f);
-        var grade = Add<ColorAdjustments>(); grade.postExposure.Override(0.35f); grade.contrast.Override(10f); grade.saturation.Override(-5f);
+        var grade = Add<ColorAdjustments>(); grade.postExposure.Override(0.45f); grade.contrast.Override(10f); grade.saturation.Override(-5f);
         Add<Vignette>().intensity.Override(0.3f);
         AssetDatabase.SaveAssets();
         var vol = new GameObject("Volume").AddComponent<Volume>();

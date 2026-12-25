@@ -45,8 +45,8 @@ Shader "Game/Water"
             half4 frag(V2F i) : SV_Target
             {
                 float2 p = i.world.xz;
-                float2 slope = Wave(p, float2(0.8, 0.6), 3.1, 1.3, 0.006) + Wave(p, float2(-0.5, 0.86), 4.7, 1.9, 0.004)
-                             + Wave(p, float2(0.2, -0.98), 8.3, 2.6, 0.0017) + Wave(p, float2(-0.95, -0.3), 12.9, 3.1, 0.0009);
+                float2 slope = Wave(p, float2(0.8, 0.6), 3.1, 1.3, 0.0035) + Wave(p, float2(-0.5, 0.86), 4.7, 1.9, 0.0022)
+                             + Wave(p, float2(0.2, -0.98), 8.3, 2.6, 0.001) + Wave(p, float2(-0.95, -0.3), 12.9, 3.1, 0.0005);
                 float3 n = normalize(float3(-slope.x, 1, -slope.y));
                 float3 v = normalize(GetCameraPositionWS() - i.world);
                 float3 r = reflect(-v, n);
