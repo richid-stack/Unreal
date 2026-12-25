@@ -58,6 +58,11 @@ public partial class Player : MonoBehaviour
             transform.rotation = Quaternion.Euler(0, 180, 0);
             yaw = 180;
             body.enabled = true;
+            // No guard, and a work light so the body can be seen.
+            foreach (var g in FindObjectsByType<Guard>(FindObjectsSortMode.None)) g.gameObject.SetActive(false);
+            var lamp = new GameObject("work light").AddComponent<Light>();
+            lamp.type = LightType.Point; lamp.range = 14; lamp.intensity = 14;
+            lamp.transform.position = new Vector3(-4, 3.2f, -14.5f);
         }
     }
 
