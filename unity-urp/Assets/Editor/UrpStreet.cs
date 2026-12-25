@@ -334,6 +334,7 @@ public static class UrpStreet
         var made = new List<GameObject>();
         var graphs = new List<UnityEngine.Playables.PlayableGraph>();
         int[] shown = { 0, 2, 4, 5 };
+        AnimationMode.StartAnimationMode();
         for (int i = 0; i < shown.Length; i++)
         {
             var g = Hero(new Vector3(-2.4f + 1.6f * i, 0, 1.5f));
@@ -344,14 +345,19 @@ public static class UrpStreet
             var graph = UnityEngine.Playables.PlayableGraph.Create();
             var clip = UnityEngine.Animations.AnimationClipPlayable.Create(graph, clips[shown[i]]);
             UnityEngine.Animations.AnimationPlayableOutput.Create(graph, "o", animator).SetSourcePlayable(clip);
-            clip.SetTime(clips[shown[i]].length * 0.3f);
-            graph.Evaluate(0);
+            AnimationMode.BeginSampling();
+            AnimationMode.SamplePlayableGraph(graph, 0, clips[shown[i]].length * 0.3f);
+            AnimationMode.EndSampling();
+            var head = animator.GetBoneTransform(HumanBodyBones.Head);
+            var foot = animator.GetBoneTransform(HumanBodyBones.LeftFoot);
+            Debug.Log("SHOT hero pose " + clips[shown[i]].name + " head=" + head.position.y.ToString("F2") + " foot=" + foot.position.y.ToString("F2"));
             graphs.Add(graph);
         }
         var pos = cam.transform.position; var rot = cam.transform.rotation; var fov = cam.fieldOfView;
         cam.transform.position = new Vector3(0, 1.3f, -3.2f); cam.transform.rotation = Quaternion.Euler(5, 0, 0); cam.fieldOfView = 50;
         Snap(cam, "street_poses", 3);
         cam.transform.position = pos; cam.transform.rotation = rot; cam.fieldOfView = fov;
+        AnimationMode.StopAnimationMode();
         foreach (var g in graphs) g.Destroy();
         foreach (var g in made) UnityEngine.Object.DestroyImmediate(g);
     }

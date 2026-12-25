@@ -111,6 +111,17 @@ public class Player : MonoBehaviour
         body.Move((transform.forward * speed + Vector3.up * fall) * Time.deltaTime);
         var moved = transform.position - before; moved.y = 0;
         Animate(Time.deltaTime > 0 ? moved.magnitude / Time.deltaTime : 0);
+        if (Time.time > nextReport) { nextReport = Time.time + 3; Report(); }
+    }
+
+    float nextReport = 2;
+
+    // Where the body really is, for automated tests (visible in the browser console).
+    void Report()
+    {
+        var a = GetComponent<Animator>();
+        float Y(HumanBodyBones b) => a.GetBoneTransform(b).position.y - transform.position.y;
+        Debug.Log($"POSE root={transform.position} speed={speed:F1} crouched={crouched} head={Y(HumanBodyBones.Head):F2} hips={Y(HumanBodyBones.Hips):F2} foot={Y(HumanBodyBones.LeftFoot):F2} knee={Y(HumanBodyBones.LeftLowerLeg):F2} cam={cam.transform.position - transform.position}");
     }
 
     void ToggleCrouch()
