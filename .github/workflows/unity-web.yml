@@ -43,7 +43,7 @@ jobs:
           cd out/web
           sudo chown -R "$USER" .
           # fill the whole phone screen
-          sed -i 's|</head>|<style>body{margin:0;overflow:hidden;touch-action:none}#unity-container{position:fixed!important;left:0!important;top:0!important;width:100%!important;height:100%!important;transform:none!important}#unity-canvas{width:100%!important;height:100%!important}#unity-footer{display:none!important}</style></head>|' index.html
+          sed -i 's|</head>|<style>body{margin:0;overflow:hidden;touch-action:none}#unity-container{position:fixed!important;left:0!important;top:0!important;width:100%!important;height:100%!important;transform:none!important}#unity-fullscreen-container,#unity-canvas{width:100%!important;height:100%!important}#unity-footer{display:none!important}</style></head>|' index.html
           mkdir -p shots; cp ../street*.png shots/ 2>/dev/null || true
           touch .nojekyll
           du -sh .; find . -type f -size +95M
