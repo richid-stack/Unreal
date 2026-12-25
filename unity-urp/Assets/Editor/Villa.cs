@@ -272,6 +272,11 @@ public static partial class UrpStreet
         Box(new Vector3(14, 1.2f, -3), new Vector3(3, 2.4f, 3), white);
         Box(new Vector3(14, 2.45f, -3), new Vector3(3.2f, 0.1f, 3.2f), dark);
         Box(new Vector3(9, 0.55f, -12), new Vector3(3.5f, 1.1f, 0.45f), stone);
+        // Now that the wall can be climbed: stop at the edge of the ground instead of falling off it.
+        Barrier(new Vector3(-29.5f, 3, 2), new Vector3(1, 10, 64));
+        Barrier(new Vector3(29.5f, 3, 2), new Vector3(1, 10, 64));
+        Barrier(new Vector3(0, 3, -29.5f), new Vector3(60, 10, 1));
+        Barrier(new Vector3(0, 3, 33.5f), new Vector3(60, 10, 1));
         // Lights on the wall and along the path.
         foreach (var at in new[] { new Vector3(0.3f, 2.2f, -17.7f), new Vector3(4.7f, 2.2f, -17.7f) })
         { Box(at, new Vector3(0.18f, 0.3f, 0.12f), bulb); Lamp(at + new Vector3(0, -0.1f, 0.35f), Warm, 4, 7); }
