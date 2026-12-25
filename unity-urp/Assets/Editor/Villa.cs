@@ -12,12 +12,12 @@ public static partial class UrpStreet
     static readonly Color Warm = new Color(1f, 0.8f, 0.58f);
     static readonly Color Pool = new Color(0.25f, 0.85f, 1f);
 
+    // A surface that simply shines (bright enough to bloom); the real light comes from the Light beside it.
     static Material Glow(string name, Color c, float power)
     {
-        var m = Lit(name, c * 0.3f, 0, 0.5f);
-        m.EnableKeyword("_EMISSION");
-        m.SetColor("_EmissionColor", c * power);
-        m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;
+        var m = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = name };
+        m.SetColor("_BaseColor", new Color(c.r * power, c.g * power, c.b * power, 1));
+        AssetDatabase.CreateAsset(m, "Assets/PH/m_" + name + ".mat");
         return m;
     }
 
@@ -66,7 +66,7 @@ public static partial class UrpStreet
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         AssetDatabase.Refresh();
 
-        var grass = Surface("grass", new Color(0.55f, 0.65f, 0.5f));
+        var grass = Surface("grass", new Color(1.5f, 1.7f, 1.4f));
         var paving = Surface("paving", new Color(0.8f, 0.8f, 0.82f));
         var deck = Surface("deck", new Color(0.85f, 0.75f, 0.65f));
         var floor = Surface("floor", Color.white);
@@ -75,9 +75,9 @@ public static partial class UrpStreet
         var white = Surface("plaster", new Color(0.93f, 0.92f, 0.9f));
         var dark = Lit("darkmetal", new Color(0.05f, 0.055f, 0.06f), 0.6f, 0.5f);
         var glass = Glass("clearglass", new Color(0.02f, 0.03f, 0.04f, 0.12f));
-        var blind = Glow("litroom", Warm, 1.1f);
-        var bulb = Glow("bulb", Warm, 4f);
-        var poolBulb = Glow("poolbulb", Pool, 5f);
+        var blind = Glow("litroom", Warm, 0.9f);
+        var bulb = Glow("bulb", Warm, 1.8f);
+        var poolBulb = Glow("poolbulb", Pool, 2f);
         var night = Lit("nightglass", new Color(0.12f, 0.16f, 0.22f), 0.9f, 0.95f);
 
         // Ground with a hole for the pool (x -10..-2, z -6..6).
