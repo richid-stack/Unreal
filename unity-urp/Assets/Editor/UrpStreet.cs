@@ -285,7 +285,9 @@ public static class UrpStreet
         {
             t.loopTime = true;
             t.lockRootRotation = t.lockRootHeightY = t.lockRootPositionXZ = true;
-            t.keepOriginalOrientation = t.keepOriginalPositionY = t.keepOriginalPositionXZ = true;
+            // Face the body forward and stand it on its feet, whatever the source file did.
+            t.keepOriginalOrientation = t.keepOriginalPositionY = t.keepOriginalPositionXZ = false;
+            t.heightFromFeet = true;
         }
         mi.clipAnimations = takes;
         mi.SaveAndReimport();
