@@ -13,7 +13,7 @@ public partial class Player
     bool inCover, canCover, coverReleased;
     RaycastHit coverAhead;
     Vector3 coverNormal, coverSpot;
-    float coverTime, sneakTime, lean, side = -1, shoulder = 0.35f;
+    float coverTime, sneakTime, lean, coverSide = -1, shoulder = 0.35f;
 
     // Something at least 0.8 m high close by: in front first, then where the camera looks, then behind.
     bool FindCover(out RaycastHit wall)
@@ -53,7 +53,7 @@ public partial class Player
         Debug.Log("COVER out");
     }
 
-    // Does the wall carry on to that side (+1 is his right)?
+    // Does the wall carry on to that coverSide (+1 is his right)?
     bool WallGoesOn(float s) => Physics.Raycast(transform.position + transform.right * s * 0.32f + Vector3.up * 0.7f, -coverNormal, 0.75f, Solid, QueryTriggerInteraction.Ignore);
 
     void CoverUpdate(Vector2 stick)
@@ -75,7 +75,7 @@ public partial class Player
         if (coverTime >= 0.3f && Mathf.Abs(along) > 0.35f)
         {
             float s = Mathf.Sign(along);
-            side = s;
+            coverSide = s;
             if (WallGoesOn(s)) { sliding = true; step = transform.right * s * CoverSpeed * Mathf.Min(1, Mathf.Abs(along) * 1.3f) * dt; }
             else peek = true;
         }
@@ -88,11 +88,11 @@ public partial class Player
         if (sliding && Speed > 0.15f)
         {
             sneakTime += dt * Speed / CoverSpeed / 1.2f;
-            Play(side > 0 ? SneakRight : SneakLeft, Mathf.Repeat(sneakTime, 1));
+            Play(coverSide > 0 ? SneakRight : SneakLeft, Mathf.Repeat(sneakTime, 1));
         }
         // The corner clip leans furthest a quarter of the way through.
-        else if (lean > 0.01f) Play(side > 0 ? PeekRight : PeekLeft, 0.27f * Mathf.SmoothStep(0, 1, lean));
-        else Play(side > 0 ? CoverRight : CoverLeft, Mathf.Repeat(coverTime / 2.6f, 1));
+        else if (lean > 0.01f) Play(coverSide > 0 ? PeekRight : PeekLeft, 0.27f * Mathf.SmoothStep(0, 1, lean));
+        else Play(coverSide > 0 ? CoverRight : CoverLeft, Mathf.Repeat(coverTime / 2.6f, 1));
         Animate(0);
     }
 }

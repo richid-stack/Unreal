@@ -230,7 +230,7 @@ public partial class Player : MonoBehaviour
         // In cover the view moves over to the end he is heading for, further when he leans out.
         shoulder = Mathf.MoveTowards(shoulder, inCover ? 1 : 0, 3 * Time.deltaTime);
         var normal = head + Quaternion.Euler(0, yaw, 0) * Vector3.right * 0.35f;
-        var cornered = head + transform.right * side * (0.45f + 0.65f * lean);
+        var cornered = head + transform.right * coverSide * (0.45f + 0.65f * lean);
         var pivot = Vector3.Lerp(normal, cornered, shoulder);
         if (Physics.Linecast(head, pivot, out var side, ~(1 << gameObject.layer), QueryTriggerInteraction.Ignore)) pivot = head;
         float free = 3.2f;
