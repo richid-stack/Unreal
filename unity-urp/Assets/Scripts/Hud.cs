@@ -16,7 +16,7 @@ public partial class Player
     readonly Dictionary<int, Act> held = new Dictionary<int, Act>();   // finger -> button under it
     int stickId = -1, lookId = -1;
     Vector2 stickOrigin, stickAt, lastMouse;
-    bool stickShown, sprinting, keepUpright, queuedShot;
+    bool stickShown, sprinting, keepUpright, queuedShot, touched;
     float sensitivity = 1, hitAt = -9;
     Texture2D disc, ring;
     Font font;
@@ -170,12 +170,18 @@ public partial class Player
             else if (held.TryGetValue(t.fingerId, out var on) && (on == Act.Fire || on == Act.Aim)) LookBy(t.deltaPosition);
             if (done) held.Remove(t.fingerId);
         }
+        // A phone browser follows every touch with a pretend mouse click. Once there has been a touch,
+        // the mouse is ignored, or each tap would count twice (and switch things straight back off).
+        touched |= Input.touchCount > 0;
         if (Input.touchCount == 0)
         {
             stickId = lookId = -1; stickShown = false; held.Clear();
+        }
+        if (!touched && !Application.isMobilePlatform)
+        {
             Vector2 m = Input.mousePosition;
             if (Input.GetMouseButtonDown(0) && Under(m, out var act)) Press(act);
-            else if (Input.GetMouseButton(0) && !Input.GetMouseButtonDown(0) && !Application.isMobilePlatform) LookBy(m - lastMouse);
+            else if (Input.GetMouseButton(0) && !Input.GetMouseButtonDown(0)) LookBy(m - lastMouse);
             lastMouse = m;
         }
         if (stickShown)
