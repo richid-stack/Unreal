@@ -242,7 +242,7 @@ public partial class Player : MonoBehaviour
     {
         ClimbPose();
         if (aiming) AimLegs();
-        cam.fieldOfView = Mathf.Lerp(cam.aspect < 1 ? 75 : 55, cam.aspect < 1 ? 60 : 40, aimBlend);
+        cam.fieldOfView = Mathf.Lerp(cam.aspect < 1 ? 75 : 55, cam.aspect < 1 ? 66 : 50, aimBlend);
         var turn = Quaternion.Euler(pitch, yaw, 0);
         var head = transform.position + Vector3.up * (crouched ? 1.15f : 1.55f);
         // In cover the view moves over to the end he is heading for, further when he leans out.
@@ -250,10 +250,10 @@ public partial class Player : MonoBehaviour
         var normal = head + Quaternion.Euler(0, yaw, 0) * Vector3.right * 0.35f;
         var cornered = head + transform.right * coverSide * (0.45f + 0.65f * lean);
         var pivot = Vector3.Lerp(normal, cornered, shoulder);
-        pivot = Vector3.Lerp(pivot, head + Quaternion.Euler(0, yaw, 0) * new Vector3(0.55f, 0.05f, 0), aimBlend);
+        pivot = Vector3.Lerp(pivot, head + Quaternion.Euler(0, yaw, 0) * new Vector3(0.75f, 0.18f, 0), aimBlend);
         if (Physics.Linecast(head, pivot, out var side, ~(1 << gameObject.layer), QueryTriggerInteraction.Ignore)) pivot = head;
         // Walls pull the camera in; leaves and twigs do not.
-        float free = Mathf.Lerp(3.2f, 1.5f, aimBlend);
+        float free = Mathf.Lerp(3.2f, 1.8f, aimBlend);
         blocker = "";
         foreach (var hit in Physics.SphereCastAll(pivot, 0.2f, turn * Vector3.back, free, ~(1 << gameObject.layer), QueryTriggerInteraction.Ignore))
         {
@@ -263,6 +263,13 @@ public partial class Player : MonoBehaviour
         distance = free < distance ? free : Mathf.MoveTowards(distance, free, 3 * Time.deltaTime);
         cam.transform.SetPositionAndRotation(pivot + turn * Vector3.back * distance, turn);
         GunPose();   // after the camera, so he aims exactly where it looks
+        // Testing: add "sideview" to the address to look at the grip from his right.
+        if (Application.absoluteURL.Contains("sideview") && aiming)
+        {
+            var from = transform.position + transform.right * 1.2f + transform.forward * 0.7f + Vector3.up * (crouched ? 1.1f : 1.5f);
+            cam.transform.position = from;
+            cam.transform.rotation = Quaternion.LookRotation(gun.position - transform.forward * 0.15f - from);
+        }
     }
 
     void OnGUI()
