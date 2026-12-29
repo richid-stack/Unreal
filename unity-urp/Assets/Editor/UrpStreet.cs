@@ -294,7 +294,7 @@ public static partial class UrpStreet
         var all = AssetDatabase.LoadAllAssetsAtPath(Library).OfType<AnimationClip>().Where(c => !c.name.StartsWith("__")).ToArray();
         var walking = Moves.Select(n => { var c = all.FirstOrDefault(x => x.name.Split('|').Last() == n);
             Debug.Log("SHOT clip " + n + " found=" + (c != null) + (c ? " human=" + c.humanMotion : "")); return c; }).ToArray();
-        return walking.Concat(ClimbClips()).ToArray();
+        return walking.Concat(ClimbClips()).Concat(PrivateClips()).ToArray();
     }
 
     // One-off moves for climbing and jumping, in the order Player expects after the walking clips.
@@ -314,8 +314,36 @@ public static partial class UrpStreet
         mi.clipAnimations = takes;
         mi.SaveAndReimport();
         var all = AssetDatabase.LoadAllAssetsAtPath(file).OfType<AnimationClip>().Where(c => !c.name.StartsWith("__")).ToArray();
-        return new[] { "ClimbUp_1m", "NinjaJump_Start", "NinjaJump_Land" }.Select(n => { var c = all.FirstOrDefault(x => x.name.Split('|').Last() == n);
+        return new[] { "ClimbUp_1m" }.Select(n => { var c = all.FirstOrDefault(x => x.name.Split('|').Last() == n);
             Debug.Log("SHOT clip " + n + " found=" + (c != null) + (c ? " human=" + c.humanMotion + " length=" + c.length : "")); return c; }).ToArray();
+    }
+
+    // Mixamo moves from the private library (scripts/fetch_private.py), in the order Player expects.
+    // They keep their own motion baked into the pose, except the shimmies, which are played on the spot.
+    static AnimationClip[] PrivateClips()
+    {
+        var names = new[] { "Idle_To_Braced_Hang", "Braced_Hang", "Braced_Hang_Shimmy", "Braced_Hang_Shimmy_2", "Braced_Hang_To_Crouch", "Braced_Hang_Drop" };
+        return names.Select(n =>
+        {
+            var file = "Assets/Private/" + n + ".fbx";
+            Humanoid(file);
+            var mi = (ModelImporter)AssetImporter.GetAtPath(file);
+            var takes = mi.defaultClipAnimations;
+            foreach (var t in takes)
+            {
+                t.loopTime = false;
+                t.lockRootRotation = t.lockRootHeightY = true;
+                t.lockRootPositionXZ = !n.Contains("Shimmy");
+                t.keepOriginalOrientation = t.keepOriginalPositionY = t.keepOriginalPositionXZ = true;
+                t.heightFromFeet = false;
+            }
+            mi.clipAnimations = takes;
+            mi.SaveAndReimport();
+            var c = AssetDatabase.LoadAllAssetsAtPath(file).OfType<AnimationClip>().FirstOrDefault(x => !x.name.StartsWith("__"));
+            Debug.Log("SHOT clip " + n + " found=" + (c != null) + (c ? " human=" + c.humanMotion + " length=" + c.length : ""));
+            if (!c || !c.humanMotion) throw new Exception("climbing move not usable: " + n);
+            return c;
+        }).ToArray();
     }
 
     const string Hero_ = "Assets/PH/people/Military_Male_01/Military_Male_01.fbx";

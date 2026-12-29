@@ -25,6 +25,10 @@ jobs:
         run: |
           python3 -I scripts/fetch_polyhaven.py unity-urp/Assets/PH
           python3 -I scripts/fetch_people.py unity-urp/Assets/PH/people
+      - name: Fetch private climbing moves
+        env:
+          ASSETS_TOKEN: ${{ secrets.ASSETS_TOKEN }}
+        run: python3 -I scripts/fetch_private.py unity-urp/Assets/Private
       - name: Build
         run: |
           mkdir -p out
@@ -33,11 +37,6 @@ jobs:
           echo "IMAGE $TAG"
           docker run --rm --shm-size=4g -e PROJECT=unity-urp -e TARGET=WebGL -e SETUP=UrpStreet.Setup -e METHOD=UrpStreet.RenderVilla -e UNITY_EMAIL -e UNITY_PASSWORD -v "$PWD:/work" -v "$PWD/out:/out" "unityci/editor:$TAG" bash /work/scripts/unity_render.sh
           test -f out/web/index.html
-      - uses: actions/cache/save@v4
-        if: always()
-        with:
-          path: unity-urp/Library
-          key: weblib-${{ github.run_id }}
       - name: Publish to gh-pages
         run: |
           cd out/web
