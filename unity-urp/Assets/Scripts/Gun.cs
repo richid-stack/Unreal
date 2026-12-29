@@ -66,18 +66,7 @@ public partial class Player
         }
     }
 
-    // ---- buttons ----
-
-    Rect AimButton() { var b = Button(); b.x -= b.width * 1.2f; return b; }
-    Rect FireButton() { var b = AimButton(); b.y += b.height * 1.2f; return b; }
-
-    bool GunTouched(Vector2 at)
-    {
-        if (climb != Climb.None) return false;
-        if (AimButton().Contains(at)) { AimPressed(); return true; }
-        if (aiming && FireButton().Contains(at)) { Fire(); return true; }
-        return false;
-    }
+    // ---- using it ----
 
     void AimPressed()
     {
@@ -210,11 +199,12 @@ public partial class Player
             }
     }
 
-    void Fire()
+    // False while the pistol is not ready yet, so a press on FIRE can wait for it.
+    bool Fire()
     {
-        if (!aiming || aimBlend < 0.9f || Time.time < nextShot || Time.time < reloadUntil) return;
+        if (!aiming || aimBlend < 0.9f || Time.time < nextShot || Time.time < reloadUntil) return false;
         nextShot = Time.time + 0.3f;
-        if (rounds == 0) { Reload(); return; }
+        if (rounds == 0) { Reload(); return true; }
         rounds--;
         var muzzle = gun.TransformPoint(0, 0.077f, 0.29f);
         var dir = (aimAt - muzzle).normalized;
@@ -228,35 +218,13 @@ public partial class Player
         {
             end = hit.point;
             var guard = hit.collider.GetComponentInParent<Guard>();
-            if (guard) guard.Hit(hit.point.y - guard.transform.position.y > 1.48f, dir);
+            if (guard) { guard.Hit(hit.point.y - guard.transform.position.y > 1.48f, dir); hitAt = Time.time; }
             else { puff.position = hit.point + hit.normal * 0.03f; puffAt = Time.time; }
             Debug.Log($"GUN shot hit {hit.collider.name} at {hit.point} rounds={rounds}");
         }
         else Debug.Log($"GUN shot missed rounds={rounds}");
         foreach (var g in guards) { g.Hear(end); g.Hear(transform.position); }
         if (rounds == 0) Reload();
-    }
-
-    void GunGUI()
-    {
-        if (climb != Climb.None) return;
-        var a = AimButton();
-        var style = new GUIStyle(GUI.skin.button) { fontSize = Mathf.Max(10, (int)(a.width / 6.5f)) };
-        GUI.Button(new Rect(a.x, Screen.height - a.yMax, a.width, a.height), aiming ? "LOWER" : "AIM", style);
-        if (Time.timeSinceLevelLoad < 10)
-            GUI.Label(new Rect(0, 0, Screen.width - 10, 30), "Pistol model: Springfield XD-MOD2 by Orshia 3D (CC BY)",
-                new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(10, Screen.width / 75), alignment = TextAnchor.UpperRight });
-        if (!aiming) return;
-        var f = FireButton();
-        GUI.Button(new Rect(f.x, Screen.height - f.yMax, f.width, f.height), "FIRE", style);
-        GUI.Label(new Rect(f.x, Screen.height - f.yMax - f.height * 0.45f, f.width, f.height * 0.45f),
-            Time.time < reloadUntil ? "RELOADING" : rounds + " / " + Magazine,
-            new GUIStyle(GUI.skin.label) { fontSize = style.fontSize, alignment = TextAnchor.MiddleCenter });
-        if (aimBlend < 0.9f) return;
-        float x = Screen.width / 2f, y = Screen.height / 2f, s = Mathf.Max(2, Screen.height / 240f);
-        GUI.color = new Color(1, 1, 1, 0.85f);
-        foreach (var d in new[] { new Vector2(0, 0), new Vector2(4, 0), new Vector2(-4, 0), new Vector2(0, 4), new Vector2(0, -4) })
-            GUI.DrawTexture(new Rect(x + d.x * s - s / 2, y + d.y * s - s / 2, s, s), Texture2D.whiteTexture);
-        GUI.color = Color.white;
+        return true;
     }
 }

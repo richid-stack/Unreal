@@ -125,11 +125,26 @@ public static partial class UrpStreet
         guard.player = hero.GetComponent<Player>(); guard.route = route; guard.clips = clips; guard.torch = torch;
     }
 
+    // Button pictures: sharp at any size, with see-through edges.
+    static void Icons()
+    {
+        foreach (var file in System.IO.Directory.GetFiles("Assets/Resources/UI", "*.png"))
+        {
+            var ti = (TextureImporter)AssetImporter.GetAtPath(file.Replace('\\', '/'));
+            ti.textureType = TextureImporterType.GUI;
+            ti.alphaIsTransparency = true;
+            ti.mipmapEnabled = true;
+            ti.textureCompression = TextureImporterCompression.Uncompressed;
+            ti.SaveAndReimport();
+        }
+    }
+
     public static void RenderVilla()
     {
         ShaderUtil.allowAsyncCompilation = false;
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         AssetDatabase.Refresh();
+        Icons();
 
         var grass = Surface("grass", new Color(1.5f, 1.7f, 1.4f));
         var paving = Surface("paving", new Color(0.8f, 0.8f, 0.82f));

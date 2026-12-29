@@ -27,6 +27,11 @@ public class Guard : MonoBehaviour
     Light[] lamps;
     float meter, light01, wait, unseen, caughtAt, nextLog, diedAt, health = 1;
     int fallMove = 3;
+    public bool Down => state == State.Dead;
+    public bool Chasing => state == State.Chase || state == State.Caught;
+    public bool Searching => state == State.Investigate;
+    public float Visibility => light01;
+    public float Alert => meter;
     public bool standStill;   // testing: he stays where he is and notices nothing
     bool sees;
     int point;
@@ -229,36 +234,5 @@ public class Guard : MonoBehaviour
         }
         if (total > 0) for (int i = 0; i < 3; i++) mixer.SetInputWeight(i, mixer.GetInputWeight(i) / total);
         playables[1].SetSpeed(Mathf.Clamp(speed / 1.5f, 0.7f, 1.4f));
-    }
-
-    static void Bar(Rect r, float amount, Color c)
-    {
-        GUI.color = new Color(0, 0, 0, 0.55f);
-        GUI.DrawTexture(r, Texture2D.whiteTexture);
-        GUI.color = c;
-        GUI.DrawTexture(new Rect(r.x + 2, r.y + 2, (r.width - 4) * amount, r.height - 4), Texture2D.whiteTexture);
-        GUI.color = Color.white;
-    }
-
-    void OnGUI()
-    {
-        float unit = Mathf.Min(Screen.width, Screen.height);
-        if (state == State.Dead)
-        {
-            GUI.Label(new Rect(16, 8, unit, unit * 0.1f), "GUARD DOWN", new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(14, (int)(unit / 18)), fontStyle = FontStyle.Bold });
-            return;
-        }
-        var text = new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(12, (int)(unit / 24)), fontStyle = FontStyle.Bold };
-        float w = unit * 0.45f, h = unit * 0.028f;
-        GUI.Label(new Rect(16, 8, w * 2, h * 3), light01 > 0.55f ? "IN THE LIGHT" : "IN SHADOW", text);
-        Bar(new Rect(16, 8 + h * 2.2f, w, h), light01, new Color(0.85f, 0.85f, 0.7f));
-        string alert = state == State.Chase || state == State.Caught ? "SPOTTED! RUN AND HIDE" : state == State.Investigate ? "HE HEARD OR SAW SOMETHING" : meter > 0.02f ? "he is noticing you" : "unseen";
-        GUI.Label(new Rect(16, 8 + h * 3.8f, w * 2, h * 3), alert, text);
-        Bar(new Rect(16, 8 + h * 6f, w, h), state == State.Chase || state == State.Caught ? 1 : meter, Color.Lerp(new Color(1f, 0.85f, 0.2f), Color.red, state == State.Chase ? 1 : meter));
-        if (state == State.Caught)
-        {
-            var big = new GUIStyle(text) { fontSize = (int)(unit / 9), alignment = TextAnchor.MiddleCenter };
-            GUI.Label(new Rect(0, 0, Screen.width, Screen.height), "CAUGHT", big);
-        }
     }
 }
