@@ -1,11 +1,17 @@
-"""Fetch the climbing and cover moves from the private asset library (needs ASSETS_TOKEN, read-only).
+"""Fetch the climbing, cover and death moves and the pistol from the private asset library (needs ASSETS_TOKEN, read-only).
 The files go to a git-ignored folder: they may be built into the game but never committed."""
 import io, json, os, subprocess, sys, zipfile
+
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))   # -I leaves the script folder out
+from glb2obj import convert
 
 REPO = "richid-stack/Game-Asset"
 WANT = {"mixamo-climb-jump.zip": ["Idle_To_Braced_Hang", "Braced_Hang", "Braced_Hang_Shimmy", "Braced_Hang_Shimmy_2", "Braced_Hang_Drop"],
         "mixamo-stealth.zip": ["Braced_Hang_To_Crouch", "Crouch_Look_Around_Corner", "Crouched_Sneaking_Left", "Crouched_Sneaking_Right"],
-        "mixamo-firearms.zip": ["Cover_Idle"]}
+        "mixamo-firearms.zip": ["Cover_Idle"],
+        "mixamo-reactions.zip": ["Death_From_The_Front", "Death_From_The_Back"]}
+# CC BY: "Springfield XD-MOD2 - Tan" by Orshia 3D (see CREDITS.md).
+PISTOL = ("assets-weapons", "sketchfab-weapons.part-001.zip", "sf-0a775c7a54b7484a8d5be57d986cf00d/springfield-xd-mod2-tan.glb")
 
 
 def get(url, accept):
@@ -32,6 +38,14 @@ def main(out):
                 left.discard(name)
     if left:
         sys.exit("missing moves: " + ", ".join(sorted(left)))
+    tag, pack, member = PISTOL
+    rel = json.loads(get(f"https://api.github.com/repos/{REPO}/releases/tags/{tag}", "application/vnd.github+json"))
+    aid = {a["name"]: a["id"] for a in rel["assets"]}[pack]
+    z = zipfile.ZipFile(io.BytesIO(get(f"https://api.github.com/repos/{REPO}/releases/assets/{aid}", "application/octet-stream")))
+    found = [m for m in z.namelist() if m.endswith(member)]
+    if not found:
+        sys.exit("pistol model not found")
+    print("pistol points:", convert(z.read(found[0]), out, "pistol"))
     print("private moves ready:", len(os.listdir(out)))
 
 

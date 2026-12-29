@@ -38,7 +38,7 @@ public partial class Player
     void CoverPressed()
     {
         if (inCover) { LeaveCover(); return; }
-        if (climb != Climb.None || !canCover) return;
+        if (climb != Climb.None || !canCover || aiming) return;
         coverNormal = coverAhead.normal; coverNormal.y = 0; coverNormal.Normalize();
         coverSpot = coverAhead.point + coverNormal * CoverGap;
         if (!crouched) ToggleCrouch();

@@ -2,9 +2,10 @@ using UnityEngine;
 using UnityEngine.Animations;
 using UnityEngine.Playables;
 
-// Third-person character: walk, run, sprint, crouch, climb (see Climb.cs), cover (see Cover.cs). Solid things stop it (CharacterController).
+// Third-person character: walk, run, sprint, crouch, climb (see Climb.cs), cover (see Cover.cs), pistol (see Gun.cs). Solid things stop it (CharacterController).
 // Phone: left side drags to move (small push walks, full push runs), right side looks, button crouches.
-// Computer: WASD move, mouse drag looks, Alt walks slowly, Shift sprints, C crouches, Space climbs, Q takes cover.
+// Computer: WASD move, mouse drag looks, Alt walks slowly, Shift sprints, C crouches, Space climbs, Q takes cover,
+// E aims, F fires, R reloads.
 [RequireComponent(typeof(CharacterController))]
 public partial class Player : MonoBehaviour
 {
@@ -52,8 +53,10 @@ public partial class Player : MonoBehaviour
         // Testing: add "slow" to the address to watch a move in slow motion.
         if (Application.absoluteURL.Contains("slow")) Time.timeScale = 0.06f;
         // Testing: open the page with ?climbtest to start facing the back wall.
+        GunStart();
         // ?covertest starts in front of the low garden wall.
         bool atWall = Application.absoluteURL.Contains("climbtest"), atLowWall = Application.absoluteURL.Contains("covertest");
+        if (Application.absoluteURL.Contains("guntest")) GunTest();
         if (atWall || atLowWall)
         {
             body.enabled = false;
@@ -93,6 +96,7 @@ public partial class Player : MonoBehaviour
                 if (Button().Contains(t.position)) { buttonId = t.fingerId; CrouchPressed(); }
                 else if ((canCover || inCover) && CoverButton().Contains(t.position)) { buttonId = t.fingerId; CoverPressed(); }
                 else if ((canClimb || climb == Climb.Hang) && ClimbButton().Contains(t.position)) { buttonId = t.fingerId; ClimbPressed(); }
+                else if (GunTouched(t.position)) buttonId = t.fingerId;
                 else if (t.position.x < Screen.width / 2 && moveId < 0) { moveId = t.fingerId; moveStart = t.position; }
             }
             bool done = t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled;
@@ -112,6 +116,7 @@ public partial class Player : MonoBehaviour
             if (Input.GetMouseButtonDown(0) && Button().Contains(m)) CrouchPressed();
             else if (Input.GetMouseButtonDown(0) && (canCover || inCover) && CoverButton().Contains(m)) CoverPressed();
             else if (Input.GetMouseButtonDown(0) && (canClimb || climb == Climb.Hang) && ClimbButton().Contains(m)) ClimbPressed();
+            else if (Input.GetMouseButtonDown(0) && GunTouched(m)) { }
             else if (Input.GetMouseButton(0) && !Input.GetMouseButtonDown(0) && !Application.isMobilePlatform) Look((m - lastMouse) / unit);
             lastMouse = m;
         }
@@ -124,11 +129,15 @@ public partial class Player : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.C)) CrouchPressed();
         if (Input.GetKeyDown(KeyCode.Q)) CoverPressed();
         if (Input.GetKeyDown(KeyCode.Space) && !inCover) ClimbPressed();
-        canClimb = climb == Climb.None && !inCover && body.enabled && FindLedge(out ahead);
-        canCover = climb == Climb.None && !inCover && body.enabled && FindCover(out coverAhead);
+        if (Input.GetKeyDown(KeyCode.E)) AimPressed();
+        if (Input.GetKeyDown(KeyCode.F)) Fire();
+        if (Input.GetKeyDown(KeyCode.R)) Reload();
+        canClimb = climb == Climb.None && !inCover && !aiming && body.enabled && FindLedge(out ahead);
+        canCover = climb == Climb.None && !inCover && !aiming && body.enabled && FindCover(out coverAhead);
         if (Time.time > nextReport) { nextReport = Time.time + 3; Report(); }
         if (climb != Climb.None) { ClimbUpdate(stick); return; }
         if (inCover) { CoverUpdate(stick); return; }
+        if (aiming) { AimUpdate(stick); return; }
 
         float push = stick.magnitude, want = 0;
         if (push > 0.1f)
@@ -214,18 +223,26 @@ public partial class Player : MonoBehaviour
             mixer.SetInputWeight(i, i < 6 ? weights[i] / Mathf.Max(total, 0.001f) * Mathf.Max(0, 1 - shown) : moves[i] / Mathf.Max(shown, 1));
         playables[1].SetSpeed(Mathf.Clamp(real / WalkSpeed, 0.7f, 1.6f));
         playables[5].SetSpeed(Mathf.Clamp(real / CrouchSpeed, 0.6f, 1.4f));
+        // Walking backwards while aiming plays the walk in reverse.
+        if (backwards) foreach (int i in new[] { 1, 5 })
+        {
+            playables[i].SetSpeed(0);
+            playables[i].SetTime(Mathf.Repeat((float)playables[i].GetTime() - Time.deltaTime, clips[i].length));
+        }
     }
 
     void Look(Vector2 d)
     {
         yaw += d.x * 160;
-        pitch = Mathf.Clamp(pitch - d.y * 100, -20, 60);
+        if (aiming) d *= 0.5f;
+        pitch = Mathf.Clamp(pitch - d.y * 100, aiming ? -35 : -20, 60);
     }
 
     void LateUpdate()
     {
         ClimbPose();
-        cam.fieldOfView = cam.aspect < 1 ? 75 : 55;
+        if (aiming) AimLegs();
+        cam.fieldOfView = Mathf.Lerp(cam.aspect < 1 ? 75 : 55, cam.aspect < 1 ? 60 : 40, aimBlend);
         var turn = Quaternion.Euler(pitch, yaw, 0);
         var head = transform.position + Vector3.up * (crouched ? 1.15f : 1.55f);
         // In cover the view moves over to the end he is heading for, further when he leans out.
@@ -233,9 +250,10 @@ public partial class Player : MonoBehaviour
         var normal = head + Quaternion.Euler(0, yaw, 0) * Vector3.right * 0.35f;
         var cornered = head + transform.right * coverSide * (0.45f + 0.65f * lean);
         var pivot = Vector3.Lerp(normal, cornered, shoulder);
+        pivot = Vector3.Lerp(pivot, head + Quaternion.Euler(0, yaw, 0) * new Vector3(0.55f, 0.05f, 0), aimBlend);
         if (Physics.Linecast(head, pivot, out var side, ~(1 << gameObject.layer), QueryTriggerInteraction.Ignore)) pivot = head;
         // Walls pull the camera in; leaves and twigs do not.
-        float free = 3.2f;
+        float free = Mathf.Lerp(3.2f, 1.5f, aimBlend);
         blocker = "";
         foreach (var hit in Physics.SphereCastAll(pivot, 0.2f, turn * Vector3.back, free, ~(1 << gameObject.layer), QueryTriggerInteraction.Ignore))
         {
@@ -244,10 +262,12 @@ public partial class Player : MonoBehaviour
         }
         distance = free < distance ? free : Mathf.MoveTowards(distance, free, 3 * Time.deltaTime);
         cam.transform.SetPositionAndRotation(pivot + turn * Vector3.back * distance, turn);
+        GunPose();   // after the camera, so he aims exactly where it looks
     }
 
     void OnGUI()
     {
+        GunGUI();
         var b = Button();
         var button = new GUIStyle(GUI.skin.button) { fontSize = Mathf.Max(12, (int)(b.width / 6)) };
         GUI.Button(new Rect(b.x, Screen.height - b.yMax, b.width, b.height), crouched ? "STAND" : "CROUCH", button);
@@ -268,7 +288,7 @@ public partial class Player : MonoBehaviour
             GUI.Label(new Rect(0, Screen.height * 0.88f, Screen.width, Screen.height * 0.1f), "Push forward to pull up, sideways to move along",
                 new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(14, Screen.width / 45), alignment = TextAnchor.UpperCenter });
         var style = new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(14, Screen.width / 40), alignment = TextAnchor.UpperCenter };
-        if (Time.timeSinceLevelLoad < 10 && climb == Climb.None && !inCover)
+        if (Time.timeSinceLevelLoad < 10 && climb == Climb.None && !inCover && !aiming)
             GUI.Label(new Rect(0, Screen.height * 0.82f, Screen.width, Screen.height * 0.18f), "Left side: drag a little to walk, far to run\nRight side: drag to look", style);
     }
 }

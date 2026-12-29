@@ -380,6 +380,51 @@ public static partial class UrpStreet
         }).ToArray();
     }
 
+    // How the guard falls when shot (private library).
+    static AnimationClip[] DeathClips() => new[] { "Death_From_The_Front", "Death_From_The_Back" }.Select(n =>
+    {
+        var file = "Assets/Private/" + n + ".fbx";
+        Humanoid(file);
+        var mi = (ModelImporter)AssetImporter.GetAtPath(file);
+        var takes = mi.defaultClipAnimations;
+        foreach (var t in takes)
+        {
+            t.loopTime = false;
+            t.lockRootRotation = t.lockRootHeightY = t.lockRootPositionXZ = true;
+            t.keepOriginalOrientation = t.keepOriginalPositionY = t.keepOriginalPositionXZ = false;
+            t.heightFromFeet = true;
+        }
+        mi.clipAnimations = takes;
+        mi.SaveAndReimport();
+        var c = AssetDatabase.LoadAllAssetsAtPath(file).OfType<AnimationClip>().FirstOrDefault(x => !x.name.StartsWith("__"));
+        Debug.Log("SHOT clip " + n + " found=" + (c != null) + (c ? " human=" + c.humanMotion + " length=" + c.length : ""));
+        if (!c || !c.humanMotion) throw new Exception("death move not usable: " + n);
+        return c;
+    }).ToArray();
+
+    // The pistol, barrel along +z with the grip at the origin, with a suppressor on the end.
+    static Transform Pistol()
+    {
+        const string dir = "Assets/Private/";
+        string Image(string suffix) => new[] { ".png", ".jpg" }.Select(x => dir + "pistol" + suffix + x).FirstOrDefault(File.Exists);
+        var colour = Image("_color"); var normal = Image("_normal");
+        AssetDatabase.Refresh();
+        var skin = Lit("pistol", Color.white, 0.4f, 0.5f, colour != null ? Tex(colour) : null, normal != null ? Tex(normal, true) : null);
+        var root = new GameObject("pistol").transform;
+        var model = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(dir + "pistol.obj"), root);
+        model.transform.localRotation = Quaternion.Euler(0, 90, 0);   // the muzzle is along -x as imported
+        foreach (var r in model.GetComponentsInChildren<Renderer>()) r.sharedMaterials = r.sharedMaterials.Select(_ => skin).ToArray();
+        var can = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        UnityEngine.Object.DestroyImmediate(can.GetComponent<Collider>());
+        can.name = "suppressor";
+        can.transform.SetParent(root, false);
+        can.transform.localPosition = new Vector3(0, 0.077f, 0.21f);
+        can.transform.localRotation = Quaternion.Euler(90, 0, 0);
+        can.transform.localScale = new Vector3(0.034f, 0.078f, 0.034f);
+        can.GetComponent<Renderer>().sharedMaterial = Lit("suppressor", new Color(0.03f, 0.03f, 0.035f), 0.8f, 0.45f);
+        return root;
+    }
+
     const string Hero_ = "Assets/PH/people/Military_Male_01/Military_Male_01.fbx";
 
     static GameObject Hero(Vector3 feet)

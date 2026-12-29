@@ -10,10 +10,10 @@ public class Guard : MonoBehaviour
 {
     public Player player;
     public Vector3[] route;
-    public AnimationClip[] clips;   // idle, walk, jog
+    public AnimationClip[] clips;   // idle, walk, jog, die facing the shot, die from behind
     public Light torch;
 
-    enum State { Patrol, Investigate, Chase, Caught }
+    enum State { Patrol, Investigate, Chase, Caught, Dead }
     State state = State.Patrol;
 
     const float ViewDistance = 15, ViewHalfAngle = 50;
@@ -25,7 +25,9 @@ public class Guard : MonoBehaviour
     AnimationMixerPlayable mixer;
     AnimationClipPlayable[] playables;
     Light[] lamps;
-    float meter, light01, wait, unseen, caughtAt, nextLog;
+    float meter, light01, wait, unseen, caughtAt, nextLog, diedAt, health = 1;
+    int fallMove = 3;
+    public bool standStill;   // testing: he stays where he is and notices nothing
     bool sees;
     int point;
     Vector3 lastSeen;
@@ -98,8 +100,41 @@ public class Guard : MonoBehaviour
 
     void Log() => Debug.Log($"GUARD state={state} meter={meter:F2} light={light01:F2} sees={sees} at={transform.position} distance={Vector3.Distance(transform.position, player.transform.position):F1}");
 
+    // A head shot drops him at once; two to the body.
+    public void Hit(bool head, Vector3 direction)
+    {
+        if (state == State.Dead || state == State.Caught) return;
+        health -= head ? 1 : 0.5f;
+        Debug.Log($"GUARD hit head={head} health={health:F1}");
+        if (health > 0) { lastSeen = player.transform.position; meter = 1; Set(State.Chase); return; }
+        fallMove = Vector3.Dot(direction, transform.forward) > 0 ? 4 : 3;
+        Set(State.Dead);
+        diedAt = Time.time;
+        agent.enabled = false;
+        GetComponent<Collider>().enabled = false;
+        if (torch) torch.enabled = false;
+    }
+
+    // Even a silenced shot is heard close by, at either end.
+    public void Hear(Vector3 at)
+    {
+        if (standStill || state == State.Dead || state == State.Chase || state == State.Caught) return;
+        if (Vector3.Distance(at, transform.position) > 6) return;
+        lastSeen = at; wait = 0;
+        Set(State.Investigate);
+    }
+
     void Update()
     {
+        if (state == State.Dead)
+        {
+            float length = clips[fallMove].length, t = Mathf.Min(Time.time - diedAt, length - 0.02f);
+            playables[fallMove].SetSpeed(0); playables[fallMove].SetTime(t);
+            float w = Mathf.Clamp01((Time.time - diedAt) / 0.15f);
+            for (int i = 0; i < clips.Length; i++) mixer.SetInputWeight(i, i == fallMove ? w : i == 0 ? 1 - w : 0);
+            return;
+        }
+        if (standStill) { Animate(0); return; }
         if (state == State.Caught)
         {
             agent.isStopped = true;
@@ -193,6 +228,11 @@ public class Guard : MonoBehaviour
     void OnGUI()
     {
         float unit = Mathf.Min(Screen.width, Screen.height);
+        if (state == State.Dead)
+        {
+            GUI.Label(new Rect(16, 8, unit, unit * 0.1f), "GUARD DOWN", new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(14, (int)(unit / 18)), fontStyle = FontStyle.Bold });
+            return;
+        }
         var text = new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(12, (int)(unit / 24)), fontStyle = FontStyle.Bold };
         float w = unit * 0.45f, h = unit * 0.028f;
         GUI.Label(new Rect(16, 8, w * 2, h * 3), light01 > 0.55f ? "IN THE LIGHT" : "IN SHADOW", text);
