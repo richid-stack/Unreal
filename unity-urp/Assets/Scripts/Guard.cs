@@ -109,7 +109,7 @@ public class Guard : MonoBehaviour
         if (health > 0) { lastSeen = player.transform.position; meter = 1; Set(State.Chase); return; }
         fallMove = Vector3.Dot(direction, transform.forward) > 0 ? 4 : 3;
         Set(State.Dead);
-        diedAt = Time.time;
+        diedAt = Time.time; nextLog = 0;
         agent.enabled = false;
         GetComponent<Collider>().enabled = false;
         if (torch) torch.enabled = false;
@@ -195,6 +195,21 @@ public class Guard : MonoBehaviour
         }
         Animate(agent.velocity.magnitude);
         if (Time.time > nextLog) { nextLog = Time.time + 4; Log(); }
+    }
+
+    // A fallen body rests on the floor, whatever height the fall clip ends at.
+    void LateUpdate()
+    {
+        if (state != State.Dead || Time.time < diedAt + 0.3f) return;
+        var a = GetComponent<Animator>();
+        float low = float.MaxValue;
+        foreach (var b in new[] { HumanBodyBones.Hips, HumanBodyBones.Head, HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot, HumanBodyBones.LeftHand, HumanBodyBones.RightHand })
+            low = Mathf.Min(low, a.GetBoneTransform(b).position.y);
+        var hips = a.GetBoneTransform(HumanBodyBones.Hips).position;
+        if (!Physics.Raycast(new Vector3(hips.x, transform.position.y + 1, hips.z), Vector3.down, out var floor, 3, ~(1 << 2), QueryTriggerInteraction.Ignore)) return;
+        float off = floor.point.y + 0.07f - low;
+        transform.position += Vector3.up * Mathf.Clamp(off, -1.5f * Time.deltaTime, 1.5f * Time.deltaTime);
+        if (Time.time > nextLog) { nextLog = Time.time + 1; Debug.Log($"GUARD body lowest={low - floor.point.y:F2} hips={hips.y - floor.point.y:F2}"); }
     }
 
     bool Arrived() => !agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.1f;

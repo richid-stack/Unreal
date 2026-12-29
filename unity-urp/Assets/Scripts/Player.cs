@@ -276,7 +276,7 @@ public partial class Player : MonoBehaviour
     {
         GunGUI();
         var b = Button();
-        var button = new GUIStyle(GUI.skin.button) { fontSize = Mathf.Max(12, (int)(b.width / 6)) };
+        var button = new GUIStyle(GUI.skin.button) { fontSize = Mathf.Max(10, (int)(b.width / 6.5f)) };
         GUI.Button(new Rect(b.x, Screen.height - b.yMax, b.width, b.height), crouched ? "STAND" : "CROUCH", button);
         if (canClimb || climb == Climb.Hang)
         {

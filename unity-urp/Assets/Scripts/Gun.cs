@@ -241,7 +241,7 @@ public partial class Player
     {
         if (climb != Climb.None) return;
         var a = AimButton();
-        var style = new GUIStyle(GUI.skin.button) { fontSize = Mathf.Max(12, (int)(a.width / 6)) };
+        var style = new GUIStyle(GUI.skin.button) { fontSize = Mathf.Max(10, (int)(a.width / 6.5f)) };
         GUI.Button(new Rect(a.x, Screen.height - a.yMax, a.width, a.height), aiming ? "LOWER" : "AIM", style);
         if (Time.timeSinceLevelLoad < 10)
             GUI.Label(new Rect(0, 0, Screen.width - 10, 30), "Pistol model: Springfield XD-MOD2 by Orshia 3D (CC BY)",
