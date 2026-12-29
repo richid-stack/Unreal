@@ -1,10 +1,11 @@
-"""Fetch the climbing moves from the private asset library (needs ASSETS_TOKEN, read-only).
+"""Fetch the climbing and cover moves from the private asset library (needs ASSETS_TOKEN, read-only).
 The files go to a git-ignored folder: they may be built into the game but never committed."""
 import io, json, os, subprocess, sys, zipfile
 
 REPO = "richid-stack/Game-Asset"
 WANT = {"mixamo-climb-jump.zip": ["Idle_To_Braced_Hang", "Braced_Hang", "Braced_Hang_Shimmy", "Braced_Hang_Shimmy_2", "Braced_Hang_Drop"],
-        "mixamo-stealth.zip": ["Braced_Hang_To_Crouch"]}
+        "mixamo-stealth.zip": ["Braced_Hang_To_Crouch", "Crouch_Look_Around_Corner", "Crouched_Sneaking_Left", "Crouched_Sneaking_Right"],
+        "mixamo-firearms.zip": ["Cover_Idle"]}
 
 
 def get(url, accept):

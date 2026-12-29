@@ -2,9 +2,9 @@ using UnityEngine;
 using UnityEngine.Animations;
 using UnityEngine.Playables;
 
-// Third-person character: walk, run, sprint, crouch, climb (see Climb.cs). Solid things stop it (CharacterController).
+// Third-person character: walk, run, sprint, crouch, climb (see Climb.cs), cover (see Cover.cs). Solid things stop it (CharacterController).
 // Phone: left side drags to move (small push walks, full push runs), right side looks, button crouches.
-// Computer: WASD move, mouse drag looks, Alt walks slowly, Shift sprints, C crouches, Space climbs.
+// Computer: WASD move, mouse drag looks, Alt walks slowly, Shift sprints, C crouches, Space climbs, Q takes cover.
 [RequireComponent(typeof(CharacterController))]
 public partial class Player : MonoBehaviour
 {
@@ -52,10 +52,12 @@ public partial class Player : MonoBehaviour
         // Testing: add "slow" to the address to watch a move in slow motion.
         if (Application.absoluteURL.Contains("slow")) Time.timeScale = 0.06f;
         // Testing: open the page with ?climbtest to start facing the back wall.
-        if (Application.absoluteURL.Contains("climbtest"))
+        // ?covertest starts in front of the low garden wall.
+        bool atWall = Application.absoluteURL.Contains("climbtest"), atLowWall = Application.absoluteURL.Contains("covertest");
+        if (atWall || atLowWall)
         {
             body.enabled = false;
-            transform.position = new Vector3(-6, 0.05f, -17.2f);
+            transform.position = atLowWall ? new Vector3(9, 0.05f, -11) : new Vector3(-6, 0.05f, -17.2f);
             transform.rotation = Quaternion.Euler(0, 180, 0);
             yaw = 180;
             body.enabled = true;
@@ -63,7 +65,7 @@ public partial class Player : MonoBehaviour
             foreach (var g in FindObjectsByType<Guard>(FindObjectsSortMode.None)) g.gameObject.SetActive(false);
             var lamp = new GameObject("work light").AddComponent<Light>();
             lamp.type = LightType.Point; lamp.range = 14; lamp.intensity = 14;
-            lamp.transform.position = new Vector3(-4, 3.2f, -14.5f);
+            lamp.transform.position = atLowWall ? new Vector3(11, 3.2f, -9) : new Vector3(-4, 3.2f, -14.5f);
         }
     }
 
@@ -76,6 +78,7 @@ public partial class Player : MonoBehaviour
     }
 
     Rect ClimbButton() { var b = Button(); b.y += b.height * 1.2f; return b; }
+    Rect CoverButton() { var b = Button(); b.y += b.height * 2.4f; return b; }
 
     void Update()
     {
@@ -87,7 +90,8 @@ public partial class Player : MonoBehaviour
         {
             if (t.phase == TouchPhase.Began)
             {
-                if (Button().Contains(t.position)) { buttonId = t.fingerId; if (climb == Climb.None) ToggleCrouch(); }
+                if (Button().Contains(t.position)) { buttonId = t.fingerId; CrouchPressed(); }
+                else if ((canCover || inCover) && CoverButton().Contains(t.position)) { buttonId = t.fingerId; CoverPressed(); }
                 else if ((canClimb || climb == Climb.Hang) && ClimbButton().Contains(t.position)) { buttonId = t.fingerId; ClimbPressed(); }
                 else if (t.position.x < Screen.width / 2 && moveId < 0) { moveId = t.fingerId; moveStart = t.position; }
             }
@@ -105,7 +109,8 @@ public partial class Player : MonoBehaviour
         if (Input.touchCount == 0)
         {
             Vector2 m = Input.mousePosition;
-            if (Input.GetMouseButtonDown(0) && Button().Contains(m)) { if (climb == Climb.None) ToggleCrouch(); }
+            if (Input.GetMouseButtonDown(0) && Button().Contains(m)) CrouchPressed();
+            else if (Input.GetMouseButtonDown(0) && (canCover || inCover) && CoverButton().Contains(m)) CoverPressed();
             else if (Input.GetMouseButtonDown(0) && (canClimb || climb == Climb.Hang) && ClimbButton().Contains(m)) ClimbPressed();
             else if (Input.GetMouseButton(0) && !Input.GetMouseButtonDown(0) && !Application.isMobilePlatform) Look((m - lastMouse) / unit);
             lastMouse = m;
@@ -116,11 +121,14 @@ public partial class Player : MonoBehaviour
         if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) keys.x += 1;
         if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) keys.x -= 1;
         if (keys != Vector2.zero) stick = keys.normalized * (Input.GetKey(KeyCode.LeftAlt) ? 0.45f : 1);
-        if (Input.GetKeyDown(KeyCode.C) && climb == Climb.None) ToggleCrouch();
-        if (Input.GetKeyDown(KeyCode.Space)) ClimbPressed();
-        canClimb = climb == Climb.None && body.enabled && FindLedge(out ahead);
+        if (Input.GetKeyDown(KeyCode.C)) CrouchPressed();
+        if (Input.GetKeyDown(KeyCode.Q)) CoverPressed();
+        if (Input.GetKeyDown(KeyCode.Space) && !inCover) ClimbPressed();
+        canClimb = climb == Climb.None && !inCover && body.enabled && FindLedge(out ahead);
+        canCover = climb == Climb.None && !inCover && body.enabled && FindCover(out coverAhead);
         if (Time.time > nextReport) { nextReport = Time.time + 3; Report(); }
         if (climb != Climb.None) { ClimbUpdate(stick); return; }
+        if (inCover) { CoverUpdate(stick); return; }
 
         float push = stick.magnitude, want = 0;
         if (push > 0.1f)
@@ -152,7 +160,14 @@ public partial class Player : MonoBehaviour
     {
         var a = GetComponent<Animator>();
         float Y(HumanBodyBones b) => a.GetBoneTransform(b).position.y - transform.position.y;
-        Debug.Log($"POSE root={transform.position} speed={speed:F1} crouched={crouched} climb={climb} canClimb={canClimb} head={Y(HumanBodyBones.Head):F2} hips={Y(HumanBodyBones.Hips):F2} foot={Y(HumanBodyBones.LeftFoot):F2} knee={Y(HumanBodyBones.LeftLowerLeg):F2} cam={cam.transform.position - transform.position}");
+        Debug.Log($"POSE root={transform.position} speed={speed:F1} crouched={crouched} climb={climb} canClimb={canClimb} cover={inCover} canCover={canCover} hiddenBehind={inCover && Physics.Linecast(transform.position - coverNormal * 6 + Vector3.up * 1.65f, transform.position + Vector3.up * 0.85f, Solid)} head={Y(HumanBodyBones.Head):F2} hips={Y(HumanBodyBones.Hips):F2} foot={Y(HumanBodyBones.LeftFoot):F2} knee={Y(HumanBodyBones.LeftLowerLeg):F2} cam={cam.transform.position - transform.position}");
+    }
+
+    void CrouchPressed()
+    {
+        if (climb != Climb.None) return;
+        if (inCover) LeaveCover();
+        ToggleCrouch();
     }
 
     void ClimbPressed()
@@ -212,7 +227,11 @@ public partial class Player : MonoBehaviour
         cam.fieldOfView = cam.aspect < 1 ? 75 : 55;
         var turn = Quaternion.Euler(pitch, yaw, 0);
         var head = transform.position + Vector3.up * (crouched ? 1.15f : 1.55f);
-        var pivot = head + Quaternion.Euler(0, yaw, 0) * Vector3.right * 0.35f;
+        // In cover the view moves over to the end he is heading for, further when he leans out.
+        shoulder = Mathf.MoveTowards(shoulder, inCover ? 1 : 0, 3 * Time.deltaTime);
+        var normal = head + Quaternion.Euler(0, yaw, 0) * Vector3.right * 0.35f;
+        var cornered = head + transform.right * side * (0.45f + 0.65f * lean);
+        var pivot = Vector3.Lerp(normal, cornered, shoulder);
         if (Physics.Linecast(head, pivot, out var side, ~(1 << gameObject.layer), QueryTriggerInteraction.Ignore)) pivot = head;
         float free = 3.2f;
         if (Physics.SphereCast(pivot, 0.2f, turn * Vector3.back, out var hit, free, ~(1 << gameObject.layer), QueryTriggerInteraction.Ignore)) free = hit.distance;
@@ -230,11 +249,19 @@ public partial class Player : MonoBehaviour
             var c = ClimbButton();
             GUI.Button(new Rect(c.x, Screen.height - c.yMax, c.width, c.height), climb == Climb.Hang ? "DROP" : "CLIMB", button);
         }
+        if (canCover || inCover)
+        {
+            var c = CoverButton();
+            GUI.Button(new Rect(c.x, Screen.height - c.yMax, c.width, c.height), inCover ? "LEAVE" : "COVER", button);
+        }
+        if (inCover)
+            GUI.Label(new Rect(0, Screen.height * 0.88f, Screen.width, Screen.height * 0.1f), "Push sideways to move along, keep pushing at the end to peek",
+                new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(14, Screen.width / 45), alignment = TextAnchor.UpperCenter });
         if (climb == Climb.Hang)
             GUI.Label(new Rect(0, Screen.height * 0.88f, Screen.width, Screen.height * 0.1f), "Push forward to pull up, sideways to move along",
                 new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(14, Screen.width / 45), alignment = TextAnchor.UpperCenter });
         var style = new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(14, Screen.width / 40), alignment = TextAnchor.UpperCenter };
-        if (Time.timeSinceLevelLoad < 10 && climb == Climb.None)
+        if (Time.timeSinceLevelLoad < 10 && climb == Climb.None && !inCover)
             GUI.Label(new Rect(0, Screen.height * 0.82f, Screen.width, Screen.height * 0.18f), "Left side: drag a little to walk, far to run\nRight side: drag to look", style);
     }
 }

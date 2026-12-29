@@ -294,7 +294,7 @@ public static partial class UrpStreet
         var all = AssetDatabase.LoadAllAssetsAtPath(Library).OfType<AnimationClip>().Where(c => !c.name.StartsWith("__")).ToArray();
         var walking = Moves.Select(n => { var c = all.FirstOrDefault(x => x.name.Split('|').Last() == n);
             Debug.Log("SHOT clip " + n + " found=" + (c != null) + (c ? " human=" + c.humanMotion : "")); return c; }).ToArray();
-        return walking.Concat(ClimbClips()).Concat(PrivateClips()).ToArray();
+        return walking.Concat(ClimbClips()).Concat(PrivateClips()).Concat(CoverClips()).ToArray();
     }
 
     // One-off moves for climbing and jumping, in the order Player expects after the walking clips.
@@ -342,6 +342,39 @@ public static partial class UrpStreet
             var c = AssetDatabase.LoadAllAssetsAtPath(file).OfType<AnimationClip>().FirstOrDefault(x => !x.name.StartsWith("__"));
             Debug.Log("SHOT clip " + n + " found=" + (c != null) + (c ? " human=" + c.humanMotion + " length=" + c.length : ""));
             if (!c || !c.humanMotion) throw new Exception("climbing move not usable: " + n);
+            return c;
+        }).ToArray();
+    }
+
+    // Cover moves, also from the private library. The "Mirror" ones are the same move for the other side.
+    static AnimationClip[] CoverClips()
+    {
+        var names = new[] { "Cover_Idle", "Cover_Idle_Mirror", "Crouch_Look_Around_Corner", "Crouch_Look_Around_Corner_Mirror",
+            "Crouched_Sneaking_Left", "Crouched_Sneaking_Right" };
+        return names.Select(n =>
+        {
+            var file = "Assets/Private/" + n + ".fbx";
+            bool mirror = n.EndsWith("_Mirror");
+            if (mirror && !File.Exists(file)) AssetDatabase.CopyAsset("Assets/Private/" + n.Replace("_Mirror", "") + ".fbx", file);
+            Humanoid(file);
+            var mi = (ModelImporter)AssetImporter.GetAtPath(file);
+            var takes = mi.defaultClipAnimations;
+            foreach (var t in takes)
+            {
+                t.loopTime = false;
+                t.mirror = mirror;
+                t.lockRootRotation = t.lockRootHeightY = true;
+                t.lockRootPositionXZ = !n.Contains("Sneaking");   // sidesteps are played on the spot
+                // Turned to face the way the body faces: the sidesteps were recorded facing backwards.
+                t.keepOriginalOrientation = t.keepOriginalPositionXZ = false;
+                t.keepOriginalPositionY = true;
+                t.heightFromFeet = false;
+            }
+            mi.clipAnimations = takes;
+            mi.SaveAndReimport();
+            var c = AssetDatabase.LoadAllAssetsAtPath(file).OfType<AnimationClip>().FirstOrDefault(x => !x.name.StartsWith("__"));
+            Debug.Log("SHOT clip " + n + " found=" + (c != null) + (c ? " human=" + c.humanMotion + " length=" + c.length : ""));
+            if (!c || !c.humanMotion) throw new Exception("cover move not usable: " + n);
             return c;
         }).ToArray();
     }

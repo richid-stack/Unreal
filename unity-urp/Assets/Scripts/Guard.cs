@@ -85,7 +85,7 @@ public class Guard : MonoBehaviour
         var flat = at - transform.position; flat.y = 0;
         float d = flat.magnitude;
         if (d > ViewDistance || (d > 1.5f && Vector3.Angle(transform.forward, flat) > ViewHalfAngle)) return false;
-        float head = player.Crouched ? 0.9f : 1.6f;
+        float head = player.InCover ? 0.85f : player.Crouched ? 0.9f : 1.6f;
         return !Physics.Linecast(eye, at + Vector3.up * head, SightMask) || !Physics.Linecast(eye, at + Vector3.up * head * 0.65f, SightMask);
     }
 
