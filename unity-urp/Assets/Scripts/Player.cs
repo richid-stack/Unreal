@@ -242,7 +242,7 @@ public partial class Player : MonoBehaviour
     void OnGUI()
     {
         var b = Button();
-        var button = new GUIStyle(GUI.skin.button) { fontSize = Mathf.Max(12, (int)(b.width / 5)) };
+        var button = new GUIStyle(GUI.skin.button) { fontSize = Mathf.Max(12, (int)(b.width / 6)) };
         GUI.Button(new Rect(b.x, Screen.height - b.yMax, b.width, b.height), crouched ? "STAND" : "CROUCH", button);
         if (canClimb || climb == Climb.Hang)
         {

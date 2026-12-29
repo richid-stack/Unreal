@@ -10,7 +10,7 @@ public partial class Player
     const int CoverLeft = 13, CoverRight = 14, PeekLeft = 15, PeekRight = 16, SneakLeft = 17, SneakRight = 18;
     const float CoverGap = 0.33f, CoverSpeed = 1.0f;
 
-    bool inCover, canCover, coverReleased;
+    bool inCover, canCover, coverReleased, settled;
     RaycastHit coverAhead;
     Vector3 coverNormal, coverSpot;
     float coverTime, sneakTime, lean, coverSide = -1, shoulder = 0.35f;
@@ -42,7 +42,7 @@ public partial class Player
         coverNormal = coverAhead.normal; coverNormal.y = 0; coverNormal.Normalize();
         coverSpot = coverAhead.point + coverNormal * CoverGap;
         if (!crouched) ToggleCrouch();
-        inCover = true; coverReleased = false; standAt = -1;
+        inCover = true; coverReleased = settled = false; standAt = -1;
         coverTime = lean = 0; speed = Speed = 0;
         Debug.Log("COVER in at " + coverSpot);
     }
@@ -68,11 +68,17 @@ public partial class Player
 
         var before = transform.position;
         var step = Vector3.zero;
-        if (coverTime < 0.3f) { var to = coverSpot - before; to.y = 0; step = to * Mathf.Min(1, dt / Mathf.Max(0.3f - coverTime, dt)); }
+        // First step back against the wall, whatever the frame rate.
+        if (!settled)
+        {
+            var to = coverSpot - before; to.y = 0;
+            step = Vector3.ClampMagnitude(to, Mathf.Max(3 * dt, 0.05f));
+            settled = to.magnitude <= step.magnitude + 0.01f || coverTime > 1.5f;
+        }
 
         float along = Vector3.Dot(want, transform.right);
-        bool peek = false, sliding = false;
-        if (coverTime >= 0.3f && Mathf.Abs(along) > 0.35f)
+        bool peek = false, sliding = false, gliding = step != Vector3.zero;
+        if (!gliding && Mathf.Abs(along) > 0.35f)
         {
             float s = Mathf.Sign(along);
             coverSide = s;
@@ -82,7 +88,7 @@ public partial class Player
         fall = body.isGrounded ? -2 : fall - 9.81f * dt;
         body.Move(step + Vector3.up * fall * dt);
         var moved = transform.position - before; moved.y = 0;
-        Speed = dt > 0 && coverTime >= 0.3f ? moved.magnitude / dt : 0;
+        Speed = dt > 0 && !gliding ? moved.magnitude / dt : 0;
 
         lean = Mathf.MoveTowards(lean, peek ? 1 : 0, 3 * dt);
         if (sliding && Speed > 0.15f)
