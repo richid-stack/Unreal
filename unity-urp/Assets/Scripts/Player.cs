@@ -154,13 +154,14 @@ public partial class Player : MonoBehaviour
     }
 
     float nextReport = 2;
+    string blocker = "";   // what is pulling the camera in, for tests
 
     // Where the body really is, for automated tests (visible in the browser console).
     void Report()
     {
         var a = GetComponent<Animator>();
         float Y(HumanBodyBones b) => a.GetBoneTransform(b).position.y - transform.position.y;
-        Debug.Log($"POSE root={transform.position} speed={speed:F1} crouched={crouched} climb={climb} canClimb={canClimb} cover={inCover} canCover={canCover} hiddenBehind={inCover && Physics.Linecast(transform.position - coverNormal * 6 + Vector3.up * 1.65f, transform.position + Vector3.up * 0.85f, Solid)} head={Y(HumanBodyBones.Head):F2} hips={Y(HumanBodyBones.Hips):F2} foot={Y(HumanBodyBones.LeftFoot):F2} knee={Y(HumanBodyBones.LeftLowerLeg):F2} cam={cam.transform.position - transform.position}");
+        Debug.Log($"POSE root={transform.position} speed={speed:F1} crouched={crouched} climb={climb} canClimb={canClimb} cover={inCover} canCover={canCover} hiddenBehind={inCover && Physics.Linecast(transform.position - coverNormal * 6 + Vector3.up * 1.65f, transform.position + Vector3.up * 0.85f, Solid)} head={Y(HumanBodyBones.Head):F2} hips={Y(HumanBodyBones.Hips):F2} foot={Y(HumanBodyBones.LeftFoot):F2} knee={Y(HumanBodyBones.LeftLowerLeg):F2} cam={cam.transform.position - transform.position} blocker={blocker}");
     }
 
     void CrouchPressed()
@@ -233,8 +234,14 @@ public partial class Player : MonoBehaviour
         var cornered = head + transform.right * coverSide * (0.45f + 0.65f * lean);
         var pivot = Vector3.Lerp(normal, cornered, shoulder);
         if (Physics.Linecast(head, pivot, out var side, ~(1 << gameObject.layer), QueryTriggerInteraction.Ignore)) pivot = head;
+        // Walls pull the camera in; leaves and twigs do not.
         float free = 3.2f;
-        if (Physics.SphereCast(pivot, 0.2f, turn * Vector3.back, out var hit, free, ~(1 << gameObject.layer), QueryTriggerInteraction.Ignore)) free = hit.distance;
+        blocker = "";
+        foreach (var hit in Physics.SphereCastAll(pivot, 0.2f, turn * Vector3.back, free, ~(1 << gameObject.layer), QueryTriggerInteraction.Ignore))
+        {
+            var thing = hit.transform.root.name;
+            if (hit.distance < free && thing != "plant" && thing != "shrub") { free = hit.distance; blocker = hit.collider.name; }
+        }
         distance = free < distance ? free : Mathf.MoveTowards(distance, free, 3 * Time.deltaTime);
         cam.transform.SetPositionAndRotation(pivot + turn * Vector3.back * distance, turn);
     }

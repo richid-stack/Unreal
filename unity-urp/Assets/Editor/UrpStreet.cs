@@ -203,6 +203,7 @@ public static partial class UrpStreet
         g.transform.position += new Vector3(pos.x - b.center.x, pos.y - b.min.y, pos.z - b.center.z);
         foreach (var mf in g.GetComponentsInChildren<MeshFilter>())
             if (mf.sharedMesh) mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
+        g.name = role;   // the game camera looks past plants and shrubs by name
         Debug.Log("SHOT model " + role + " size " + b.size);
     }
 
