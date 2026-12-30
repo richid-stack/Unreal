@@ -8,7 +8,9 @@ using UnityEngine.SceneManagement;
 // goes to look, chases and catches.
 public class Guard : MonoBehaviour
 {
-    float walked;
+    float walked, flinchAt = -9;
+    Vector3 flinchAxis;
+
     public Player player;
     public Vector3[] route;
     public AnimationClip[] clips;   // idle, walk, jog, die facing the shot, die from behind
@@ -112,6 +114,7 @@ public class Guard : MonoBehaviour
         if (state == State.Dead || state == State.Caught) return;
         health -= head ? 1 : 0.5f;
         Debug.Log($"GUARD hit head={head} health={health:F1}");
+        flinchAt = Time.time; flinchAxis = Vector3.Cross(Vector3.up, direction);
         if (health > 0) { lastSeen = player.transform.position; meter = 1; Set(State.Chase); return; }
         fallMove = Vector3.Dot(direction, transform.forward) > 0 ? 4 : 3;
         Set(State.Dead);
@@ -209,6 +212,7 @@ public class Guard : MonoBehaviour
     // A fallen body rests on the floor, whatever height the fall clip ends at.
     void LateUpdate()
     {
+        Flinch();
         if (state != State.Dead || Time.time < diedAt + 0.3f) return;
         var a = GetComponent<Animator>();
         float low = float.MaxValue;
@@ -241,5 +245,14 @@ public class Guard : MonoBehaviour
         if (total > 0) for (int i = 0; i < 3; i++) mixer.SetInputWeight(i, mixer.GetInputWeight(i) / total);
         playables[1].SetSpeed(Mathf.Clamp(speed / Stride(1, 1.5f), 0.6f, 1.6f));
         playables[2].SetSpeed(Mathf.Clamp(speed / Stride(2, 3.4f), 0.6f, 1.6f));
+    }
+
+    // A hit that does not drop him still knocks him back.
+    void Flinch()
+    {
+        float t = (Time.time - flinchAt) / 0.4f;
+        if (t >= 1 || state == State.Dead) return;
+        var spine = GetComponentInChildren<Animator>().GetBoneTransform(HumanBodyBones.Spine);
+        if (spine) spine.rotation = Quaternion.AngleAxis(Mathf.Sin(Mathf.Sqrt(t) * Mathf.PI) * 22, flinchAxis) * spine.rotation;
     }
 }

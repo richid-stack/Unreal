@@ -8,14 +8,12 @@ public partial class Player
 
     const int Magazine = 12;
     bool aiming, backwards;
-    float aimBlend, legTurn, kick, flashUntil, reloadUntil, nextShot;
+    float aimBlend, legTurn, flashUntil, reloadUntil, nextShot;
     int rounds = Magazine;
     Vector3 aimAt, muzzleTo;
     Light flash;
     AudioSource speaker;
-        Transform puff;
-    float puffAt = -9;
-
+    
     void GunStart()
     {
         flash = new GameObject("muzzle flash").AddComponent<Light>();
@@ -23,11 +21,7 @@ public partial class Player
         if (!cam.GetComponent<AudioListener>()) cam.gameObject.AddComponent<AudioListener>();
         speaker = gameObject.AddComponent<AudioSource>();
         NightStart();
-        var dust = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        Destroy(dust.GetComponent<Collider>());
-        dust.GetComponent<Renderer>().material = new Material(gun.GetComponentInChildren<Renderer>().sharedMaterial) { mainTexture = null, color = new Color(0.55f, 0.5f, 0.45f) };
-        puff = dust.transform;
-        puff.gameObject.SetActive(false);
+        ShootStart();
     }
 
     // Testing: ?guntest starts a few steps behind a guard who stands still.
@@ -62,7 +56,7 @@ public partial class Player
     void Reload()
     {
         if (rounds == Magazine || Time.time < reloadUntil) return;
-        reloadUntil = Time.time + 1.4f;
+        reloadUntil = Time.time + ReloadTime;
         rounds = Magazine;
         Say("reload", 0.7f, 0.03f);
     }
@@ -126,11 +120,8 @@ public partial class Player
     {
         if (!gun) return;
         aimBlend = Mathf.MoveTowards(aimBlend, aiming ? 1 : 0, 4 * Time.deltaTime);
-        kick = Mathf.MoveTowards(kick, 0, 6 * Time.deltaTime);
+        Recoil();
         flash.enabled = Time.time < flashUntil;
-        float age = Time.time - puffAt;
-        puff.gameObject.SetActive(age < 0.25f);
-        if (age < 0.25f) puff.localScale = Vector3.one * Mathf.Lerp(0.03f, 0.16f, age / 0.25f);
 
         // Holstered: hanging muzzle down outside the right thigh.
         var thigh = Bone(HumanBodyBones.RightUpperLeg); var knee = Bone(HumanBodyBones.RightLowerLeg);
@@ -149,21 +140,32 @@ public partial class Player
         var forward = (aimAt - chest).normalized;
         var across = Vector3.Cross(Vector3.up, forward).normalized;
         var up = Vector3.Cross(forward, across);
-        // Head and chest tip with the aim.
-        float tip = -Mathf.Asin(Mathf.Clamp(forward.y, -0.8f, 0.8f)) * Mathf.Rad2Deg * aimBlend;
+        // Head and chest tip with the aim, lean into the gun, and take the kick.
+        float tip = -Mathf.Asin(Mathf.Clamp(forward.y, -0.8f, 0.8f)) * Mathf.Rad2Deg;
         var spine = Bone(HumanBodyBones.Spine);
-        spine.rotation = Quaternion.AngleAxis(tip * 0.5f, transform.right) * spine.rotation;
+        spine.rotation = Quaternion.AngleAxis((tip * 0.5f + 6 - recoil * 7) * aimBlend, transform.right) * spine.rotation;
+        var neck = Bone(HumanBodyBones.Head);
+        neck.rotation = Quaternion.AngleAxis(8 * aimBlend, transform.right) * neck.rotation;   // cheek down to the sights
         chest = (Bone(HumanBodyBones.LeftUpperArm).position + Bone(HumanBodyBones.RightUpperArm).position) / 2;
 
-        var held = chest + forward * (0.44f - kick * 0.05f) + across * 0.05f - up * (0.07f - kick * 0.03f);
-        var heldTurn = Quaternion.LookRotation(Quaternion.AngleAxis(-kick * 9, across) * forward, up);
+        // Sights up at eye level.
+        var held = chest + forward * (0.46f - recoil * 0.09f) + across * 0.03f + up * (0.05f + recoil * 0.05f);
+        var heldTurn = Quaternion.LookRotation(Quaternion.AngleAxis(-recoil * 22, across) * forward, up);
+        float r = Reloading;
+        ReloadPose(r, chest, forward, across, up, ref held, ref heldTurn);
+        // Drawn in an arc: out of the holster, up close to the chest, then pushed out to the target.
         float draw = Mathf.SmoothStep(0, 1, aimBlend);
-        gun.SetPositionAndRotation(Vector3.Lerp(holster, held, draw), Quaternion.Slerp(holsterTurn, heldTurn, draw));
+        var close = chest + forward * 0.16f + across * 0.12f - up * 0.1f;
+        var path = Vector3.Lerp(Vector3.Lerp(holster, close, draw), Vector3.Lerp(close, held, draw), draw);
+        gun.SetPositionAndRotation(path, Quaternion.Slerp(holsterTurn, heldTurn, Mathf.Clamp01(draw * 1.5f)));
 
         float armed = Mathf.Clamp01(aimBlend * 2);
         var right = gun.right;
         Hold(1, gun.TransformPoint(0.025f, 0, -0.065f), gun.forward - right * 0.3f, -gun.up, -right, armed);
-        Hold(0, gun.TransformPoint(-0.04f, -0.03f, -0.045f), gun.forward + right * 0.55f - gun.up * 0.2f, -gun.up, right, Mathf.Clamp01(aimBlend * 2 - 1));
+        var support = LeftHand(r, gun.TransformPoint(-0.04f, -0.03f, -0.045f), out float magazine);
+        Hold(0, support, gun.forward + right * 0.55f - gun.up * 0.2f, -gun.up, right, Mathf.Clamp01(aimBlend * 2 - 1));
+        spare.gameObject.SetActive(magazine > 0);
+        if (magazine > 0) spare.SetPositionAndRotation(Bone(HumanBodyBones.LeftHand).position + gun.up * 0.04f + right * 0.03f, gun.rotation);
     }
 
     // Put a wrist on the gun, turn the hand so the fingers wrap the grip, and curl them.
@@ -204,9 +206,7 @@ public partial class Player
         rounds--;
         var muzzle = gun.TransformPoint(0, 0.077f, 0.29f);
         var dir = (aimAt - muzzle).normalized;
-        kick = 1;
-        flash.transform.position = muzzle + dir * 0.05f;
-        flashUntil = Time.time + 0.05f;
+        Flash(muzzle, dir);
         Say("shot", 0.8f, 0.04f);
         var guards = FindObjectsByType<Guard>(FindObjectsSortMode.None);
         var end = muzzle + dir * 60;
@@ -216,8 +216,9 @@ public partial class Player
             var guard = hit.collider.GetComponentInParent<Guard>();
             var barrel = hit.collider.GetComponentInParent<Barrel>();
             if (barrel) barrel.Detonate();
+            Impact(hit, guard);
             if (guard) { guard.Hit(hit.point.y - guard.transform.position.y > 1.48f, dir); hitAt = Time.time; SayAt("flesh", hit.point, 0.8f); if (guard.Down) SayAt("body", guard.transform.position, 0.9f); }
-            else { puff.position = hit.point + hit.normal * 0.03f; puffAt = Time.time; SayAt("ricochet", hit.point, 0.5f); }
+            else SayAt("ricochet", hit.point, 0.5f);
             Debug.Log($"GUN shot hit {hit.collider.name} at {hit.point} rounds={rounds}");
         }
         else Debug.Log($"GUN shot missed rounds={rounds}");

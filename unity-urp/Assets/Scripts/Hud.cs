@@ -337,7 +337,7 @@ public partial class Player
 
     void Sights()
     {
-        float x = Screen.width / 2f, y = Screen.height / 2f, u = U, gap = u * (0.012f + kick * 0.02f), len = u * 0.018f, thick = Mathf.Max(2, u * 0.004f);
+        float x = Screen.width / 2f, y = Screen.height / 2f, u = U, gap = u * (0.012f + Mathf.Abs(recoil) * 0.03f), len = u * 0.018f, thick = Mathf.Max(2, u * 0.004f);
         var c = new Color(1, 1, 1, 0.9f);
         Box(new Rect(x - gap - len, y - thick / 2, len, thick), c);
         Box(new Rect(x + gap, y - thick / 2, len, thick), c);

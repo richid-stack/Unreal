@@ -258,7 +258,7 @@ public partial class Player : MonoBehaviour
         SwimPose();
         if (droneOut) { DroneView(); GunPose(); return; }
         cam.fieldOfView = Mathf.Lerp(cam.aspect < 1 ? 75 : 55, cam.aspect < 1 ? 66 : 50, aimBlend);
-        var turn = Quaternion.Euler(pitch, yaw, 0);
+        var turn = Quaternion.Euler(pitch - recoil * 1.8f, yaw, 0);
         var head = transform.position + Vector3.up * (crouched ? 1.15f : 1.55f);
         // In cover the view moves over to the end he is heading for, further when he leans out.
         shoulder = Mathf.MoveTowards(shoulder, inCover ? 1 : 0, 3 * Time.deltaTime);
