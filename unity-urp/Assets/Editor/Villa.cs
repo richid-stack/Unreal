@@ -146,7 +146,7 @@ public static partial class UrpStreet
     // Button pictures: sharp at any size, with see-through edges.
     static void Icons()
     {
-        foreach (var file in System.IO.System.IO.Directory.GetFiles("Assets/Resources/UI", "*.png"))
+        foreach (var file in System.IO.Directory.GetFiles("Assets/Resources/UI", "*.png"))
         {
             var ti = (TextureImporter)AssetImporter.GetAtPath(file.Replace('\\', '/'));
             ti.textureType = TextureImporterType.GUI;
