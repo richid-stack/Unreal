@@ -37,6 +37,24 @@ public static partial class UrpStreet
         return m;
     }
 
+    // A grid of light samples, so people and loose objects are lit by the painted lamps too.
+    static void LightProbes_()
+    {
+        Physics.SyncTransforms();
+        var at = new System.Collections.Generic.List<Vector3>();
+        for (float x = -20; x <= 20; x += 1.6f)
+            for (float z = -20; z <= 19; z += 1.6f)
+                foreach (var y in new[] { -1.4f, -0.4f, 0.3f, 1.5f, 2.7f })
+                {
+                    var p = new Vector3(x, y, z);
+                    bool inPool = x > -10 && x < -2 && z > -6 && z < 6;
+                    if (y < 0 && !inPool) continue;
+                    if (!Physics.CheckSphere(p, 0.08f, ~(1 << 2))) at.Add(p);   // a sample inside a wall would be black
+                }
+        new GameObject("light probes").AddComponent<LightProbeGroup>().probePositions = at.ToArray();
+        Debug.Log("SHOT light probes " + at.Count);
+    }
+
     static Light Lamp(Vector3 at, Color c, float power, float range, bool spotDown = false, bool shadows = false)
     {
         var l = new GameObject("lamp light").AddComponent<Light>();
@@ -45,7 +63,7 @@ public static partial class UrpStreet
         if (spotDown) { l.transform.rotation = Quaternion.Euler(90, 0, 0); l.spotAngle = 110; l.innerSpotAngle = 60; }
         l.color = c; l.intensity = power; l.range = range;
         l.shadows = shadows ? LightShadows.Soft : LightShadows.None;
-        l.lightmapBakeType = LightmapBakeType.Mixed;
+        l.lightmapBakeType = Web ? LightmapBakeType.Baked : LightmapBakeType.Mixed;
         return l;
     }
 
@@ -349,14 +367,15 @@ public static partial class UrpStreet
 
         try
         {
+            if (Web) LightProbes_();
             EditorSceneManager.SaveScene(scene, "Assets/PH/villa.unity");
             Lightmapping.lightingSettings = new LightingSettings
             {
                 lightmapper = LightingSettings.Lightmapper.ProgressiveCPU,
                 bakedGI = true, realtimeGI = false,
                 mixedBakeMode = MixedLightingMode.IndirectOnly,
-                lightmapResolution = 6, lightmapMaxSize = 1024,
-                directSampleCount = 16, indirectSampleCount = 128, environmentSampleCount = 64, maxBounces = 2
+                lightmapResolution = Web ? 10 : 6, lightmapMaxSize = Web ? 2048 : 1024,
+                directSampleCount = Web ? 32 : 16, indirectSampleCount = 128, environmentSampleCount = 64, maxBounces = 2
             };
             Debug.Log("SHOT bake ok=" + Lightmapping.Bake() + " maps=" + LightmapSettings.lightmaps.Length);
         }

@@ -292,6 +292,7 @@ public partial class Player
         if (readying) Arc();
         Marker();
         Status();
+        Text(new Rect(Screen.width / 2f - U * 0.3f, 2, U * 0.6f, U * 0.04f), Fps + " FPS   " + Sharpness + "%", 0.028f, new Color(1, 1, 1, 0.55f));
 
         if (climb == Climb.None || climb == Climb.Hang)
         {

@@ -32,7 +32,8 @@ public partial class Player : MonoBehaviour
 
     void Start()
     {
-        Application.targetFrameRate = 60;
+        // In a browser, leave the pace to the screen's own refresh: forcing a rate there makes it stutter.
+        if (Application.platform != RuntimePlatform.WebGLPlayer) Application.targetFrameRate = 60;
         body = GetComponent<CharacterController>();
         yaw = transform.eulerAngles.y;
         var animator = GetComponent<Animator>();
@@ -61,6 +62,7 @@ public partial class Player : MonoBehaviour
         BoomStart();
         DroneStart();
         SwimStart();
+        PaceStart();
         if (Application.absoluteURL.Contains("pooltest")) PoolTest();
         // ?covertest starts in front of the low garden wall.
         bool atWall = Application.absoluteURL.Contains("climbtest"), atLowWall = Application.absoluteURL.Contains("covertest");
@@ -99,6 +101,7 @@ public partial class Player : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P)) Pause(!Paused);
         if (Paused) { ReadControls(); return; }
+        PaceUpdate();
         BoomUpdate();
         BrushUpdate();
         if (Frozen) { DroneBack(); ReadControls(); Speed = 0; Animate(0); return; }

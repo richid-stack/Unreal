@@ -681,8 +681,8 @@ public static partial class UrpStreet
         var so = new SerializedObject(rp);
         void Set(string n, int v) { var p = so.FindProperty(n); if (p == null) { Debug.Log("SHOT no field " + n); return; }
             if (p.propertyType == SerializedPropertyType.Boolean) p.boolValue = v != 0; else if (p.propertyType == SerializedPropertyType.Float) p.floatValue = v; else p.intValue = v; }
-        Set("m_SupportsHDR", 1); Set("m_MSAA", Web ? 2 : 4); Set("m_ShadowDistance", 70); Set("m_ShadowCascadeCount", 4);
-        Set("m_AdditionalLightShadowsSupported", 1); Set("m_AdditionalLightsShadowmapResolution", 2048);
+        Set("m_SupportsHDR", 1); Set("m_MSAA", Web ? 2 : 4); Set("m_ShadowDistance", Web ? 36 : 70); Set("m_ShadowCascadeCount", Web ? 2 : 4);
+        Set("m_AdditionalLightShadowsSupported", 1); Set("m_AdditionalLightsShadowmapResolution", Web ? 1024 : 2048);
         Set("m_MainLightShadowmapResolution", Web ? 2048 : 4096); Set("m_SoftShadowsSupported", 1);
         so.ApplyModifiedProperties();
         GraphicsSettings.defaultRenderPipeline = rp;
