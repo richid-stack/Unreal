@@ -51,6 +51,8 @@ public partial class Player : MonoBehaviour
         weights[0] = 1; mixer.SetInputWeight(0, 1);
         AnimationPlayableOutput.Create(graph, "out", animator).SetSourcePlayable(mixer);
         graph.Play();
+        animator.applyRootMotion = false;
+        MeasureStrides();
         // Testing: add "slow" to the address to watch a move in slow motion.
         if (Application.absoluteURL.Contains("slow")) Time.timeScale = 0.06f;
         // Testing: open the page with ?climbtest to start facing the back wall.

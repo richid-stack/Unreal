@@ -122,7 +122,7 @@ public static partial class UrpStreet
         torch.color = new Color(0.92f, 0.95f, 1f); torch.shadows = LightShadows.Soft;
 
         var guard = g.AddComponent<Guard>();
-        guard.player = hero.GetComponent<Player>(); guard.strides = guard.player.strides; guard.route = route; guard.clips = clips; guard.torch = torch;
+        guard.player = hero.GetComponent<Player>(); guard.route = route; guard.clips = clips; guard.torch = torch;
     }
 
     // Button pictures: sharp at any size, with see-through edges.

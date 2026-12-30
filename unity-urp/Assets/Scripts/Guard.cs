@@ -10,7 +10,6 @@ public class Guard : MonoBehaviour
 {
     public Player player;
     public Vector3[] route;
-    public float[] strides;
     public AnimationClip[] clips;   // idle, walk, jog, die facing the shot, die from behind
     public Light torch;
 
@@ -221,7 +220,7 @@ public class Guard : MonoBehaviour
 
     bool Arrived() => !agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.1f;
 
-    float Stride(int i, float otherwise) => strides != null && strides[i] > 0.3f ? strides[i] : otherwise;
+    float Stride(int i, float otherwise) => player.strides != null && player.strides[i] > 0.3f ? player.strides[i] : otherwise;
 
     void Animate(float speed)
     {

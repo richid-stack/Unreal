@@ -5,7 +5,6 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.Animations;
 using UnityEngine.Playables;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -335,46 +334,6 @@ public static partial class UrpStreet
 
     static AnimationClip[] PlayerClips() =>
         Moves.Select(Loop).Concat(ClimbClips()).Concat(PrivateClips()).Concat(CoverClips()).Concat(ThrowClips()).Concat(AimMoves.Select(Loop)).ToArray();
-
-    // How fast the ground passes under each walking clip on this body: the speed of the planted foot.
-    // The game plays each clip at (real speed / this), so the feet do not slide.
-    static float[] Strides(GameObject hero, AnimationClip[] clips)
-    {
-        var animator = hero.GetComponent<Animator>();
-        var strides = new float[clips.Length];
-        var indices = new[] { 1, 2, 3, 5, clips.Length - 3, clips.Length - 2, clips.Length - 1 };
-        foreach (var i in indices)
-        {
-            var graph = PlayableGraph.Create("measure");
-            var play = AnimationClipPlayable.Create(graph, clips[i]);
-            AnimationPlayableOutput.Create(graph, "out", animator).SetSourcePlayable(play);
-            var left = animator.GetBoneTransform(HumanBodyBones.LeftFoot); var right = animator.GetBoneTransform(HumanBodyBones.RightFoot);
-            var hipL = animator.GetBoneTransform(HumanBodyBones.LeftUpperLeg); var hipR = animator.GetBoneTransform(HumanBodyBones.RightUpperLeg);
-            const int n = 48;
-            var l = new Vector3[n + 1]; var r = new Vector3[n + 1];
-            var facing = Vector3.zero;
-            for (int k = 0; k <= n; k++)
-            {
-                play.SetTime(clips[i].length * k / n);
-                graph.Evaluate(0);
-                l[k] = hero.transform.InverseTransformPoint(left.position); r[k] = hero.transform.InverseTransformPoint(right.position);
-                facing += Vector3.Cross(hero.transform.InverseTransformDirection(hipR.position - hipL.position), Vector3.up).normalized;
-            }
-            var sum = Vector3.zero; int count = 0;
-            for (int k = 0; k < n; k++)
-            {
-                bool useLeft = l[k].y + l[k + 1].y < r[k].y + r[k + 1].y;
-                var v = (useLeft ? l[k + 1] - l[k] : r[k + 1] - r[k]) * (n / clips[i].length);
-                v.y = 0; sum += v; count++;
-            }
-            var ground = sum / count;
-            strides[i] = ground.magnitude;
-            facing.y = 0;
-            Debug.Log($"SHOT stride {clips[i].name} #{i} ground={strides[i]:F2} m/s foot moves x={ground.x:F2} z={ground.z:F2} hips face {Vector3.SignedAngle(Vector3.forward, facing, Vector3.up):F0} deg");
-            graph.Destroy();
-        }
-        return strides;
-    }
 
     // One-off moves for climbing and jumping, in the order Player expects after the walking clips.
     static AnimationClip[] ClimbClips()
@@ -892,7 +851,6 @@ public static partial class UrpStreet
         var player = hero.AddComponent<Player>();
         hero.GetComponent<Animator>().applyRootMotion = false;
         player.cam = cam; player.clips = clips;
-        player.strides = Strides(hero, clips);
         cam.fieldOfView = 55;
         cam.transform.position = feet + new Vector3(0.35f, 2f, -3.2f);
         cam.transform.rotation = Quaternion.Euler(12, 0, 0);
