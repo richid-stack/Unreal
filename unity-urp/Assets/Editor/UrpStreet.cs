@@ -296,7 +296,6 @@ public static partial class UrpStreet
     }
 
     const string Library = "Assets/PH/ual/UAL1_Standard.fbx";
-    static readonly string[] Moves = { "Idle_Loop", "Walk_Loop", "Jog_Fwd_Loop", "Sprint_Loop", "Crouch_Idle_Loop", "Crouch_Fwd_Loop" };
 
     static void Humanoid(string path)
     {
