@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.Animations;
+using UnityEngine.Playables;
 
 // How fast the ground passes under each walking clip on this body: the speed of the planted foot.
 // Each clip is then played at (real speed / this), so the feet do not slide.
