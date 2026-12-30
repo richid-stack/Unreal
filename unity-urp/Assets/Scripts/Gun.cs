@@ -125,7 +125,9 @@ public partial class Player
     {
         var hips = Bone(HumanBodyBones.Hips); var spine = Bone(HumanBodyBones.Spine);
         hips.rotation = Quaternion.AngleAxis(legTurn, Vector3.up) * hips.rotation;
-        spine.rotation = Quaternion.AngleAxis(-legTurn, Vector3.up) * spine.rotation;
+        // The side steps turn the whole body; bring the chest back onto the target.
+        float turned = legTurn + (hipYaw != null && weights != null && walkClip > 1 ? hipYaw[walkClip] * weights[walkClip] : 0);
+        spine.rotation = Quaternion.AngleAxis(-turned, Vector3.up) * spine.rotation;
     }
 
     // ---- the gun and the arms, after the camera is placed ----

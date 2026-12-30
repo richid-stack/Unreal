@@ -6,10 +6,13 @@ using UnityEngine.Playables;
 // Each clip is then played at (real speed / this), so the feet do not slide.
 public partial class Player
 {
+    float[] hipYaw;   // how far each walking clip turns the hips from straight ahead
+
     void MeasureStrides()
     {
         var animator = GetComponent<Animator>();
         strides = new float[clips.Length];
+        hipYaw = new float[clips.Length];
         Transform left = Bone(HumanBodyBones.LeftFoot), right = Bone(HumanBodyBones.RightFoot);
         Transform hipL = Bone(HumanBodyBones.LeftUpperLeg), hipR = Bone(HumanBodyBones.RightUpperLeg);
         const int n = 48;
@@ -26,14 +29,19 @@ public partial class Player
                 l[k] = transform.InverseTransformPoint(left.position); r[k] = transform.InverseTransformPoint(right.position);
                 facing += Vector3.Cross(transform.InverseTransformDirection(hipR.position - hipL.position), Vector3.up).normalized;
             }
-            var ground = Vector3.zero;
+            float lowest = float.MaxValue;
+            for (int k = 0; k <= n; k++) lowest = Mathf.Min(lowest, l[k].y, r[k].y);
+            var ground = Vector3.zero; int planted = 0;
             for (int k = 0; k < n; k++)
-                ground += l[k].y + l[k + 1].y < r[k].y + r[k + 1].y ? l[k + 1] - l[k] : r[k + 1] - r[k];
-            ground /= clips[i].length; ground.y = 0;
+                foreach (var foot in new[] { l, r })
+                    if (foot[k].y < lowest + 0.05f && foot[k + 1].y < lowest + 0.05f) { ground += foot[k + 1] - foot[k]; planted++; }
+            if (planted > 0) ground *= n / clips[i].length / planted;
+            ground.y = 0;
             strides[i] = ground.magnitude;
             facing.y = 0;
+            hipYaw[i] = Vector3.SignedAngle(Vector3.forward, facing, Vector3.up);
             playables[i].SetTime(0);
-            Debug.Log($"STRIDE #{i} ground={strides[i]:F2} m/s foot moves x={ground.x:F2} z={ground.z:F2} hips face {Vector3.SignedAngle(Vector3.forward, facing, Vector3.up):F0} deg");
+            Debug.Log($"STRIDE #{i} ground={strides[i]:F2} m/s foot moves x={ground.x:F2} z={ground.z:F2} hips face {hipYaw[i]:F0} deg");
         }
         for (int k = 0; k < clips.Length; k++) mixer.SetInputWeight(k, k == 0 ? 1 : 0);
     }

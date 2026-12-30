@@ -148,7 +148,7 @@ public class Guard : MonoBehaviour
             return;
         }
         light01 = Lit();
-        sees = CanSee();
+        sees = CanSee() && !player.Submerged;   // under water he is out of sight
         float distance = Vector3.Distance(transform.position, player.transform.position);
         if (sees)
         {

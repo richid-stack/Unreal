@@ -161,7 +161,7 @@ public static partial class UrpStreet
         var night = Lit("nightglass", new Color(0.12f, 0.16f, 0.22f), 0.9f, 0.95f);
 
         // Ground with a hole for the pool (x -10..-2, z -6..6).
-        const float px0 = -10, px1 = -2, pz0 = -6, pz1 = 6, depth = 1.6f;
+        const float px0 = -10, px1 = -2, pz0 = -6, pz1 = 6, depth = 2.4f, shallow = 1.25f;
         Slab(-30, px0, -30, 34, 0, 2, grass, 3);
         Slab(px1, 30, -30, 34, 0, 2, grass, 3);
         Slab(px0, px1, -30, pz0, 0, 2, grass, 3);
@@ -169,6 +169,7 @@ public static partial class UrpStreet
 
         // Pool: tiled floor and walls, stone rim, water, lights under the surface.
         Slab(px0, px1, pz0, pz1, -depth, 0.3f, tiles, 1);
+        Slab(px0, px1, 0, pz1, -shallow, depth - shallow, tiles, 1);
         Box(new Vector3(px0 + 0.02f, -depth / 2, (pz0 + pz1) / 2), new Vector3(0.04f, depth, pz1 - pz0), tiles, 1);
         Box(new Vector3(px1 - 0.02f, -depth / 2, (pz0 + pz1) / 2), new Vector3(0.04f, depth, pz1 - pz0), tiles, 1);
         Box(new Vector3((px0 + px1) / 2, -depth / 2, pz0 + 0.02f), new Vector3(px1 - px0, depth, 0.04f), tiles, 1);
@@ -184,12 +185,6 @@ public static partial class UrpStreet
             Box(new Vector3(px1 - 0.06f, -0.8f, z), new Vector3(0.04f, 0.18f, 0.35f), poolBulb);
         }
         Lamp(new Vector3(px1 - 0.8f, -0.8f, 0), Pool, 4, 8);
-        // You cannot walk on water.
-        Barrier(new Vector3(px0, 0.7f, 0), new Vector3(0.2f, 1.4f, pz1 - pz0));
-        Barrier(new Vector3(px1, 0.7f, 0), new Vector3(0.2f, 1.4f, pz1 - pz0));
-        Barrier(new Vector3((px0 + px1) / 2, 0.7f, pz0), new Vector3(px1 - px0, 1.4f, 0.2f));
-        Barrier(new Vector3((px0 + px1) / 2, 0.7f, pz1), new Vector3(px1 - px0, 1.4f, 0.2f));
-
         var waterMat = new Material(Shader.Find("Game/Water"));
         AssetDatabase.CreateAsset(waterMat, "Assets/PH/m_water.mat");
         var water = GameObject.CreatePrimitive(PrimitiveType.Quad);
@@ -425,6 +420,7 @@ public static partial class UrpStreet
             hero.transform.rotation = Quaternion.Euler(0, -30, 0);
             var player = hero.GetComponent<Player>();
             player.gun = Pistol();
+            player.pool = new Vector4(-10, -2, -6, 6);
             player.grenade = Model("grenade", 0.12f, false);
             player.drone = Model("drone", 0.45f, false);
             player.puffLook = Puff();

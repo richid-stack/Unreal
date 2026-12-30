@@ -310,6 +310,9 @@ public static partial class UrpStreet
     // Stepping sideways and backwards while aiming; these go after all the other moves.
     static readonly string[] AimMoves = { "gh_Left_Strafe_Walking", "gh_Right_Strafe_Walking", "gh_Walking_Backwards" };
 
+    // Falling, treading water and swimming.
+    static readonly string[] WaterMoves = { "gh_Falling_Idle", "gh_Treading_Water", "gh_Swimming" };
+
     static AnimationClip Loop(string name)
     {
         var file = "Assets/Private/" + name + ".fbx";
@@ -333,7 +336,7 @@ public static partial class UrpStreet
     }
 
     static AnimationClip[] PlayerClips() =>
-        Moves.Select(Loop).Concat(ClimbClips()).Concat(PrivateClips()).Concat(CoverClips()).Concat(ThrowClips()).Concat(AimMoves.Select(Loop)).ToArray();
+        Moves.Select(Loop).Concat(ClimbClips()).Concat(PrivateClips()).Concat(CoverClips()).Concat(ThrowClips()).Concat(WaterMoves.Select(Loop)).Concat(AimMoves.Select(Loop)).ToArray();
 
     // One-off moves for climbing and jumping, in the order Player expects after the walking clips.
     static AnimationClip[] ClimbClips()

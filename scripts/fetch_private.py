@@ -7,8 +7,8 @@ from glb2obj import convert
 
 REPO = "richid-stack/Game-Asset"
 WANT = {"mixamo-locomotion.zip": ["gh_Walking", "gh_Running", "gh_Fast_Run", "gh_Walking_Backwards", "gh_Left_Strafe_Walking", "gh_Right_Strafe_Walking"],
-        "mixamo-idle.zip": ["gh_Breathing_Idle"],
-        "mixamo-climb-jump.zip": ["Idle_To_Braced_Hang", "Braced_Hang", "Braced_Hang_Shimmy", "Braced_Hang_Shimmy_2", "Braced_Hang_Drop"],
+        "mixamo-idle.zip": ["gh_Breathing_Idle"], "mixamo-daily.zip": ["gh_Treading_Water", "gh_Swimming"],
+        "mixamo-climb-jump.zip": ["Idle_To_Braced_Hang", "gh_Falling_Idle", "Braced_Hang", "Braced_Hang_Shimmy", "Braced_Hang_Shimmy_2", "Braced_Hang_Drop"],
         "mixamo-stealth.zip": ["Braced_Hang_To_Crouch", "Crouch_Look_Around_Corner", "Crouch_Idle", "Crouch_Walk_Forward", "Crouched_Sneaking_Left", "Crouched_Sneaking_Right"],
         "mixamo-firearms.zip": ["Cover_Idle", "Grenade_Throw"],
         "mixamo-reactions.zip": ["Death_From_The_Front", "Death_From_The_Back"]}

@@ -87,6 +87,13 @@ public partial class Player
             Add(Act.Drone, 0.66f, 0.14f, 0.075f, "leave", "BACK", true);
             return;
         }
+        if (inWater && climb == Climb.None)
+        {
+            bool under = swimming ? diving : crouched;
+            Add(Act.Crouch, 0.30f, 0.29f, 0.12f, under ? "stand" : "crouch", under ? "COME UP" : "GO UNDER", under);
+            if (canClimb) Add(Act.Climb, 0.16f, 0.60f, 0.11f, "climb", "CLIMB OUT");
+            return;
+        }
         if (climb == Climb.None)
         {
             if (grenades > 0) Add(Act.Grenade, 0.19f, 0.80f, 0.072f, "grenade", "x" + grenades, readying);
@@ -307,6 +314,13 @@ public partial class Player
             if (b.act == Act.Fire)
                 Text(Around(b.at + Vector2.up * (b.radius + u * 0.03f), u * 0.3f, u * 0.05f), Time.time < reloadUntil ? "RELOADING" : rounds + " / " + Magazine, 0.042f, rounds <= 3 ? Danger : Color.white);
 
+        if (breath < 1)
+        {
+            float bw = U * 0.5f;
+            Box(new Rect(Screen.width / 2f - bw / 2, Screen.height - U * 0.19f, bw, U * 0.022f), new Color(0, 0, 0, 0.5f));
+            Box(new Rect(Screen.width / 2f - bw / 2, Screen.height - U * 0.19f, bw * breath, U * 0.022f), breath < 0.3f ? Danger : new Color(0.45f, 0.8f, 1f));
+            Text(new Rect(0, Screen.height - U * 0.165f, Screen.width, U * 0.045f), "BREATH", 0.034f, Color.white);
+        }
         string hint = droneOut ? "Fly with the left thumb, look with the right. Point at the guard and tap MARK."
             : readying ? "Drag to aim, let go to throw"
             : climb == Climb.Hang ? "Push up to climb over, sideways to move along"

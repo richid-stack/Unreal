@@ -60,6 +60,8 @@ public partial class Player : MonoBehaviour
         HudStart();
         BoomStart();
         DroneStart();
+        SwimStart();
+        if (Application.absoluteURL.Contains("pooltest")) PoolTest();
         // ?covertest starts in front of the low garden wall.
         bool atWall = Application.absoluteURL.Contains("climbtest"), atLowWall = Application.absoluteURL.Contains("covertest");
         if (Application.absoluteURL.Contains("guntest")) GunTest();
@@ -80,6 +82,17 @@ public partial class Player : MonoBehaviour
         }
     }
 
+    // ?pooltest: no guard, on the deck beside the deep end, facing the water.
+    void PoolTest()
+    {
+        foreach (var g in FindObjectsByType<Guard>(FindObjectsSortMode.None)) g.gameObject.SetActive(false);
+        body.enabled = false;
+        transform.position = new Vector3(pool.y + 1.6f, 0.2f, -2.5f);
+        transform.rotation = Quaternion.Euler(0, 270, 0);
+        yaw = 270; pitch = 24;
+        body.enabled = true;
+    }
+
     void OnDestroy() { if (graph.IsValid()) graph.Destroy(); }
 
     void Update()
@@ -97,6 +110,13 @@ public partial class Player : MonoBehaviour
         if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) keys.x += 1;
         if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) keys.x -= 1;
         if (keys != Vector2.zero) stick = keys.normalized * (Input.GetKey(KeyCode.LeftAlt) ? 0.45f : 1);
+        if (WaterUpdate(stick))
+        {
+            if (Input.GetKeyDown(KeyCode.C)) CrouchPressed();
+            if (Input.GetKeyDown(KeyCode.Space)) ClimbPressed();
+            queuedShot = false;
+            return;
+        }
         if (Input.GetKeyDown(KeyCode.C)) CrouchPressed();
         if (Input.GetKeyDown(KeyCode.Q)) CoverPressed();
         if (Input.GetKeyDown(KeyCode.Space) && !inCover) ClimbPressed();
@@ -136,6 +156,7 @@ public partial class Player : MonoBehaviour
         var moved = transform.position - before; moved.y = 0;
         Speed = Time.deltaTime > 0 ? moved.magnitude / Time.deltaTime : 0;
         act = -1;
+        Falling();
         if (standAt > 0 && Time.time > standAt) { standAt = -1; if (crouched) ToggleCrouch(); }
         Animate(Speed);
     }
@@ -155,6 +176,7 @@ public partial class Player : MonoBehaviour
     {
         if (climb != Climb.None) return;
         if (inCover) LeaveCover();
+        if (swimming) { diving = !diving && breath > 0.2f; return; }
         ToggleCrouch();
     }
 
@@ -220,6 +242,7 @@ public partial class Player : MonoBehaviour
     {
         ClimbPose();
         if (aiming) AimLegs();
+        SwimPose();
         if (droneOut) { DroneView(); GunPose(); return; }
         cam.fieldOfView = Mathf.Lerp(cam.aspect < 1 ? 75 : 55, cam.aspect < 1 ? 66 : 50, aimBlend);
         var turn = Quaternion.Euler(pitch, yaw, 0);
