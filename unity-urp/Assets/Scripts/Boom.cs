@@ -14,7 +14,7 @@ public partial class Player
     const float ThrowFrom = 3.0f, ThrowLet = 4.2f, ThrowTo = 5.0f, ThrowPace = 1.6f;
 
     int grenades = 3;
-    bool readying, released;
+    bool readying, thrown;
     float throwTime = -1, blastAt = -9, blownAt = -1, shake;
     Vector3 throwVelocity, grenadeVelocity, blastPos;
     Transform flying, scorchRoot;
@@ -145,7 +145,7 @@ public partial class Player
     {
         if (!readying) return;
         readying = false;
-        throwTime = 0; released = false;
+        throwTime = 0; thrown = false;
         throwVelocity = LaunchVelocity();
         transform.rotation = Quaternion.Euler(0, yaw, 0);
     }
@@ -166,7 +166,7 @@ public partial class Player
             throwTime += dt * ThrowPace;
             float at = ThrowFrom + throwTime;
             Play(ThrowClip, at / clips[ThrowClip].length);
-            if (!released && at >= ThrowLet) Release();
+            if (!thrown && at >= ThrowLet) Release();
             if (at >= ThrowTo) { throwTime = -1; act = -1; }
         }
         Animate(0);
@@ -174,7 +174,7 @@ public partial class Player
 
     void Release()
     {
-        released = true;
+        thrown = true;
         grenades--;
         flying = Instantiate(grenade, grenade.parent);
         flying.gameObject.SetActive(true);
@@ -224,7 +224,7 @@ public partial class Player
         if (grenade)
         {
             float at = ThrowFrom + throwTime;
-            bool inHand = readying || throwTime >= 0 && !released;
+            bool inHand = readying || throwTime >= 0 && !thrown;
             grenade.gameObject.SetActive(inHand);
             if (inHand)
             {

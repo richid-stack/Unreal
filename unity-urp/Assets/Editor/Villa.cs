@@ -407,7 +407,7 @@ public static partial class UrpStreet
             foreach (var spot in new[] { new Vector3(7.4f, 3, -3.2f), new Vector3(-2, 3, -10.6f), new Vector3(12.3f, 3, -3) })
             {
                 var barrel = Model("barrel", 0.9f, true);
-                barrel.position = Physics.Raycast(spot, Vector3.down, out var floor, 6) ? floor.point : new Vector3(spot.x, 0, spot.z);
+                barrel.position = Physics.Raycast(spot, Vector3.down, out var under, 6) ? under.point : new Vector3(spot.x, 0, spot.z);
                 var col = barrel.gameObject.AddComponent<CapsuleCollider>();
                 col.center = new Vector3(0, 0.45f, 0); col.radius = 0.29f; col.height = 0.9f;
                 barrel.gameObject.AddComponent<Barrel>();
