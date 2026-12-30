@@ -507,6 +507,13 @@ public static partial class UrpStreet
             // One material asset per name: making it again would destroy the one earlier copies are wearing.
             if (!made.TryGetValue(name + f[0], out var skin) || !skin)
                 made[name + f[0]] = skin = Lit(name + f[0], new Color(N(1), N(2), N(3)), colour ? 0.3f : 0.6f, 0.45f, colour, normal);
+            if (name == "palm" || name == "tree")
+            {
+                var leaf = made[name + f[0]];
+                leaf.SetFloat("_Metallic", 0); leaf.SetFloat("_Smoothness", 0.15f);
+                leaf.SetFloat("_AlphaClip", 1); leaf.SetFloat("_Cutoff", 0.4f); leaf.SetFloat("_Cull", 0);
+                leaf.EnableKeyword("_ALPHATEST_ON"); leaf.renderQueue = 2450;
+            }
             skins[f[0]] = skin;
         }
         var parts = model.GetComponentsInChildren<Renderer>();

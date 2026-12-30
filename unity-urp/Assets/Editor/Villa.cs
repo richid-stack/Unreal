@@ -42,8 +42,8 @@ public static partial class UrpStreet
     {
         Physics.SyncTransforms();
         var at = new System.Collections.Generic.List<Vector3>();
-        for (float x = -20; x <= 20; x += 1.6f)
-            for (float z = -20; z <= 19; z += 1.6f)
+        for (float x = -24; x <= 24; x += 1.7f)
+            for (float z = -31; z <= 19; z += 1.7f)
                 foreach (var y in new[] { -1.4f, -0.4f, 0.3f, 1.5f, 2.7f })
                 {
                     var p = new Vector3(x, y, z);
@@ -82,7 +82,7 @@ public static partial class UrpStreet
     static NavMeshData BakeFloor(Vector3[] route)
     {
         Physics.SyncTransforms();
-        var bounds = new Bounds(new Vector3(0, 1.2f, 3), new Vector3(40, 3.4f, 46));
+        var bounds = new Bounds(new Vector3(0, 1.2f, -5), new Vector3(58, 3.4f, 62));
         var sources = new System.Collections.Generic.List<NavMeshBuildSource>();
         UnityEngine.AI.NavMeshBuilder.CollectSources(bounds, ~0, NavMeshCollectGeometry.PhysicsColliders, 0, new System.Collections.Generic.List<NavMeshBuildMarkup>(), sources);
         var settings = NavMesh.GetSettingsByID(0);
@@ -180,9 +180,9 @@ public static partial class UrpStreet
 
         // Ground with a hole for the pool (x -10..-2, z -6..6).
         const float px0 = -10, px1 = -2, pz0 = -6, pz1 = 6, depth = 2.4f, shallow = 1.25f;
-        Slab(-30, px0, -30, 34, 0, 2, grass, 3);
-        Slab(px1, 30, -30, 34, 0, 2, grass, 3);
-        Slab(px0, px1, -30, pz0, 0, 2, grass, 3);
+        Slab(-30, px0, -18.2f, 34, 0, 2, grass, 3);
+        Slab(px1, 30, -18.2f, 34, 0, 2, grass, 3);
+        Slab(px0, px1, -18.2f, pz0, 0, 2, grass, 3);
         Slab(px0, px1, pz1, 34, 0, 2, grass, 3);
 
         // Pool: tiled floor and walls, stone rim, water, lights under the surface.
@@ -301,10 +301,11 @@ public static partial class UrpStreet
         Box(new Vector3(14, 2.45f, -3), new Vector3(3.2f, 0.1f, 3.2f), dark);
         Box(new Vector3(9, 0.55f, -12), new Vector3(3.5f, 1.1f, 0.45f), stone);
         // Now that the wall can be climbed: stop at the edge of the ground instead of falling off it.
-        Barrier(new Vector3(-29.5f, 3, 2), new Vector3(1, 10, 64));
-        Barrier(new Vector3(29.5f, 3, 2), new Vector3(1, 10, 64));
-        Barrier(new Vector3(0, 3, -29.5f), new Vector3(60, 10, 1));
+        Barrier(new Vector3(-29.5f, 3, 8), new Vector3(1, 10, 52));
+        Barrier(new Vector3(29.5f, 3, 8), new Vector3(1, 10, 52));
+        Barrier(new Vector3(0, 3, -38.6f), new Vector3(60, 10, 1));
         Barrier(new Vector3(0, 3, 33.5f), new Vector3(60, 10, 1));
+        if (Web) AccraStreet(stone);
         // Lights on the wall and along the path.
         foreach (var at in new[] { new Vector3(0.3f, 2.2f, -17.7f), new Vector3(4.7f, 2.2f, -17.7f) })
         { Box(at, new Vector3(0.18f, 0.3f, 0.12f), bulb); Lamp(at + new Vector3(0, -0.1f, 0.35f), Warm, 4, 7); }
@@ -435,8 +436,8 @@ public static partial class UrpStreet
         {
             new GameObject("Floor map").AddComponent<NavData>().data = nav;
             // Start in a dark corner inside the wall, facing the house.
-            var hero = AddPlayer(cam, clips, new Vector3(13, 0.05f, -16));
-            hero.transform.rotation = Quaternion.Euler(0, -30, 0);
+            var hero = AddPlayer(cam, clips, new Vector3(-14, 0.08f, -28));
+            hero.transform.rotation = Quaternion.Euler(0, 20, 0);
             var player = hero.GetComponent<Player>();
             player.gun = Pistol();
             player.pool = new Vector4(-10, -2, -6, 6);
@@ -447,7 +448,18 @@ public static partial class UrpStreet
             player.sounds = System.IO.Directory.GetFiles("Assets/Private/sfx", "*.wav").OrderBy(f => f)
                 .Select(f => AssetDatabase.LoadAssetAtPath<AudioClip>(f.Replace('\\', '/'))).ToArray();
             Debug.Log("SHOT sounds " + player.sounds.Count(c => c));
-            AddGuard(hero, guardModel, route, clips.Take(3).Concat(DeathClips()).ToArray());
+            var moves = clips.Take(3).Concat(DeathClips()).ToArray();
+            AddGuard(hero, guardModel, route, moves);
+            // A second man walks the front yard inside the wall.
+            AddGuard(hero, guardModel, new[] { new Vector3(14, 0, -13), new Vector3(3, 0, -15.5f), new Vector3(-13, 0, -15), new Vector3(2.5f, 0, -13) }, moves);
+            var top = Physics.Raycast(new Vector3(-5.5f, 2, 13.2f), Vector3.down, out var table, 3) ? table.point.y : 0.6f;
+            var file = new GameObject("file").transform;
+            file.position = new Vector3(-5.5f, top + 0.03f, 13.2f);
+            var folder = Box(file.position, new Vector3(0.34f, 0.04f, 0.24f), Glow("intel", new Color(1f, 0.25f, 0.15f), 1.6f));
+            folder.transform.SetParent(file, true);
+            GameObjectUtility.SetStaticEditorFlags(folder, 0);
+            player.intel = file;
+            player.getaway = new Vector3(-23, 0, -25.4f);
             Publish(scene, "Assets/PH/villa.unity", "Night Villa");
         }
     }

@@ -19,6 +19,14 @@ PACKS = [
     ("assets-weapons", "sketchfab-weapons-extra.part-001.zip", [("sf-88f06fc7905b4be0a980a417919cb631/ww1-grenades.glb", "grenade", "MK2")]),
     ("assets-buildings", "sketchfab-tech-props.part-001.zip", [("sf-a9adf249c419442d97d96c2de15dc29a/modern-mini-surveillance-drone.glb", "drone", None)]),
     ("assets-environments", "polyhaven-interiors.part-001.zip", [("Barrel_01/gltf/Barrel_01_2k.gltf", "barrel", None)]),
+    ("assets-buildings", "sketchfab-ghana-streets.part-001.zip", [
+        ("low-poly-african-market-cart-fruit-vendor-stall.glb", "cart", None),
+        ("freight-shipping-container-rusted.glb", "container", None),
+        ("wooden-boxes.glb", "crates", None),
+        ("13-8kv-power-pole.glb", "pole", None),
+        ("generator-lp.glb", "generator", None),
+        ("realistic-palm-tree-4-free.glb", "palm", None),
+        ("realistic-tree-2-free.glb", "tree", None)]),
     ("assets-audio", "freesound-combat-extra.part-001.zip", [("609587_grenade-explosion-sfx-medium-sized-meaty-realistic.ogg", "boom", None)]),
 ]
 

@@ -27,7 +27,7 @@ public partial class Player
         at.y = waterY + 0.05f;
         Burst(spray, at, Mathf.RoundToInt(14 + 60 * force), 0.35f, 0.8f + 2 * force, 1.5f + 3 * force, 0.09f + 0.12f * force, 0.5f + 0.4f * force);
         if (force > 0.3f) Say("splash", 0.4f + 0.6f * force); else Say("wade", 0.25f + force);
-        if (watcher && !watcher.Down && force > 0.2f) watcher.Hear(at, 4 + 14 * force);
+        if (force > 0.2f) Guard.HearAll(at, 4 + 14 * force);
     }
 
     // True while the water has him; the dry-land code is skipped.

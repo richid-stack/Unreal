@@ -103,6 +103,7 @@ public partial class Player : MonoBehaviour
         if (Paused) { ReadControls(); return; }
         PaceUpdate();
         BoomUpdate();
+        MissionUpdate();
         BrushUpdate();
         if (Frozen) { DroneBack(); ReadControls(); Speed = 0; Animate(0); return; }
         Vector2 stick = ReadControls();

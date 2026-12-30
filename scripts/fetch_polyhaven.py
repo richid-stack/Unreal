@@ -72,6 +72,8 @@ if URP:   # the night villa
         ("paving", ["concrete_tiles_02", "patterned_concrete_pavers"], ["paving"]),
         ("deck", ["wood_floor_deck", "weathered_planks"], ["wood", "planks"]),
         ("floor", ["marble_01", "large_floor_tiles_02"], ["floor", "tiles"]),
+        ("dirt", ["red_laterite_soil_stones", "red_dirt_mud_01"], ["dirt"]),
+        ("iron", ["corrugated_iron", "corrugated_iron_02"], ["corrugated"]),
         ("pooltile", ["blue_floor_tiles_01", "square_tiles_03"], ["tiles"]),
         ("stone", ["stone_brick_wall_001", "stone_wall"], ["stone", "wall"]),
     ]:

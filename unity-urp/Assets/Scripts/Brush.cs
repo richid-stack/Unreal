@@ -22,7 +22,7 @@ public partial class Player
             if (Time.time < nextRustle) continue;
             nextRustle = Time.time + (Speed > 2 ? 0.25f : 0.5f);
             Say("leaves", Mathf.Clamp(Speed / 6, 0.12f, 0.45f), 0.15f);
-            if (watcher && !watcher.Down && Speed > 2.5f) watcher.Hear(transform.position, 7);
+            if (Speed > 2.5f) Guard.HearAll(transform.position, 7);
         }
     }
 }

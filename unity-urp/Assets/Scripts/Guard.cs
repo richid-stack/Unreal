@@ -9,6 +9,54 @@ using UnityEngine.SceneManagement;
 public class Guard : MonoBehaviour
 {
     float walked, flinchAt = -9;
+    public static readonly System.Collections.Generic.List<Guard> All = new System.Collections.Generic.List<Guard>();
+    bool found;   // this body has already raised the alarm
+
+    void OnEnable() => All.Add(this);
+    void OnDisable() => All.Remove(this);
+
+    // A noise reaches every man near enough.
+    public static void HearAll(Vector3 at, float within = 6) { foreach (var g in All) g.Hear(at, within); }
+
+    // The one he should be worried about: chasing, then searching, then the nearest still standing.
+    public static Guard Worst(Vector3 from)
+    {
+        Guard best = null; float top = float.MinValue;
+        foreach (var g in All)
+        {
+            float score = g.Down ? -1000 : (g.Chasing ? 300 : g.Searching ? 200 : g.Alert * 150) - Vector3.Distance(from, g.transform.position);
+            if (score > top) { top = score; best = g; }
+        }
+        return best;
+    }
+
+    // He shouts, and the others come running to look.
+    void Shout()
+    {
+        foreach (var g in All)
+            if (g != this && !g.standStill && g.state != State.Dead && g.state != State.Chase && g.state != State.Caught
+                && Vector3.Distance(g.transform.position, transform.position) < 40)
+            {
+                g.lastSeen = player.transform.position; g.meter = Mathf.Max(g.meter, 0.6f);
+                g.Set(State.Investigate);
+            }
+    }
+
+    // A man lying on the ground does not go unnoticed.
+    void LookForBodies()
+    {
+        foreach (var g in All)
+        {
+            if (g == this || !g.Down || g.found) continue;
+            var to = g.transform.position - transform.position;
+            if (to.magnitude > 9 || Vector3.Angle(transform.forward, to) > ViewHalfAngle) continue;
+            if (Physics.Linecast(transform.position + Vector3.up * 1.6f, g.transform.position + Vector3.up * 0.35f, SightMask)) continue;
+            g.found = true;
+            meter = 0.8f; lastSeen = g.transform.position;
+            Set(State.Investigate);
+            Debug.Log("GUARD found a body");
+        }
+    }
     Vector3 flinchAxis;
 
     public Player player;
@@ -104,6 +152,7 @@ public class Guard : MonoBehaviour
         if (s == state) return;
         state = s; wait = 0; unseen = 0;
         Log();
+        if (s == State.Chase) Shout();
     }
 
     void Log() => Debug.Log($"GUARD state={state} meter={meter:F2} light={light01:F2} sees={sees} at={transform.position} distance={Vector3.Distance(transform.position, player.transform.position):F1}");
@@ -153,6 +202,7 @@ public class Guard : MonoBehaviour
             if (Time.time > caughtAt + 3) SceneManager.LoadScene(0);
             return;
         }
+        LookForBodies();
         light01 = Lit();
         sees = CanSee() && !player.Submerged;   // under water he is out of sight
         float distance = Vector3.Distance(transform.position, player.transform.position);

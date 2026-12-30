@@ -265,6 +265,7 @@ public partial class Player
     void OnGUI()
     {
         if (!disc) return;
+        watcher = Guard.Worst(transform.position);
         float w = Screen.width, h = Screen.height, u = U;
         if (Event.current.type != EventType.Repaint) return;
         Layout();
@@ -292,6 +293,7 @@ public partial class Player
         if (readying) Arc();
         Marker();
         Status();
+        Job();
         Text(new Rect(Screen.width / 2f - U * 0.3f, 2, U * 0.6f, U * 0.04f), Fps + " FPS   " + Sharpness + "%", 0.028f, new Color(1, 1, 1, 0.55f));
 
         if (climb == Climb.None || climb == Climb.Hang)
@@ -404,6 +406,29 @@ public partial class Player
         Text(new Rect(w / 2 - u * 0.3f, h - u * 0.2f, u * 0.6f, u * 0.045f), "DRONE  BATTERY " + Mathf.CeilToInt(battery * 100) + "%", 0.036f, battery < 0.25f ? Danger : c);
     }
 
+    // What to do next, and which way it is.
+    void Job()
+    {
+        if (!intel) return;
+        float u = U, w = Screen.width, h = Screen.height;
+        if (Complete)
+        {
+            Box(new Rect(0, 0, w, h), new Color(0, 0.05f, 0.03f, 0.7f));
+            Text(new Rect(0, h / 2 - u * 0.2f, w, u * 0.2f), "MISSION COMPLETE", 0.12f, Color.white);
+            int s = Mathf.RoundToInt(MissionTime);
+            Text(new Rect(0, h / 2 + u * 0.06f, w, u * 0.08f), "TIME  " + s / 60 + ":" + (s % 60).ToString("00"), 0.055f, Amber);
+            return;
+        }
+        Text(new Rect(u * 0.035f, u * 0.125f, u, u * 0.05f), Objective, 0.038f, Color.white, TextAnchor.MiddleLeft);
+        if (droneOut || !OnScreen(Goal, out var at)) return;
+        var was = GUI.matrix;
+        var centre = new Vector2(at.x, h - at.y);
+        GUIUtility.RotateAroundPivot(45, centre);
+        Box(new Rect(centre.x - u * 0.012f, centre.y - u * 0.012f, u * 0.024f, u * 0.024f), Amber);
+        GUI.matrix = was;
+        Text(Around(at + Vector2.up * u * 0.042f, u * 0.2f, u * 0.04f), Mathf.RoundToInt(Vector3.Distance(transform.position, Goal)) + " m", 0.03f, Amber);
+    }
+
     // How visible he is and what the guard knows.
     void Status()
     {
@@ -430,7 +455,7 @@ public partial class Player
                 Box(new Rect(w / 2 - u * 0.2f * (watcher.Chasing ? 1 : alert), u * 0.17f, u * 0.4f * (watcher.Chasing ? 1 : alert), u * 0.012f), c);
             }
         }
-        if (Frozen)
+        if (Frozen && !Complete)
         {
             Box(new Rect(0, 0, w, h), new Color(0.25f, 0, 0, 0.45f));
             Text(new Rect(0, h / 2 - u * 0.1f, w, u * 0.2f), Blown ? "CAUGHT IN THE BLAST" : "CAUGHT", Blown ? 0.1f : 0.16f, Color.white);
