@@ -4,6 +4,7 @@ import io, json, os, subprocess, sys, tempfile, zipfile
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))   # -I leaves the script folder out
 from glb2obj import convert
+import sounds
 
 REPO = "richid-stack/Game-Asset"
 WANT = {"mixamo-locomotion.zip": ["gh_Walking", "gh_Running", "gh_Fast_Run", "gh_Walking_Backwards", "gh_Left_Strafe_Walking", "gh_Right_Strafe_Walking"],
@@ -63,6 +64,14 @@ def main(out):
                     continue
                 folder = found[0].rsplit("/", 1)[0] + "/"
                 print(name, "points:", convert(z.read(found[0]), out, name, only, lambda uri: z.read(folder + uri)))
+    with tempfile.TemporaryDirectory() as tmp:
+        rel = json.loads(get(f"https://api.github.com/repos/{REPO}/releases/tags/assets-audio", "application/vnd.github+json"))
+        ids = {a["name"]: a["id"] for a in rel["assets"]}
+        packs = []
+        for part in ("foley", "foley-extra", "combat", "combat-extra", "ghana-world"):
+            packs.append(os.path.join(tmp, part + ".zip"))
+            get(f"https://api.github.com/repos/{REPO}/releases/assets/{ids[f'freesound-{part}.part-001.zip']}", "application/octet-stream", packs[-1])
+        sounds.main(packs, os.path.join(out, "sfx"))
     print("private moves ready:", len(os.listdir(out)))
 
 

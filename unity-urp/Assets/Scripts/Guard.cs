@@ -8,6 +8,7 @@ using UnityEngine.SceneManagement;
 // goes to look, chases and catches.
 public class Guard : MonoBehaviour
 {
+    float walked;
     public Player player;
     public Vector3[] route;
     public AnimationClip[] clips;   // idle, walk, jog, die facing the shot, die from behind
@@ -140,6 +141,8 @@ public class Guard : MonoBehaviour
             return;
         }
         if (standStill) { Animate(0); return; }
+        walked += agent.velocity.magnitude * Time.deltaTime;
+        if (walked > 0.75f) { walked = 0; player.SayAt("stone", transform.position, 0.45f); }
         if (state == State.Caught)
         {
             agent.isStopped = true;

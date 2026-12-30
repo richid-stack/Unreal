@@ -13,8 +13,7 @@ public partial class Player
     Vector3 aimAt, muzzleTo;
     Light flash;
     AudioSource speaker;
-    AudioClip pop, click;
-    Transform puff;
+        Transform puff;
     float puffAt = -9;
 
     void GunStart()
@@ -23,30 +22,12 @@ public partial class Player
         flash.type = LightType.Point; flash.range = 4; flash.intensity = 6; flash.color = new Color(1f, 0.75f, 0.45f); flash.enabled = false;
         if (!cam.GetComponent<AudioListener>()) cam.gameObject.AddComponent<AudioListener>();
         speaker = gameObject.AddComponent<AudioSource>();
-        pop = Noise("pop", 0.16f, 28, 0.35f);
-        click = Noise("click", 0.05f, 80, 0.8f);
+        NightStart();
         var dust = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         Destroy(dust.GetComponent<Collider>());
         dust.GetComponent<Renderer>().material = new Material(gun.GetComponentInChildren<Renderer>().sharedMaterial) { mainTexture = null, color = new Color(0.55f, 0.5f, 0.45f) };
         puff = dust.transform;
         puff.gameObject.SetActive(false);
-    }
-
-    // Short filtered noise: enough for a suppressed shot and a dry click.
-    static AudioClip Noise(string name, float seconds, float fade, float bright)
-    {
-        const int rate = 22050;
-        var data = new float[(int)(rate * seconds)];
-        var random = new System.Random(3);
-        float low = 0;
-        for (int i = 0; i < data.Length; i++)
-        {
-            low += bright * ((float)random.NextDouble() * 2 - 1 - low);
-            data[i] = low * Mathf.Exp(-fade * i / rate) * 0.9f;
-        }
-        var clip = AudioClip.Create(name, data.Length, 1, rate, false);
-        clip.SetData(data, 0);
-        return clip;
     }
 
     // Testing: ?guntest starts a few steps behind a guard who stands still.
@@ -83,7 +64,7 @@ public partial class Player
         if (rounds == Magazine || Time.time < reloadUntil) return;
         reloadUntil = Time.time + 1.4f;
         rounds = Magazine;
-        speaker.PlayOneShot(click);
+        Say("reload", 0.7f, 0.03f);
     }
 
     // ---- moving while aiming: he faces where the camera looks, the legs follow the stick ----
@@ -226,7 +207,7 @@ public partial class Player
         kick = 1;
         flash.transform.position = muzzle + dir * 0.05f;
         flashUntil = Time.time + 0.05f;
-        speaker.PlayOneShot(pop);
+        Say("shot", 0.8f, 0.04f);
         var guards = FindObjectsByType<Guard>(FindObjectsSortMode.None);
         var end = muzzle + dir * 60;
         if (Solidly(muzzle, dir, 60, out var hit))
@@ -235,8 +216,8 @@ public partial class Player
             var guard = hit.collider.GetComponentInParent<Guard>();
             var barrel = hit.collider.GetComponentInParent<Barrel>();
             if (barrel) barrel.Detonate();
-            if (guard) { guard.Hit(hit.point.y - guard.transform.position.y > 1.48f, dir); hitAt = Time.time; }
-            else { puff.position = hit.point + hit.normal * 0.03f; puffAt = Time.time; }
+            if (guard) { guard.Hit(hit.point.y - guard.transform.position.y > 1.48f, dir); hitAt = Time.time; SayAt("flesh", hit.point, 0.8f); if (guard.Down) SayAt("body", guard.transform.position, 0.9f); }
+            else { puff.position = hit.point + hit.normal * 0.03f; puffAt = Time.time; SayAt("ricochet", hit.point, 0.5f); }
             Debug.Log($"GUN shot hit {hit.collider.name} at {hit.point} rounds={rounds}");
         }
         else Debug.Log($"GUN shot missed rounds={rounds}");

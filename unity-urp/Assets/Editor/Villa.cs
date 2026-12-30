@@ -146,7 +146,7 @@ public static partial class UrpStreet
     // Button pictures: sharp at any size, with see-through edges.
     static void Icons()
     {
-        foreach (var file in System.IO.Directory.GetFiles("Assets/Resources/UI", "*.png"))
+        foreach (var file in System.IO.System.IO.Directory.GetFiles("Assets/Resources/UI", "*.png"))
         {
             var ti = (TextureImporter)AssetImporter.GetAtPath(file.Replace('\\', '/'));
             ti.textureType = TextureImporterType.GUI;
@@ -444,6 +444,9 @@ public static partial class UrpStreet
             player.drone = Model("drone", 0.45f, false);
             player.puffLook = Puff();
             player.boomSound = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Private/boom.ogg");
+            player.sounds = System.IO.Directory.GetFiles("Assets/Private/sfx", "*.wav").OrderBy(f => f)
+                .Select(f => AssetDatabase.LoadAssetAtPath<AudioClip>(f.Replace('\\', '/'))).ToArray();
+            Debug.Log("SHOT sounds " + player.sounds.Count(c => c));
             AddGuard(hero, guardModel, route, clips.Take(3).Concat(DeathClips()).ToArray());
             Publish(scene, "Assets/PH/villa.unity", "Night Villa");
         }

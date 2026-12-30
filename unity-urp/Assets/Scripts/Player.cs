@@ -228,6 +228,7 @@ public partial class Player : MonoBehaviour
         for (int i = 1; i <= 3; i++) { span += weights[i] * strides[i] * clips[i].length / cycles[i]; share += weights[i]; }
         span = share > 0.01f ? span / share : strides[1] * clips[1].length / cycles[1];
         if (real > 0.1f) gait += Time.deltaTime * real / span;
+        Steps(real, share > 0.5f && walkClip == 1);
         for (int i = 1; i <= 3; i++)
         {
             playables[i].SetSpeed(0);

@@ -5,7 +5,6 @@ public partial class Player
 {
     bool inLeaves;
     float nextRustle;
-    AudioClip rustle;
 
     // Down among the leaves he is hard to make out.
     public bool Hidden => inLeaves && crouched;
@@ -22,9 +21,7 @@ public partial class Player
             f.Brush(transform.position);
             if (Time.time < nextRustle) continue;
             nextRustle = Time.time + (Speed > 2 ? 0.25f : 0.5f);
-            if (!rustle) rustle = Noise("rustle", 0.3f, 2.5f, 0.8f);
-            speaker.pitch = Random.Range(0.8f, 1.2f);
-            speaker.PlayOneShot(rustle, Mathf.Clamp(Speed / 5, 0.15f, 0.7f));
+            Say("leaves", Mathf.Clamp(Speed / 6, 0.12f, 0.45f), 0.15f);
             if (watcher && !watcher.Down && Speed > 2.5f) watcher.Hear(transform.position, 7);
         }
     }

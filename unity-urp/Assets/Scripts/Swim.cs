@@ -12,7 +12,6 @@ public partial class Player
     bool inWater, swimming, diving;
     float stir, breath = 1, rise, swimClock, lift01, fallClock, nextStroke;
     ParticleSystem spray;
-    AudioClip splash;
 
     public bool Submerged => inWater && breath > 0 && (swimming ? diving : crouched);
 
@@ -21,15 +20,13 @@ public partial class Player
     void SwimStart()
     {
         spray = Cloud("spray", puffLook, new Color(0.65f, 0.82f, 0.95f, 0.8f), 0, 1);
-        splash = Noise("splash", 0.8f, 2, 0.55f);
     }
 
     void Splash(Vector3 at, float force)
     {
         at.y = waterY + 0.05f;
         Burst(spray, at, Mathf.RoundToInt(14 + 60 * force), 0.35f, 0.8f + 2 * force, 1.5f + 3 * force, 0.09f + 0.12f * force, 0.5f + 0.4f * force);
-        speaker.pitch = Random.Range(0.85f, 1.15f);
-        speaker.PlayOneShot(splash, 0.2f + 0.8f * force);
+        if (force > 0.3f) Say("splash", 0.4f + 0.6f * force); else Say("wade", 0.25f + force);
         if (watcher && !watcher.Down && force > 0.2f) watcher.Hear(at, 4 + 14 * force);
     }
 
