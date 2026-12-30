@@ -10,6 +10,7 @@ public class Guard : MonoBehaviour
 {
     public Player player;
     public Vector3[] route;
+    public float[] strides;
     public AnimationClip[] clips;   // idle, walk, jog, die facing the shot, die from behind
     public Light torch;
 
@@ -156,6 +157,7 @@ public class Guard : MonoBehaviour
                 (2.4f, 0.3f, distance / ViewDistance);
             if (distance < 2.5f) rate = 3;
             if (player.Crouched) rate *= 0.5f;
+            if (player.Hidden) rate *= 0.25f;   // leaves break up his shape
             if (player.Speed > 0.3f) rate *= 1.3f;
             meter = Mathf.Min(1, meter + rate * Time.deltaTime);
             if (meter > 0.3f) lastSeen = player.transform.position;
@@ -219,6 +221,8 @@ public class Guard : MonoBehaviour
 
     bool Arrived() => !agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.1f;
 
+    float Stride(int i, float otherwise) => strides != null && strides[i] > 0.3f ? strides[i] : otherwise;
+
     void Animate(float speed)
     {
         float walk = speed < 1.5f ? Mathf.Clamp01(speed / 1.2f) : 1 - Mathf.Clamp01((speed - 1.5f) / 1.4f);
@@ -233,6 +237,7 @@ public class Guard : MonoBehaviour
             if (playables[i].GetTime() > clips[i].length) playables[i].SetTime(playables[i].GetTime() % clips[i].length);
         }
         if (total > 0) for (int i = 0; i < 3; i++) mixer.SetInputWeight(i, mixer.GetInputWeight(i) / total);
-        playables[1].SetSpeed(Mathf.Clamp(speed / 1.5f, 0.7f, 1.4f));
+        playables[1].SetSpeed(Mathf.Clamp(speed / Stride(1, 1.5f), 0.6f, 1.6f));
+        playables[2].SetSpeed(Mathf.Clamp(speed / Stride(2, 3.4f), 0.6f, 1.6f));
     }
 }

@@ -13,7 +13,10 @@ public partial class Player : MonoBehaviour
     public AnimationClip[] clips;   // idle, walk, jog, sprint, crouch idle, crouch walk
 
     const float StandHeight = 1.8f, CrouchHeight = 1.2f;
-    const float WalkSpeed = 1.5f, JogSpeed = 3.2f, SprintSpeed = 5.2f, CrouchSpeed = 1.2f;
+    const float WalkSpeed = 1.5f, JogSpeed = 3.4f, SprintSpeed = 5.4f, CrouchSpeed = 1.2f;
+    public float[] strides;    // ground speed each walking clip was captured at (measured in the editor)
+    int walkClip = 1;          // which way he is stepping while aiming
+    bool Stepping(int i) => i < 6 || i >= clips.Length - 3;
 
     public static bool Frozen;   // set when caught
     public bool Crouched => crouched;
@@ -82,6 +85,7 @@ public partial class Player : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P)) Pause(!Paused);
         if (Paused) { ReadControls(); return; }
         BoomUpdate();
+        BrushUpdate();
         if (Frozen) { DroneBack(); ReadControls(); Speed = 0; Animate(0); return; }
         Vector2 stick = ReadControls();
         if (Paused) return;
@@ -118,7 +122,7 @@ public partial class Player : MonoBehaviour
             else if (sprinting || Input.GetKey(KeyCode.LeftShift)) want = SprintSpeed;
             else want = push < 0.6f ? WalkSpeed : JogSpeed;
         }
-        speed = Mathf.MoveTowards(speed, want, 10 * Time.deltaTime);
+        speed = Mathf.MoveTowards(speed, want * Drag, 10 * Time.deltaTime);
         if (push > 0.1f)
         {
             var dir = Quaternion.Euler(0, yaw, 0) * new Vector3(stick.x, 0, stick.y);
@@ -177,26 +181,26 @@ public partial class Player : MonoBehaviour
     {
         var target = new float[clips.Length];
         if (crouched) { float k = Mathf.Clamp01(real / CrouchSpeed); target[4] = 1 - k; target[5] = k; }
-        else if (real < WalkSpeed) { float k = real / WalkSpeed; target[0] = 1 - k; target[1] = k; }
+        else if (real < WalkSpeed) { float k = real / WalkSpeed; target[0] = 1 - k; target[walkClip] = k; }
         else if (real < JogSpeed) { float k = (real - WalkSpeed) / (JogSpeed - WalkSpeed); target[1] = 1 - k; target[2] = k; }
         else { float k = Mathf.Clamp01((real - JogSpeed) / (SprintSpeed - JogSpeed)); target[2] = 1 - k; target[3] = k; }
         for (int i = 0; i < clips.Length; i++)
         {
             weights[i] = Mathf.MoveTowards(weights[i], target[i], 5 * Time.deltaTime);
             mixer.SetInputWeight(i, weights[i]);
-            if (i < 6 && playables[i].GetTime() > clips[i].length) playables[i].SetTime(playables[i].GetTime() % clips[i].length);
+            if (Stepping(i) && playables[i].GetTime() > clips[i].length) playables[i].SetTime(playables[i].GetTime() % clips[i].length);
         }
-        float total = 0; for (int i = 0; i < 6; i++) total += weights[i];
+        float total = 0; for (int i = 0; i < clips.Length; i++) if (Stepping(i)) total += weights[i];
         if (act >= 0 && act < clips.Length) { playables[act].SetSpeed(0); playables[act].SetTime(actTime * clips[act].length); }
         if (moves == null) moves = new float[clips.Length];
         float shown = 0;
-        for (int i = 6; i < clips.Length; i++) { moves[i] = Mathf.MoveTowards(moves[i], i == act ? 1 : 0, 6 * Time.deltaTime); shown += moves[i]; }
+        for (int i = 6; i < clips.Length - 3; i++) { moves[i] = Mathf.MoveTowards(moves[i], i == act ? 1 : 0, 6 * Time.deltaTime); shown += moves[i]; }
         for (int i = 0; i < clips.Length; i++)
-            mixer.SetInputWeight(i, i < 6 ? weights[i] / Mathf.Max(total, 0.001f) * Mathf.Max(0, 1 - shown) : moves[i] / Mathf.Max(shown, 1));
-        playables[1].SetSpeed(Mathf.Clamp(real / WalkSpeed, 0.7f, 1.6f));
-        playables[5].SetSpeed(Mathf.Clamp(real / CrouchSpeed, 0.6f, 1.4f));
+            mixer.SetInputWeight(i, Stepping(i) ? weights[i] / Mathf.Max(total, 0.001f) * Mathf.Max(0, 1 - shown) : moves[i] / Mathf.Max(shown, 1));
+        for (int i = 1; i < clips.Length; i++)
+            if (Stepping(i) && i != 4) playables[i].SetSpeed(strides != null && strides[i] > 0.3f ? Mathf.Clamp(real / strides[i], 0.6f, 1.7f) : 1);
         // Walking backwards while aiming plays the walk in reverse.
-        if (backwards) foreach (int i in new[] { 1, 5 })
+        if (backwards) foreach (int i in new[] { 5 })
         {
             playables[i].SetSpeed(0);
             playables[i].SetTime(Mathf.Repeat((float)playables[i].GetTime() - Time.deltaTime, clips[i].length));
@@ -237,6 +241,14 @@ public partial class Player : MonoBehaviour
         cam.transform.SetPositionAndRotation(pivot + turn * Vector3.back * distance, turn);
         GunPose();   // after the camera, so he aims exactly where it looks
         BoomPose();
+        // Testing: ?frontview and ?sideways watch him from in front and from the side.
+        bool front = Application.absoluteURL.Contains("frontview"), flank = Application.absoluteURL.Contains("flankview");
+        if (front || flank)
+        {
+            var eye = transform.position + (front ? transform.forward : transform.right) * 3 + Vector3.up * 1.1f;
+            cam.transform.position = eye;
+            cam.transform.rotation = Quaternion.LookRotation(transform.position + Vector3.up * 0.95f - eye);
+        }
         // Testing: add "sideview" to the address to look at the grip from his right.
         if (Application.absoluteURL.Contains("sideview") && aiming)
         {

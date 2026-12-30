@@ -73,7 +73,7 @@ public partial class Player
         if (climb != Climb.None) return;
         if (inCover) LeaveCover();
         aiming = !aiming;
-        if (!aiming) backwards = false;
+        if (!aiming) { backwards = false; walkClip = 1; }
         act = -1; standAt = -1;
         Debug.Log("GUN aiming " + aiming);
     }
@@ -92,13 +92,26 @@ public partial class Player
     {
         float dt = Time.deltaTime, push = stick.magnitude;
         transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0, yaw, 0), 1 - Mathf.Exp(-16 * dt));
-        float want = push > 0.1f ? (crouched ? CrouchSpeed : WalkSpeed) * Mathf.Min(1, push * 1.4f) : 0;
+        float want = push > 0.1f ? (crouched ? CrouchSpeed : WalkSpeed) * Mathf.Min(1, push * 1.4f) * Drag : 0;
         speed = Mathf.MoveTowards(speed, want, 10 * dt);
         var dir = push > 0.1f ? Quaternion.Euler(0, yaw, 0) * new Vector3(stick.x, 0, stick.y).normalized : transform.forward;
         float turn = push > 0.1f ? Vector3.SignedAngle(transform.forward, dir, Vector3.up) : 0;
-        backwards = Mathf.Abs(turn) > 110;
-        if (backwards) turn = Mathf.DeltaAngle(180, turn);
-        legTurn = Mathf.MoveTowards(legTurn, Mathf.Clamp(turn, -80, 80), 360 * dt);
+        walkClip = 1;
+        backwards = false;
+        if (crouched)
+        {
+            // Only one crouched walk: turn the legs, or play it backwards.
+            backwards = Mathf.Abs(turn) > 110;
+            if (backwards) turn = Mathf.DeltaAngle(180, turn);
+        }
+        else if (push > 0.1f)
+        {
+            // Real steps to the side and back; the hips only make up the difference.
+            if (Mathf.Abs(turn) > 130) { walkClip = clips.Length - 1; turn = Mathf.DeltaAngle(180, turn); }
+            else if (turn > 50) { walkClip = clips.Length - 2; turn -= 90; }
+            else if (turn < -50) { walkClip = clips.Length - 3; turn += 90; }
+        }
+        legTurn = Mathf.MoveTowards(legTurn, Mathf.Clamp(turn, -50, 50), 360 * dt);
         fall = body.isGrounded ? -2 : fall - 9.81f * dt;
         var before = transform.position;
         body.Move((dir * speed + Vector3.up * fall) * dt);

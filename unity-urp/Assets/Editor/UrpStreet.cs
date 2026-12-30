@@ -201,10 +201,40 @@ public static partial class UrpStreet
         var rs = g.GetComponentsInChildren<Renderer>();
         var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
         g.transform.position += new Vector3(pos.x - b.center.x, pos.y - b.min.y, pos.z - b.center.z);
-        foreach (var mf in g.GetComponentsInChildren<MeshFilter>())
+        g.name = role;
+        if (role == "plant" || role == "shrub") Leaves(g, role == "plant");
+        else foreach (var mf in g.GetComponentsInChildren<MeshFilter>())
             if (mf.sharedMesh) mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
         g.name = role;   // the game camera looks past plants and shrubs by name
         Debug.Log("SHOT model " + role + " size " + b.size);
+    }
+
+    static void Leaves(GameObject g, bool potted)
+    {
+        var rs = g.GetComponentsInChildren<Renderer>();
+        var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
+        // Sway about the foot of the plant, not wherever the model's own origin is.
+        var root = new GameObject(g.name).transform;
+        root.position = new Vector3(b.center.x, b.min.y, b.center.z);
+        g.transform.SetParent(root, true);
+        var leaves = root.gameObject.AddComponent<Foliage>();
+        leaves.radius = Mathf.Max(b.extents.x, b.extents.z) + 0.15f;
+        leaves.height = b.size.y;
+        if (!potted) return;
+        // The pot: as wide as the lowest part of the model.
+        float wide = 0;
+        foreach (var mf in g.GetComponentsInChildren<MeshFilter>())
+            foreach (var v in mf.sharedMesh.vertices)
+            {
+                var p = mf.transform.TransformPoint(v) - root.position;
+                if (p.y < b.size.y * 0.15f) wide = Mathf.Max(wide, new Vector2(p.x, p.z).magnitude);
+            }
+        var pot = new GameObject("pot").AddComponent<CapsuleCollider>();
+        pot.transform.position = root.position;
+        pot.radius = Mathf.Clamp(wide, 0.1f, 0.4f);
+        pot.height = Mathf.Max(0.45f, b.size.y * 0.3f);
+        pot.center = Vector3.up * pot.height / 2;
+        Debug.Log("SHOT pot radius " + pot.radius + " plant " + b.size);
     }
 
     // A Rocketbox character, posed from a mocap clip and stood on the pavement.
@@ -276,26 +306,74 @@ public static partial class UrpStreet
         mi.SaveAndReimport();
     }
 
-    // The CC0 clips, made loopable and retargetable to any human.
-    static AnimationClip[] PlayerClips()
+    // Motion-captured walking and running (from the private library): the first six, in the order Player expects.
+    static readonly string[] Moves = { "gh_Breathing_Idle", "gh_Walking", "gh_Running", "gh_Fast_Run", "Crouch_Idle", "Crouch_Walk_Forward" };
+    // Stepping sideways and backwards while aiming; these go after all the other moves.
+    static readonly string[] AimMoves = { "gh_Left_Strafe_Walking", "gh_Right_Strafe_Walking", "gh_Walking_Backwards" };
+
+    static AnimationClip Loop(string name)
     {
-        Humanoid(Library);
-        var mi = (ModelImporter)AssetImporter.GetAtPath(Library);
+        var file = "Assets/Private/" + name + ".fbx";
+        Humanoid(file);
+        var mi = (ModelImporter)AssetImporter.GetAtPath(file);
         var takes = mi.defaultClipAnimations;
         foreach (var t in takes)
         {
             t.loopTime = true;
-            t.lockRootRotation = t.lockRootHeightY = t.lockRootPositionXZ = true;
-            // Face the body forward and stand it on its feet, whatever the source file did.
-            t.keepOriginalOrientation = t.keepOriginalPositionY = t.keepOriginalPositionXZ = false;
-            t.heightFromFeet = true;
+            // The body faces the way the actor faced; the travel is left out, the game moves him itself.
+            t.lockRootRotation = t.keepOriginalOrientation = true;
+            t.lockRootHeightY = true; t.keepOriginalPositionY = false; t.heightFromFeet = true;
+            t.lockRootPositionXZ = t.keepOriginalPositionXZ = false;
         }
         mi.clipAnimations = takes;
         mi.SaveAndReimport();
-        var all = AssetDatabase.LoadAllAssetsAtPath(Library).OfType<AnimationClip>().Where(c => !c.name.StartsWith("__")).ToArray();
-        var walking = Moves.Select(n => { var c = all.FirstOrDefault(x => x.name.Split('|').Last() == n);
-            Debug.Log("SHOT clip " + n + " found=" + (c != null) + (c ? " human=" + c.humanMotion : "")); return c; }).ToArray();
-        return walking.Concat(ClimbClips()).Concat(PrivateClips()).Concat(CoverClips()).Concat(ThrowClips()).ToArray();
+        var c = AssetDatabase.LoadAllAssetsAtPath(file).OfType<AnimationClip>().FirstOrDefault(x => !x.name.StartsWith("__"));
+        Debug.Log("SHOT clip " + name + " found=" + (c != null) + (c ? " human=" + c.humanMotion + " length=" + c.length : ""));
+        if (!c || !c.humanMotion) throw new Exception("move not usable: " + name);
+        return c;
+    }
+
+    static AnimationClip[] PlayerClips() =>
+        Moves.Select(Loop).Concat(ClimbClips()).Concat(PrivateClips()).Concat(CoverClips()).Concat(ThrowClips()).Concat(AimMoves.Select(Loop)).ToArray();
+
+    // How fast the ground passes under each walking clip on this body: the speed of the planted foot.
+    // The game plays each clip at (real speed / this), so the feet do not slide.
+    static float[] Strides(GameObject hero, AnimationClip[] clips)
+    {
+        var animator = hero.GetComponent<Animator>();
+        var strides = new float[clips.Length];
+        var indices = new[] { 1, 2, 3, 5, clips.Length - 3, clips.Length - 2, clips.Length - 1 };
+        foreach (var i in indices)
+        {
+            var graph = PlayableGraph.Create("measure");
+            var play = AnimationClipPlayable.Create(graph, clips[i]);
+            AnimationPlayableOutput.Create(graph, "out", animator).SetSourcePlayable(play);
+            var left = animator.GetBoneTransform(HumanBodyBones.LeftFoot); var right = animator.GetBoneTransform(HumanBodyBones.RightFoot);
+            var hipL = animator.GetBoneTransform(HumanBodyBones.LeftUpperLeg); var hipR = animator.GetBoneTransform(HumanBodyBones.RightUpperLeg);
+            const int n = 48;
+            var l = new Vector3[n + 1]; var r = new Vector3[n + 1];
+            var facing = Vector3.zero;
+            for (int k = 0; k <= n; k++)
+            {
+                play.SetTime(clips[i].length * k / n);
+                graph.Evaluate(0);
+                l[k] = hero.transform.InverseTransformPoint(left.position); r[k] = hero.transform.InverseTransformPoint(right.position);
+                facing += Vector3.Cross(hero.transform.InverseTransformDirection(hipR.position - hipL.position), Vector3.up).normalized;
+            }
+            var sum = Vector3.zero; int count = 0;
+            for (int k = 0; k < n; k++)
+            {
+                bool useLeft = l[k].y + l[k + 1].y < r[k].y + r[k + 1].y;
+                var v = (useLeft ? l[k + 1] - l[k] : r[k + 1] - r[k]) * (n / clips[i].length);
+                v.y = 0; sum += v; count++;
+            }
+            var ground = sum / count;
+            strides[i] = ground.magnitude;
+            facing.y = 0;
+            Debug.Log($"SHOT stride {clips[i].name} #{i} ground={strides[i]:F2} m/s foot moves x={ground.x:F2} z={ground.z:F2} hips face {Vector3.SignedAngle(Vector3.forward, facing, Vector3.up):F0} deg");
+            graph.Destroy();
+        }
+        return strides;
     }
 
     // One-off moves for climbing and jumping, in the order Player expects after the walking clips.
@@ -812,7 +890,9 @@ public static partial class UrpStreet
         var body = hero.AddComponent<CharacterController>();
         body.height = 1.8f; body.radius = 0.3f; body.center = Vector3.up * 0.9f; body.stepOffset = 0.3f; body.skinWidth = 0.03f;
         var player = hero.AddComponent<Player>();
+        hero.GetComponent<Animator>().applyRootMotion = false;
         player.cam = cam; player.clips = clips;
+        player.strides = Strides(hero, clips);
         cam.fieldOfView = 55;
         cam.transform.position = feet + new Vector3(0.35f, 2f, -3.2f);
         cam.transform.rotation = Quaternion.Euler(12, 0, 0);
