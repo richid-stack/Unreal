@@ -1,0 +1,60 @@
+name: Unity Android app
+
+# Builds the night villa as an installable APK and puts it on the "android" release (approved by the repo owner).
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: unity-license
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+      UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift
+          sudo docker image prune -af >/dev/null
+          df -h /
+      - uses: actions/checkout@v4
+      - name: Fetch CC0 and MIT assets
+        run: |
+          python3 -I scripts/fetch_polyhaven.py unity-urp/Assets/PH
+          python3 -I scripts/fetch_people.py unity-urp/Assets/PH/people
+      - name: Fetch private assets
+        env:
+          ASSETS_TOKEN: ${{ secrets.ASSETS_TOKEN }}
+        run: |
+          command -v ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
+          python3 -I scripts/fetch_private.py unity-urp/Assets/Private
+      # One signing key kept between builds, so a new app installs over the old one.
+      - uses: actions/cache@v4
+        with:
+          path: keystore
+          key: android-keystore-v1
+      - name: Make the signing key if there is none
+        run: |
+          mkdir -p keystore
+          [ -f keystore/game.keystore ] || keytool -genkeypair -keystore keystore/game.keystore -storepass android -keypass android \
+            -alias game -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Night Villa test build"
+      - name: Build
+        run: |
+          mkdir -p out
+          TAG=$(curl -fsS "https://hub.docker.com/v2/repositories/unityci/editor/tags?page_size=100&name=ubuntu-6000.7" | jq -r '.results[].name' | grep -E '^ubuntu-6000\.7\.[0-9]+f[0-9]+-android-[0-9]+$' | sort -V | tail -1)
+          [ -n "$TAG" ] || { echo "no 6.7 android image"; exit 1; }
+          echo "IMAGE $TAG"
+          docker run --rm --shm-size=4g -e PROJECT=unity-urp -e TARGET=Android -e SETUP=UrpStreet.Setup -e METHOD=UrpStreet.RenderVilla \
+            -e KEYSTORE=/work/keystore/game.keystore -e BUILD_NUMBER=${{ github.run_number }} \
+            -e UNITY_EMAIL -e UNITY_PASSWORD -v "$PWD:/work" -v "$PWD/out:/out" "unityci/editor:$TAG" bash /work/scripts/unity_render.sh
+          test -f out/NightVilla.apk
+          ls -lh out/NightVilla.apk
+      - name: Publish the app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view android >/dev/null 2>&1 || gh release create android --title "Night Villa for Android" --notes "Download NightVilla.apk on your phone and open it. Credits: CREDITS.md."
+          gh release upload android out/NightVilla.apk --clobber

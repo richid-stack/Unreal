@@ -11,7 +11,9 @@ using UnityEngine.Rendering.Universal;
 
 public static partial class UrpStreet
 {
-    static bool Web => EditorUserBuildSettings.activeBuildTarget == BuildTarget.WebGL;
+    // Web: the builds that run on a phone (browser or app), with lighter settings.
+    static bool Web => EditorUserBuildSettings.activeBuildTarget == BuildTarget.WebGL || Android;
+    static bool Android => EditorUserBuildSettings.activeBuildTarget == BuildTarget.Android;
 
     static Texture2D Tex(string path, bool normal = false, bool linear = false, bool readable = false)
     {
@@ -870,6 +872,7 @@ public static partial class UrpStreet
     static void Publish(UnityEngine.SceneManagement.Scene scene, string path, string title)
     {
         EditorSceneManager.SaveScene(scene, path);
+        if (Android) { PublishApk(path, title); return; }
         PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
         PlayerSettings.WebGL.decompressionFallback = true;   // GitHub Pages sends no Content-Encoding header
         EditorUserBuildSettings.webGLBuildSubtarget = WebGLTextureSubtarget.ASTC;   // phone GPUs
@@ -878,6 +881,43 @@ public static partial class UrpStreet
         {
             scenes = new[] { path }, locationPathName = "/out/web",
             target = BuildTarget.WebGL, options = BuildOptions.None
+        });
+        Debug.Log("SHOT build " + report.summary.result + " size " + report.summary.totalSize + " errors " + report.summary.totalErrors);
+        if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded) EditorApplication.Exit(1);
+    }
+
+    // The installable app: 64-bit, landscape, everything inside so it plays with no network.
+    static void PublishApk(string path, string title)
+    {
+        var android = UnityEditor.Build.NamedBuildTarget.Android;
+        PlayerSettings.productName = title;
+        PlayerSettings.companyName = "richid";
+        PlayerSettings.SetApplicationIdentifier(android, "com.richid.nightvilla");
+        PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
+        PlayerSettings.SetManagedStrippingLevel(android, ManagedStrippingLevel.Minimal);
+        PlayerSettings.stripEngineCode = false;
+        PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+        PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
+        PlayerSettings.allowedAutorotateToPortrait = PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+        PlayerSettings.allowedAutorotateToLandscapeLeft = PlayerSettings.allowedAutorotateToLandscapeRight = true;
+        int number = int.TryParse(Environment.GetEnvironmentVariable("BUILD_NUMBER"), out var n) ? n : 1;
+        PlayerSettings.bundleVersion = "0." + number;
+        PlayerSettings.Android.bundleVersionCode = number;
+        // The same key every time, so a new build installs over the old one.
+        var key = Environment.GetEnvironmentVariable("KEYSTORE");
+        if (!string.IsNullOrEmpty(key) && File.Exists(key))
+        {
+            PlayerSettings.Android.useCustomKeystore = true;
+            PlayerSettings.Android.keystoreName = key;
+            PlayerSettings.Android.keystorePass = PlayerSettings.Android.keyaliasPass = "android";
+            PlayerSettings.Android.keyaliasName = "game";
+        }
+        EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ASTC;
+        EditorUserBuildSettings.buildAppBundle = false;
+        var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+        {
+            scenes = new[] { path }, locationPathName = "/out/NightVilla.apk",
+            target = BuildTarget.Android, options = BuildOptions.CompressWithLz4HC
         });
         Debug.Log("SHOT build " + report.summary.result + " size " + report.summary.totalSize + " errors " + report.summary.totalErrors);
         if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded) EditorApplication.Exit(1);

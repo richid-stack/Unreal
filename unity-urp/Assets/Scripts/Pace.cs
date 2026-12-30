@@ -18,6 +18,10 @@ public partial class Player
     {
         pipeline = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
         if (pipeline) authoredScale = pipeline.renderScale;
+        if (Application.platform != RuntimePlatform.Android) return;
+        Screen.sleepTimeout = SleepTimeout.NeverSleep;
+        // Modern phone screens are far denser than the eye needs here: draw about 900 lines.
+        if (pipeline) pipeline.renderScale = authoredScale = Mathf.Min(1, 900f / Mathf.Min(Screen.width, Screen.height));
     }
 
     void PaceUpdate()
@@ -29,7 +33,7 @@ public partial class Player
         Fps = Mathf.RoundToInt(paceFrames / paceTime);
         paceTime = 0; paceFrames = 0;
         if (!pipeline || Time.timeSinceLevelLoad < 4) return;
-        if (Fps < 40) { goodSeconds = 0; pipeline.renderScale = Mathf.Max(Softest, pipeline.renderScale - 0.1f); }
+        if (Fps < 40) { goodSeconds = 0; pipeline.renderScale = Mathf.Max(authoredScale * Softest, pipeline.renderScale - 0.1f); }
         else if (Fps > 52 && ++goodSeconds >= 3) { goodSeconds = 0; pipeline.renderScale = Mathf.Min(authoredScale, pipeline.renderScale + 0.05f); }
     }
 }
