@@ -18,7 +18,11 @@ def local(n):
             r[6] * s[2], r[7] * s[2], r[8] * s[2], 0, t[0], t[1], t[2], 1]
 
 
-def convert(data, out, name):
+def load(data, fetch):
+    """The model description and its binary buffers, from a .glb or a .gltf (with fetch() for its side files)."""
+    if data[:4] != b"glTF":
+        js = json.loads(data)
+        return js, [fetch(b["uri"]) for b in js["buffers"]]
     pos, js, blob = 12, None, b""
     while pos < len(data):
         size, kind = struct.unpack_from("<I4s", data, pos)
@@ -28,38 +32,50 @@ def convert(data, out, name):
         else:
             blob = chunk
         pos += 8 + size
+    return js, [blob]
+
+
+def convert(data, out, name, only=None, fetch=None):
+    """Writes name.obj, name.mtl, name.txt (one material a line) and textures. 'only' keeps meshes so named."""
+    js, buffers = load(data, fetch)
 
     def view(i):
         v = js["bufferViews"][i]
-        return v.get("byteOffset", 0), v.get("byteStride", 0)
+        return buffers[v["buffer"]], v.get("byteOffset", 0), v.get("byteStride", 0), v["byteLength"]
 
     def read(i):
         a = js["accessors"][i]
-        off, stride = view(a["bufferView"])
+        blob, off, stride, _ = view(a["bufferView"])
         off += a.get("byteOffset", 0)
         n = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}[a["type"]]
         c = {5121: "B", 5123: "H", 5125: "I", 5126: "f"}[a["componentType"]]
         step = stride or struct.calcsize(c) * n
         return [struct.unpack_from("<%d%s" % (n, c), blob, off + k * step) for k in range(a["count"])]
 
-    lines, count = [], [0]
+    lines, count, used = ["mtllib %s.mtl" % name], [0], []
 
     def walk(i, parent):
         node = js["nodes"][i]
         m = mul(parent, local(node))
-        if "mesh" in node:
+        if "mesh" in node and (not only or only in js["meshes"][node["mesh"]].get("name", "")):
             for p in js["meshes"][node["mesh"]]["primitives"]:
                 at = p["attributes"]
-                v, nr, uv = read(at["POSITION"]), read(at["NORMAL"]), read(at["TEXCOORD_0"])
+                v = read(at["POSITION"])
+                nr = read(at["NORMAL"]) if "NORMAL" in at else [(0, 1, 0)] * len(v)
+                uv = read(at["TEXCOORD_0"]) if "TEXCOORD_0" in at else [(0, 0)] * len(v)
                 for x, y, z in v:
                     lines.append("v %f %f %f" % tuple(m[r] * x + m[4 + r] * y + m[8 + r] * z + m[12 + r] for r in range(3)))
                 for x, y, z in nr:
                     d = [m[r] * x + m[4 + r] * y + m[8 + r] * z for r in range(3)]
                     l = sum(q * q for q in d) ** 0.5 or 1
                     lines.append("vn %f %f %f" % tuple(q / l for q in d))
-                for u, w in uv:
-                    lines.append("vt %f %f" % (u, 1 - w))
-                idx = [q[0] for q in read(p["indices"])]
+                for q in uv:
+                    lines.append("vt %f %f" % (q[0], 1 - q[1]))
+                mat = p.get("material", 0)
+                if mat not in used:
+                    used.append(mat)
+                lines.append("usemtl m%d" % mat)
+                idx = [q[0] for q in read(p["indices"])] if "indices" in p else list(range(len(v)))
                 for k in range(0, len(idx), 3):
                     lines.append("f " + " ".join("%d/%d/%d" % ((j + 1 + count[0],) * 3) for j in idx[k:k + 3]))
                 count[0] += len(v)
@@ -70,15 +86,30 @@ def convert(data, out, name):
         walk(root, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])
     with open(os.path.join(out, name + ".obj"), "w") as f:
         f.write("\n".join(lines))
+    with open(os.path.join(out, name + ".mtl"), "w") as f:
+        f.write("".join("newmtl m%d\n" % i for i in used))
 
-    mat = js["materials"][0]
-    wanted = {"_color": mat.get("pbrMetallicRoughness", {}).get("baseColorTexture"), "_normal": mat.get("normalTexture")}
-    for suffix, tex in wanted.items():
-        if not tex:
-            continue
-        img = js["images"][js["textures"][tex["index"]]["source"]]
-        off, _ = view(img["bufferView"])
-        ext = ".png" if img["mimeType"] == "image/png" else ".jpg"
-        with open(os.path.join(out, name + suffix + ext), "wb") as f:
-            f.write(blob[off:off + js["bufferViews"][img["bufferView"]]["byteLength"]])
+    table = []
+    for i in used:
+        mat = js.get("materials", [{}])[i] if js.get("materials") else {}
+        pbr = mat.get("pbrMetallicRoughness", {})
+        colour = [c ** (1 / 2.2) for c in pbr.get("baseColorFactor", [1, 1, 1, 1])[:3]]
+        files = []
+        for suffix, tex in (("color", pbr.get("baseColorTexture")), ("normal", mat.get("normalTexture"))):
+            if not tex:
+                files.append("-")
+                continue
+            img = js["images"][js["textures"][tex["index"]]["source"]]
+            if "uri" in img:
+                raw, ext = fetch(img["uri"]), os.path.splitext(img["uri"])[1]
+            else:
+                blob, off, _, length = view(img["bufferView"])
+                raw, ext = blob[off:off + length], ".png" if img["mimeType"] == "image/png" else ".jpg"
+            file = "%s_%d_%s%s" % (name, i, suffix, ext)
+            with open(os.path.join(out, file), "wb") as f:
+                f.write(raw)
+            files.append(file)
+        table.append("m%d %f %f %f %s %s" % (i, *colour, *files))
+    with open(os.path.join(out, name + ".txt"), "w") as f:
+        f.write("\n".join(table))
     return count[0]

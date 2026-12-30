@@ -4,7 +4,7 @@ using UnityEngine.Playables;
 
 // Third-person character: walk, run, sprint, crouch, climb (see Climb.cs), cover (see Cover.cs), pistol (see Gun.cs). Solid things stop it (CharacterController).
 // Phone controls and the screen display are in Hud.cs.
-// Computer: WASD move, mouse drag looks, Alt walks slowly, Shift sprints, C crouches, Space climbs, Q takes cover,
+// Computer: WASD move, mouse drag looks, Alt walks slowly, Shift sprints, C crouches, Space climbs, Q takes cover, hold G to throw a grenade, V flies the drone (M marks),
 // E aims, F fires, R reloads.
 [RequireComponent(typeof(CharacterController))]
 public partial class Player : MonoBehaviour
@@ -53,9 +53,13 @@ public partial class Player : MonoBehaviour
         // Testing: open the page with ?climbtest to start facing the back wall.
         GunStart();
         HudStart();
+        BoomStart();
+        DroneStart();
         // ?covertest starts in front of the low garden wall.
         bool atWall = Application.absoluteURL.Contains("climbtest"), atLowWall = Application.absoluteURL.Contains("covertest");
         if (Application.absoluteURL.Contains("guntest")) GunTest();
+        if (Application.absoluteURL.Contains("boomtest")) BoomTest();
+        if (Application.absoluteURL.Contains("dronetest")) DroneTest();
         if (atWall || atLowWall)
         {
             body.enabled = false;
@@ -77,7 +81,8 @@ public partial class Player : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P)) Pause(!Paused);
         if (Paused) { ReadControls(); return; }
-        if (Frozen) { ReadControls(); Speed = 0; Animate(0); return; }
+        BoomUpdate();
+        if (Frozen) { DroneBack(); ReadControls(); Speed = 0; Animate(0); return; }
         Vector2 stick = ReadControls();
         if (Paused) return;
         Vector2 keys = Vector2.zero;
@@ -89,6 +94,12 @@ public partial class Player : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.C)) CrouchPressed();
         if (Input.GetKeyDown(KeyCode.Q)) CoverPressed();
         if (Input.GetKeyDown(KeyCode.Space) && !inCover) ClimbPressed();
+        if (Input.GetKeyDown(KeyCode.G)) GrenadeDown();
+        if (Input.GetKeyUp(KeyCode.G)) GrenadeUp();
+        if (Input.GetKeyDown(KeyCode.V)) DroneToggle();
+        if (Input.GetKeyDown(KeyCode.M)) DroneMark();
+        if (droneOut) { DroneUpdate(stick, lift); return; }
+        if (readying || throwTime >= 0) { ThrowUpdate(); return; }
         if (Input.GetKeyDown(KeyCode.E)) AimPressed();
         if (Input.GetKeyDown(KeyCode.F)) Press(Act.Fire);
         if (queuedShot && (!aiming || Fire())) queuedShot = false;
@@ -196,13 +207,14 @@ public partial class Player : MonoBehaviour
     {
         yaw += d.x * 160;
         if (aiming) d *= 0.5f;
-        pitch = Mathf.Clamp(pitch - d.y * 100, aiming ? -35 : -20, 60);
+        pitch = Mathf.Clamp(pitch - d.y * 100, droneOut ? -60 : aiming || readying ? -35 : -20, droneOut ? 80 : 60);
     }
 
     void LateUpdate()
     {
         ClimbPose();
         if (aiming) AimLegs();
+        if (droneOut) { DroneView(); GunPose(); return; }
         cam.fieldOfView = Mathf.Lerp(cam.aspect < 1 ? 75 : 55, cam.aspect < 1 ? 66 : 50, aimBlend);
         var turn = Quaternion.Euler(pitch, yaw, 0);
         var head = transform.position + Vector3.up * (crouched ? 1.15f : 1.55f);
@@ -211,7 +223,7 @@ public partial class Player : MonoBehaviour
         var normal = head + Quaternion.Euler(0, yaw, 0) * Vector3.right * 0.35f;
         var cornered = head + transform.right * coverSide * (0.45f + 0.65f * lean);
         var pivot = Vector3.Lerp(normal, cornered, shoulder);
-        pivot = Vector3.Lerp(pivot, head + Quaternion.Euler(0, yaw, 0) * new Vector3(0.75f, 0.18f, 0), aimBlend);
+        pivot = Vector3.Lerp(pivot, head + Quaternion.Euler(0, yaw, 0) * new Vector3(0.75f, 0.18f, 0), readying || throwTime >= 0 ? 1 : aimBlend);
         if (Physics.Linecast(head, pivot, out var side, ~(1 << gameObject.layer), QueryTriggerInteraction.Ignore)) pivot = head;
         // Walls pull the camera in; leaves and twigs do not.
         float free = Mathf.Lerp(3.2f, 1.8f, aimBlend);
@@ -224,6 +236,7 @@ public partial class Player : MonoBehaviour
         distance = free < distance ? free : Mathf.MoveTowards(distance, free, 3 * Time.deltaTime);
         cam.transform.SetPositionAndRotation(pivot + turn * Vector3.back * distance, turn);
         GunPose();   // after the camera, so he aims exactly where it looks
+        BoomPose();
         // Testing: add "sideview" to the address to look at the grip from his right.
         if (Application.absoluteURL.Contains("sideview") && aiming)
         {

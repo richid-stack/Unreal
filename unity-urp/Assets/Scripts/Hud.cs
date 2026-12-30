@@ -9,7 +9,7 @@ public partial class Player
 {
     public static bool Paused;
 
-    enum Act { None, Fire, Aim, Crouch, Climb, Cover, Reload, Pause, Resume, Restart, Less, More, Upright }
+    enum Act { None, Fire, Aim, Crouch, Climb, Cover, Reload, Grenade, Drone, Mark, Up, Down, Pause, Resume, Restart, Less, More, Upright }
     struct Button { public Act act; public Vector2 at; public float radius; public string icon, label; public bool lit; }
 
     readonly List<Button> buttons = new List<Button>();
@@ -17,7 +17,8 @@ public partial class Player
     int stickId = -1, lookId = -1;
     Vector2 stickOrigin, stickAt, lastMouse;
     bool stickShown, sprinting, keepUpright, queuedShot, touched;
-    float sensitivity = 1, hitAt = -9;
+    float sensitivity = 1, hitAt = -9, lift;
+    bool grenadeMouse;
     Texture2D disc, ring;
     Font font;
     Guard watcher;
@@ -34,7 +35,7 @@ public partial class Player
         disc = Circle(0);
         ring = Circle(0.93f);
         font = Resources.Load<Font>("UI/rajdhani");
-        foreach (var n in new[] { "fire", "aim", "reload", "crouch", "stand", "climb", "drop", "cover", "leave", "pause", "eye", "sprint", "rotate" })
+        foreach (var n in new[] { "fire", "aim", "reload", "crouch", "stand", "climb", "drop", "cover", "leave", "pause", "eye", "sprint", "rotate", "grenade", "drone", "mark", "up", "down" })
             icons[n] = Resources.Load<Texture2D>("UI/" + n);
         watcher = FindFirstObjectByType<Guard>();
     }
@@ -78,8 +79,18 @@ public partial class Player
         }
         buttons.Add(new Button { act = Act.Pause, at = new Vector2(Screen.width - 0.09f * U, Screen.height - 0.09f * U), radius = 0.052f * U, icon = "pause" });
         if (Frozen) return;
+        if (droneOut)
+        {
+            Add(Act.Mark, 0.36f, 0.30f, 0.12f, "mark", "MARK", marked);
+            Add(Act.Up, 0.14f, 0.58f, 0.085f, "up", "UP");
+            Add(Act.Down, 0.14f, 0.20f, 0.085f, "down", "DOWN");
+            Add(Act.Drone, 0.66f, 0.14f, 0.075f, "leave", "BACK", true);
+            return;
+        }
         if (climb == Climb.None)
         {
+            if (grenades > 0) Add(Act.Grenade, 0.19f, 0.80f, 0.072f, "grenade", "x" + grenades, readying);
+            if (drone && battery >= 0.15f) Add(Act.Drone, 0.85f, 0.14f, 0.072f, "drone", "DRONE");
             Add(Act.Fire, 0.30f, 0.29f, 0.135f, "fire", "FIRE");
             Add(Act.Aim, 0.16f, 0.60f, 0.09f, "aim", "AIM", aiming);
             Add(Act.Crouch, 0.62f, 0.16f, 0.09f, crouched ? "stand" : "crouch", crouched ? "STAND" : "CROUCH", crouched);
@@ -115,6 +126,9 @@ public partial class Player
             case Act.Climb: ClimbPressed(); break;
             case Act.Cover: CoverPressed(); break;
             case Act.Reload: Reload(); break;
+            case Act.Grenade: GrenadeDown(); break;
+            case Act.Drone: DroneToggle(); break;
+            case Act.Mark: DroneMark(); break;
             case Act.Pause: Pause(true); break;
             case Act.Resume: Pause(false); break;
             case Act.Restart: Pause(false); UnityEngine.SceneManagement.SceneManager.LoadScene(0); break;
@@ -130,6 +144,7 @@ public partial class Player
         Paused = on;
         Time.timeScale = on ? 0 : 1;
         stickId = lookId = -1; stickShown = false; held.Clear();
+        readying = false;   // a pause is not a throw
     }
 
     void Sensitivity(float by)
@@ -167,8 +182,12 @@ public partial class Player
             bool done = t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled;
             if (t.fingerId == stickId) { stickAt = t.position; if (done) { stickId = -1; stickShown = false; } }
             else if (t.fingerId == lookId) { LookBy(t.deltaPosition); if (done) lookId = -1; }
-            else if (held.TryGetValue(t.fingerId, out var on) && (on == Act.Fire || on == Act.Aim)) LookBy(t.deltaPosition);
-            if (done) held.Remove(t.fingerId);
+            else if (held.TryGetValue(t.fingerId, out var on) && (on == Act.Fire || on == Act.Aim || on == Act.Grenade)) LookBy(t.deltaPosition);
+            if (done)
+            {
+                if (held.TryGetValue(t.fingerId, out var let) && let == Act.Grenade) GrenadeUp();
+                held.Remove(t.fingerId);
+            }
         }
         // A phone browser follows every touch with a pretend mouse click. Once there has been a touch,
         // the mouse is ignored, or each tap would count twice (and switch things straight back off).
@@ -180,10 +199,12 @@ public partial class Player
         if (!touched && !Application.isMobilePlatform)
         {
             Vector2 m = Input.mousePosition;
-            if (Input.GetMouseButtonDown(0) && Under(m, out var act)) Press(act);
+            if (Input.GetMouseButtonDown(0) && Under(m, out var act)) { Press(act); grenadeMouse = act == Act.Grenade; }
+            if (Input.GetMouseButtonUp(0) && grenadeMouse) { grenadeMouse = false; GrenadeUp(); }
             else if (Input.GetMouseButton(0) && !Input.GetMouseButtonDown(0)) LookBy(m - lastMouse);
             lastMouse = m;
         }
+        lift = (held.ContainsValue(Act.Up) || Input.GetKey(KeyCode.X) ? 1 : 0) - (held.ContainsValue(Act.Down) || Input.GetKey(KeyCode.Z) ? 1 : 0);
         if (stickShown)
         {
             var push = (stickAt - stickOrigin) / (U * 0.15f);
@@ -254,12 +275,15 @@ public partial class Player
             Text(new Rect(0, h / 2 - u * 0.4f, w, u * 0.12f), "PAUSED", 0.09f, Color.white);
             Text(new Rect(0, h / 2 + u * 0.17f, w, u * 0.1f), "LOOK SPEED  " + sensitivity.ToString("0.0"), 0.05f, Color.white);
             Text(new Rect(0, h - u * 0.13f, w, u * 0.05f), "Pistol model: Springfield XD-MOD2 by Orshia 3D (CC BY)", 0.028f, new Color(1, 1, 1, 0.65f));
-            Text(new Rect(0, h - u * 0.08f, w, u * 0.05f), "Icons: game-icons.net by Lorc, Delapouite and contributors (CC BY 3.0)", 0.028f, new Color(1, 1, 1, 0.65f));
+            Text(new Rect(0, h - u * 0.08f, w, u * 0.05f), "Drone: alaaeldeen (CC BY). Grenade: Thomas Vansteelandt (CC BY). Icons: game-icons.net by Lorc, Delapouite and contributors (CC BY 3.0)", 0.028f, new Color(1, 1, 1, 0.65f));
             foreach (var b in buttons) Draw(b);
             return;
         }
 
+        if (droneOut) DroneScreen();
         if (aiming && aimBlend > 0.9f) Sights();
+        if (readying) Arc();
+        Marker();
         Status();
 
         if (climb == Climb.None || climb == Climb.Hang)
@@ -283,7 +307,9 @@ public partial class Player
             if (b.act == Act.Fire)
                 Text(Around(b.at + Vector2.up * (b.radius + u * 0.03f), u * 0.3f, u * 0.05f), Time.time < reloadUntil ? "RELOADING" : rounds + " / " + Magazine, 0.042f, rounds <= 3 ? Danger : Color.white);
 
-        string hint = climb == Climb.Hang ? "Push up to climb over, sideways to move along"
+        string hint = droneOut ? "Fly with the left thumb, look with the right. Point at the guard and tap MARK."
+            : readying ? "Drag to aim, let go to throw"
+            : climb == Climb.Hang ? "Push up to climb over, sideways to move along"
             : inCover ? "Push sideways to move, keep pushing at the end to peek"
             : Time.timeSinceLevelLoad < 9 ? "Left thumb moves, push far to sprint.  Right thumb looks." : null;
         if (hint != null)
@@ -311,6 +337,56 @@ public partial class Player
                 Box(r, Danger);
             GUI.matrix = was;
         }
+    }
+
+    // A point in the world on the screen, measured from the bottom left like the touches.
+    bool OnScreen(Vector3 world, out Vector2 at)
+    {
+        var v = cam.WorldToScreenPoint(world);
+        at = v;
+        return v.z > 0.1f;
+    }
+
+    // Where the grenade will travel and come to rest if let go now.
+    void Arc()
+    {
+        var p = LaunchPoint(); var v = LaunchVelocity();
+        float u = U;
+        for (int i = 1; i <= 90; i++)
+        {
+            Step(ref p, ref v, 1f / 45);
+            if (i % 3 == 0 && OnScreen(p, out var at)) Fill(disc, at, u * 0.006f, new Color(1, 0.85f, 0.4f, 0.9f));
+        }
+        if (OnScreen(p, out var end)) { Fill(ring, end, u * 0.035f, Danger); Fill(disc, end, u * 0.009f, Danger); }
+    }
+
+    // The marked guard shows through walls, with how far he is.
+    void Marker()
+    {
+        if (!marked || !watcher || watcher.Down || !OnScreen(watcher.transform.position + Vector3.up * 2.15f, out var at)) return;
+        float u = U;
+        var was = GUI.matrix;
+        var centre = new Vector2(at.x, Screen.height - at.y);
+        GUIUtility.RotateAroundPivot(45, centre);
+        Box(new Rect(centre.x - u * 0.014f, centre.y - u * 0.014f, u * 0.028f, u * 0.028f), Danger);
+        GUI.matrix = was;
+        Text(Around(at + Vector2.up * u * 0.045f, u * 0.2f, u * 0.04f), Mathf.RoundToInt(Vector3.Distance(transform.position, watcher.transform.position)) + " m", 0.035f, Color.white);
+    }
+
+    void DroneScreen()
+    {
+        float w = Screen.width, h = Screen.height, u = U;
+        Box(new Rect(0, 0, w, h), new Color(0.1f, 0.55f, 0.45f, 0.10f));
+        for (float y = 0; y < h; y += Mathf.Max(4, u / 90)) Box(new Rect(0, y, w, 1), new Color(0, 0, 0, 0.16f));
+        var c = new Color(0.55f, 1f, 0.85f, 0.85f);
+        float m = u * 0.2f, len = u * 0.09f, t = Mathf.Max(2, u * 0.005f);
+        foreach (var x in new[] { m, w - m - len })
+            foreach (var y in new[] { m, h - m - t }) Box(new Rect(x, y, len, t), c);
+        foreach (var x in new[] { m, w - m - t })
+            foreach (var y in new[] { m, h - m - len }) Box(new Rect(x, y, t, len), c);
+        Fill(ring, new Vector2(w / 2, h / 2), u * 0.05f, c);
+        Fill(disc, new Vector2(w / 2, h / 2), u * 0.006f, c);
+        Text(new Rect(w / 2 - u * 0.3f, h - u * 0.2f, u * 0.6f, u * 0.045f), "DRONE  BATTERY " + Mathf.CeilToInt(battery * 100) + "%", 0.036f, battery < 0.25f ? Danger : c);
     }
 
     // How visible he is and what the guard knows.
@@ -342,7 +418,7 @@ public partial class Player
         if (Frozen)
         {
             Box(new Rect(0, 0, w, h), new Color(0.25f, 0, 0, 0.45f));
-            Text(new Rect(0, h / 2 - u * 0.1f, w, u * 0.2f), "CAUGHT", 0.16f, Color.white);
+            Text(new Rect(0, h / 2 - u * 0.1f, w, u * 0.2f), Blown ? "CAUGHT IN THE BLAST" : "CAUGHT", Blown ? 0.1f : 0.16f, Color.white);
         }
     }
 }

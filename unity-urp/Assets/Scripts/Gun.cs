@@ -218,6 +218,8 @@ public partial class Player
         {
             end = hit.point;
             var guard = hit.collider.GetComponentInParent<Guard>();
+            var barrel = hit.collider.GetComponentInParent<Barrel>();
+            if (barrel) barrel.Detonate();
             if (guard) { guard.Hit(hit.point.y - guard.transform.position.y > 1.48f, dir); hitAt = Time.time; }
             else { puff.position = hit.point + hit.normal * 0.03f; puffAt = Time.time; }
             Debug.Log($"GUN shot hit {hit.collider.name} at {hit.point} rounds={rounds}");

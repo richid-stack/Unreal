@@ -295,7 +295,7 @@ public static partial class UrpStreet
         var all = AssetDatabase.LoadAllAssetsAtPath(Library).OfType<AnimationClip>().Where(c => !c.name.StartsWith("__")).ToArray();
         var walking = Moves.Select(n => { var c = all.FirstOrDefault(x => x.name.Split('|').Last() == n);
             Debug.Log("SHOT clip " + n + " found=" + (c != null) + (c ? " human=" + c.humanMotion : "")); return c; }).ToArray();
-        return walking.Concat(ClimbClips()).Concat(PrivateClips()).Concat(CoverClips()).ToArray();
+        return walking.Concat(ClimbClips()).Concat(PrivateClips()).Concat(CoverClips()).Concat(ThrowClips()).ToArray();
     }
 
     // One-off moves for climbing and jumping, in the order Player expects after the walking clips.
@@ -406,10 +406,12 @@ public static partial class UrpStreet
     static Transform Pistol()
     {
         const string dir = "Assets/Private/";
-        string Image(string suffix) => new[] { ".png", ".jpg" }.Select(x => dir + "pistol" + suffix + x).FirstOrDefault(File.Exists);
-        var colour = Image("_color"); var normal = Image("_normal");
+        // The first textured material in the converter's list covers the whole gun.
+        var f = File.ReadAllLines(dir + "pistol.txt").Select(l => l.Split(' ')).OrderByDescending(l => l[4] != "-").First();
+        var colour = f[4] != "-" ? Tex(dir + f[4]) : null;
+        var normal = f[5] != "-" ? Tex(dir + f[5], true) : null;
         AssetDatabase.Refresh();
-        var skin = Lit("pistol", Color.white, 0.4f, 0.5f, colour != null ? Tex(colour) : null, normal != null ? Tex(normal, true) : null);
+        var skin = Lit("pistol", Color.white, 0.4f, 0.5f, colour, normal);
         var root = new GameObject("pistol").transform;
         var model = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(dir + "pistol.obj"), root);
         model.transform.localRotation = Quaternion.Euler(0, 90, 0);   // the muzzle is along -x as imported
@@ -423,6 +425,82 @@ public static partial class UrpStreet
         can.transform.localScale = new Vector3(0.034f, 0.078f, 0.034f);
         can.GetComponent<Renderer>().sharedMaterial = Lit("suppressor", new Color(0.03f, 0.03f, 0.035f), 0.8f, 0.45f);
         return root;
+    }
+
+    static AnimationClip[] ThrowClips()
+    {
+        const string file = "Assets/Private/Grenade_Throw.fbx";
+        Humanoid(file);
+        var mi = (ModelImporter)AssetImporter.GetAtPath(file);
+        var takes = mi.defaultClipAnimations;
+        foreach (var t in takes)
+        {
+            t.loopTime = false;
+            t.lockRootRotation = t.lockRootHeightY = t.lockRootPositionXZ = true;
+            t.keepOriginalOrientation = t.keepOriginalPositionXZ = false;
+            t.keepOriginalPositionY = true;
+            t.heightFromFeet = false;
+        }
+        mi.clipAnimations = takes;
+        mi.SaveAndReimport();
+        var c = AssetDatabase.LoadAllAssetsAtPath(file).OfType<AnimationClip>().FirstOrDefault(x => !x.name.StartsWith("__"));
+        Debug.Log("SHOT clip throw found=" + (c != null) + (c ? " human=" + c.humanMotion + " length=" + c.length : ""));
+        if (!c || !c.humanMotion) throw new Exception("throw move not usable");
+        return new[] { c };
+    }
+
+    // A library model made by scripts/glb2obj.py, scaled so its largest side is 'size' metres.
+    // The returned object's origin is the model's middle, or the middle of its base if 'standing'.
+    static Transform Model(string name, float size, bool standing)
+    {
+        const string dir = "Assets/Private/";
+        var root = new GameObject(name).transform;
+        var model = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(dir + name + ".obj"), root);
+        var skins = new System.Collections.Generic.Dictionary<string, Material>();
+        foreach (var line in File.ReadAllLines(dir + name + ".txt"))
+        {
+            var f = line.Split(' ');
+            float N(int i) => float.Parse(f[i], System.Globalization.CultureInfo.InvariantCulture);
+            var colour = f[4] != "-" ? Tex(dir + f[4]) : null;
+            var normal = f[5] != "-" ? Tex(dir + f[5], true) : null;
+            skins[f[0]] = Lit(name + f[0], new Color(N(1), N(2), N(3)), colour ? 0.3f : 0.6f, 0.45f, colour, normal);
+        }
+        var parts = model.GetComponentsInChildren<Renderer>();
+        foreach (var r in parts) r.sharedMaterials = r.sharedMaterials.Select(m => m && skins.TryGetValue(m.name, out var s) ? s : skins.Values.First()).ToArray();
+        var b = parts[0].bounds;
+        foreach (var r in parts) b.Encapsulate(r.bounds);
+        float scale = size / Mathf.Max(b.size.x, b.size.y, b.size.z);
+        model.transform.localScale *= scale;
+        var centre = (b.center - (standing ? Vector3.up * b.extents.y : Vector3.zero)) * scale;
+        model.transform.localPosition -= centre;
+        Debug.Log("SHOT private model " + name + " size " + b.size * scale);
+        return root;
+    }
+
+    // A soft, slightly ragged round sprite for fire, smoke and scorch marks.
+    static Material Puff()
+    {
+        const int n = 128;
+        var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
+        var px = new Color32[n * n];
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float d = new Vector2(x - n / 2f, y - n / 2f).magnitude / (n / 2f);
+                float ragged = 0.55f + 0.9f * Mathf.PerlinNoise(x * 0.07f, y * 0.07f);
+                float a = Mathf.Clamp01(Mathf.Pow(Mathf.Clamp01(1 - d), 1.3f) * ragged * 1.4f);
+                px[y * n + x] = new Color32(255, 255, 255, (byte)(a * 255));
+            }
+        t.SetPixels32(px); t.Apply();
+        const string file = "Assets/Private/puff.png";
+        File.WriteAllBytes(file, t.EncodeToPNG());
+        AssetDatabase.ImportAsset(file);
+        var ti = (TextureImporter)AssetImporter.GetAtPath(file);
+        ti.alphaIsTransparency = true; ti.wrapMode = TextureWrapMode.Clamp;
+        ti.SaveAndReimport();
+        var m = new Material(Shader.Find("Sprites/Default")) { mainTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(file) };
+        AssetDatabase.CreateAsset(m, "Assets/Private/puff.mat");
+        return m;
     }
 
     const string Hero_ = "Assets/PH/people/Military_Male_01/Military_Male_01.fbx";

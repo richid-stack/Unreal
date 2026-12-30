@@ -121,10 +121,10 @@ public class Guard : MonoBehaviour
     }
 
     // Even a silenced shot is heard close by, at either end.
-    public void Hear(Vector3 at)
+    public void Hear(Vector3 at, float within = 6)
     {
         if (standStill || state == State.Dead || state == State.Chase || state == State.Caught) return;
-        if (Vector3.Distance(at, transform.position) > 6) return;
+        if (Vector3.Distance(at, transform.position) > within) return;
         lastSeen = at; wait = 0;
         Set(State.Investigate);
     }

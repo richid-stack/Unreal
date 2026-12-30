@@ -1,6 +1,6 @@
-"""Fetch the climbing, cover and death moves and the pistol from the private asset library (needs ASSETS_TOKEN, read-only).
+"""Fetch the moves, models and sounds from the private asset library (needs ASSETS_TOKEN, read-only).
 The files go to a git-ignored folder: they may be built into the game but never committed."""
-import io, json, os, subprocess, sys, zipfile
+import io, json, os, subprocess, sys, tempfile, zipfile
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))   # -I leaves the script folder out
 from glb2obj import convert
@@ -8,16 +8,23 @@ from glb2obj import convert
 REPO = "richid-stack/Game-Asset"
 WANT = {"mixamo-climb-jump.zip": ["Idle_To_Braced_Hang", "Braced_Hang", "Braced_Hang_Shimmy", "Braced_Hang_Shimmy_2", "Braced_Hang_Drop"],
         "mixamo-stealth.zip": ["Braced_Hang_To_Crouch", "Crouch_Look_Around_Corner", "Crouched_Sneaking_Left", "Crouched_Sneaking_Right"],
-        "mixamo-firearms.zip": ["Cover_Idle"],
+        "mixamo-firearms.zip": ["Cover_Idle", "Grenade_Throw"],
         "mixamo-reactions.zip": ["Death_From_The_Front", "Death_From_The_Back"]}
-# CC BY: "Springfield XD-MOD2 - Tan" by Orshia 3D (see CREDITS.md).
-PISTOL = ("assets-weapons", "sketchfab-weapons.part-001.zip", "sf-0a775c7a54b7484a8d5be57d986cf00d/springfield-xd-mod2-tan.glb")
+# (release, pack, [(file in the pack, name to save as, only this mesh)]). Credits are in CREDITS.md.
+PACKS = [
+    ("assets-weapons", "sketchfab-weapons.part-001.zip", [("sf-0a775c7a54b7484a8d5be57d986cf00d/springfield-xd-mod2-tan.glb", "pistol", None)]),
+    ("assets-weapons", "sketchfab-weapons-extra.part-001.zip", [("sf-88f06fc7905b4be0a980a417919cb631/ww1-grenades.glb", "grenade", "MK2")]),
+    ("assets-buildings", "sketchfab-tech-props.part-001.zip", [("sf-a9adf249c419442d97d96c2de15dc29a/modern-mini-surveillance-drone.glb", "drone", None)]),
+    ("assets-environments", "polyhaven-interiors.part-001.zip", [("Barrel_01/gltf/Barrel_01_2k.gltf", "barrel", None)]),
+    ("assets-audio", "freesound-combat-extra.part-001.zip", [("609587_grenade-explosion-sfx-medium-sized-meaty-realistic.ogg", "boom", None)]),
+]
 
 
-def get(url, accept):
+def get(url, accept, to=None):
     # curl does not pass the token on when GitHub redirects to its file store.
     auth = 'header = "Authorization: Bearer %s"\n' % os.environ["ASSETS_TOKEN"]
-    return subprocess.run(["curl", "-fsSL", "--retry", "3", "-K", "-", "-H", "Accept: " + accept, url],
+    save = ["-o", to] if to else []
+    return subprocess.run(["curl", "-fsSL", "--retry", "3", "-K", "-", "-H", "Accept: " + accept, *save, url],
                           input=auth.encode(), check=True, capture_output=True).stdout
 
 
@@ -38,14 +45,22 @@ def main(out):
                 left.discard(name)
     if left:
         sys.exit("missing moves: " + ", ".join(sorted(left)))
-    tag, pack, member = PISTOL
-    rel = json.loads(get(f"https://api.github.com/repos/{REPO}/releases/tags/{tag}", "application/vnd.github+json"))
-    aid = {a["name"]: a["id"] for a in rel["assets"]}[pack]
-    z = zipfile.ZipFile(io.BytesIO(get(f"https://api.github.com/repos/{REPO}/releases/assets/{aid}", "application/octet-stream")))
-    found = [m for m in z.namelist() if m.endswith(member)]
-    if not found:
-        sys.exit("pistol model not found")
-    print("pistol points:", convert(z.read(found[0]), out, "pistol"))
+    for tag, pack, wanted in PACKS:
+        rel = json.loads(get(f"https://api.github.com/repos/{REPO}/releases/tags/{tag}", "application/vnd.github+json"))
+        aid = {a["name"]: a["id"] for a in rel["assets"]}[pack]
+        with tempfile.NamedTemporaryFile(suffix=".zip") as tmp:   # some packs are large: keep them off the heap
+            get(f"https://api.github.com/repos/{REPO}/releases/assets/{aid}", "application/octet-stream", tmp.name)
+            z = zipfile.ZipFile(tmp.name)
+            for member, name, only in wanted:
+                found = [m for m in z.namelist() if m.endswith(member)]
+                if not found:
+                    sys.exit("not in the library: " + member)
+                if member.endswith(".ogg"):
+                    with open(os.path.join(out, name + ".ogg"), "wb") as f:
+                        f.write(z.read(found[0]))
+                    continue
+                folder = found[0].rsplit("/", 1)[0] + "/"
+                print(name, "points:", convert(z.read(found[0]), out, name, only, lambda uri: z.read(folder + uri)))
     print("private moves ready:", len(os.listdir(out)))
 
 

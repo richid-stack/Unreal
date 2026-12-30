@@ -402,6 +402,17 @@ public static partial class UrpStreet
         // The guard's round: terrace, poolside, through the living room and back.
         Vector3[] route = { new Vector3(-3, 0.15f, 10.5f), new Vector3(2, 0.15f, 11), new Vector3(2, 0.05f, 6), new Vector3(6, 0.05f, -4),
                             new Vector3(2, 0.05f, -9), new Vector3(-12, 0, -8), new Vector3(-12.5f, 0, 7.5f), new Vector3(2, 0.05f, 7) };
+        // Red barrels go in before the floor map, so the guard walks round them.
+        if (Web)
+            foreach (var spot in new[] { new Vector3(7.4f, 3, -3.2f), new Vector3(-2, 3, -10.6f), new Vector3(12.3f, 3, -3) })
+            {
+                var barrel = Model("barrel", 0.9f, true);
+                barrel.position = Physics.Raycast(spot, Vector3.down, out var floor, 6) ? floor.point : new Vector3(spot.x, 0, spot.z);
+                var col = barrel.gameObject.AddComponent<CapsuleCollider>();
+                col.center = new Vector3(0, 0.45f, 0); col.radius = 0.29f; col.height = 0.9f;
+                barrel.gameObject.AddComponent<Barrel>();
+                Debug.Log("SHOT barrel at " + barrel.position);
+            }
         var nav = BakeFloor(route);
         const string guardModel = "Assets/PH/people/Security_Male_01/Security_Male_01.fbx";
         Humanoid(guardModel);
@@ -412,7 +423,12 @@ public static partial class UrpStreet
             // Start in a dark corner inside the wall, facing the house.
             var hero = AddPlayer(cam, clips, new Vector3(13, 0.05f, -16));
             hero.transform.rotation = Quaternion.Euler(0, -30, 0);
-            hero.GetComponent<Player>().gun = Pistol();
+            var player = hero.GetComponent<Player>();
+            player.gun = Pistol();
+            player.grenade = Model("grenade", 0.12f, false);
+            player.drone = Model("drone", 0.45f, false);
+            player.puffLook = Puff();
+            player.boomSound = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Private/boom.ogg");
             AddGuard(hero, guardModel, route, clips.Take(3).Concat(DeathClips()).ToArray());
             Publish(scene, "Assets/PH/villa.unity", "Night Villa");
         }
