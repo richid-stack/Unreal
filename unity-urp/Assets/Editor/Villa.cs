@@ -436,7 +436,7 @@ public static partial class UrpStreet
         {
             new GameObject("Floor map").AddComponent<NavData>().data = nav;
             // Start in a dark corner inside the wall, facing the house.
-            var hero = AddPlayer(cam, clips, new Vector3(-14, 0.08f, -28));
+            var hero = AddPlayer(cam, clips, new Vector3(-11.5f, 0.08f, -28));
             hero.transform.rotation = Quaternion.Euler(0, 20, 0);
             var player = hero.GetComponent<Player>();
             player.gun = Pistol();

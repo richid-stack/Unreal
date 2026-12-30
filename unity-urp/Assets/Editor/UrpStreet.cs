@@ -69,11 +69,11 @@ public static partial class UrpStreet
         return m;
     }
 
-    static Material Surface(string role, Color tint)
+    static Material Surface(string role, Color tint, string name = null)
     {
         var p = "Assets/PH/tex/" + role + "_";
         var mask = Mask(role, Tex(p + "ao.jpg", false, true, true), Tex(p + "rough.jpg", false, true, true), null);
-        return Lit(role, tint, 0, 0.3f, Tex(p + "diff.jpg"), Tex(p + "nor.jpg", true), mask);
+        return Lit(name ?? role, tint, 0, 0.3f, Tex(p + "diff.jpg"), Tex(p + "nor.jpg", true), mask);
     }
 
     static int meshId;

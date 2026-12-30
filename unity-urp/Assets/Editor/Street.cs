@@ -12,9 +12,8 @@ public static partial class UrpStreet
         var walk = Surface("sidewalk", new Color(0.7f, 0.68f, 0.65f));
         var dirt = Surface("dirt", new Color(0.85f, 0.7f, 0.6f));
         var iron = Surface("iron", new Color(0.8f, 0.78f, 0.75f));
-        var rust = Surface("iron", new Color(0.55f, 0.32f, 0.22f));
-        rust.name = "rustiron";
-        var blockwork = Surface("plaster", new Color(0.55f, 0.53f, 0.5f));
+        var rust = Surface("iron", new Color(0.55f, 0.32f, 0.22f), "rustiron");
+        var blockwork = Surface("plaster", new Color(0.55f, 0.53f, 0.5f), "blockwork");
         var dark = Lit("streetdark", new Color(0.05f, 0.05f, 0.055f), 0.4f, 0.35f);
         var paint = Lit("roadpaint", new Color(0.55f, 0.52f, 0.4f), 0, 0.2f);
         var lit = Glow("shoplight", new Color(1f, 0.86f, 0.62f), 0.85f);
@@ -32,7 +31,7 @@ public static partial class UrpStreet
         // A row of shops and houses across the road, no two alike.
         Color[] washes = { new Color(0.86f, 0.62f, 0.45f), new Color(0.55f, 0.75f, 0.62f), new Color(0.55f, 0.68f, 0.85f),
                            new Color(0.9f, 0.84f, 0.66f), new Color(0.82f, 0.62f, 0.25f), new Color(0.82f, 0.8f, 0.76f) };
-        var paints = washes.Select((c, i) => { var m = Surface("plaster", c); return m; }).ToArray();
+        var paints = washes.Select((c, i) => Surface("plaster", c, "wash" + i)).ToArray();
         string[] names = { "GOD'S TIME PHONES", "AUNTIE EFUA CHOP BAR", "MOBILE MONEY", "NO WEAPON COLD STORE", "KOJO ELECTRICALS", "BLESSED HANDS SALON", "PROVISIONS" };
         var rand = new System.Random(11);
         float at = -28;
@@ -89,7 +88,7 @@ public static partial class UrpStreet
                     wire.transform.rotation = Quaternion.FromToRotation(Vector3.right, b - a);
                     GameObjectUtility.SetStaticEditorFlags(wire, 0);
                 }
-        foreach (var x in new[] { -18f, 6f, 18f })
+        foreach (var x in new[] { -20f, -3f, 9f, 21f })
         {
             Box(new Vector3(x, 2.6f, -28.9f), new Vector3(0.14f, 5.2f, 0.14f), dark);
             Box(new Vector3(x, 5.15f, -28.3f), new Vector3(0.1f, 0.1f, 1.3f), dark);
