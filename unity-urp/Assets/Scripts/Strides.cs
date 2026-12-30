@@ -43,6 +43,7 @@ public partial class Player
             playables[i].SetTime(0);
             Debug.Log($"STRIDE #{i} ground={strides[i]:F2} m/s foot moves x={ground.x:F2} z={ground.z:F2} hips face {hipYaw[i]:F0} deg");
         }
+        strides[2] = 2.4f; strides[3] = 5f; strides[5] = 2f;   // jog, sprint, crouch walk
         for (int k = 0; k < clips.Length; k++) mixer.SetInputWeight(k, k == 0 ? 1 : 0);
     }
 }

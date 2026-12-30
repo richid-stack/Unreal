@@ -677,7 +677,6 @@ public static partial class UrpStreet
         AssetDatabase.CreateAsset(data, "Assets/Renderer.asset");
         data.renderingMode = RenderingMode.ForwardPlus;
         var rp = UniversalRenderPipelineAsset.Create(data);
-        rp.supportsCameraDepthTexture = true;   // the pool needs it to know how deep the eye looks
         AssetDatabase.CreateAsset(rp, "Assets/URP.asset");
         var so = new SerializedObject(rp);
         void Set(string n, int v) { var p = so.FindProperty(n); if (p == null) { Debug.Log("SHOT no field " + n); return; }

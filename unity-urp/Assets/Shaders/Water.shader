@@ -21,13 +21,12 @@ Shader "Game/Water"
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/EntityLighting.hlsl"
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
 
             TEXTURECUBE(_Cube); SAMPLER(sampler_Cube);
             float4 _Cube_HDR, _Color, _Centre, _Size;
             float4 _Swimmer;   // where someone is in the water (x, z) and how much he stirs it (w), set by the game
 
-            struct V2F { float4 pos : SV_POSITION; float3 world : TEXCOORD0; float fog : TEXCOORD1; float4 screen : TEXCOORD2; };
+            struct V2F { float4 pos : SV_POSITION; float3 world : TEXCOORD0; float fog : TEXCOORD1; };
 
             V2F vert(float4 p : POSITION)
             {
@@ -35,7 +34,6 @@ Shader "Game/Water"
                 o.world = TransformObjectToWorld(p.xyz);
                 o.pos = TransformWorldToHClip(o.world);
                 o.fog = ComputeFogFactor(o.pos.z);
-                o.screen = ComputeScreenPos(o.pos);
                 return o;
             }
 
@@ -65,15 +63,16 @@ Shader "Game/Water"
                 float3 dir = i.world + r * t - _Centre.xyz;
                 float3 refl = DecodeHDREnvironment(SAMPLE_TEXTURECUBE(_Cube, sampler_Cube, dir), _Cube_HDR);
                 float fresnel = 0.04 + 0.96 * pow(1 - saturate(dot(n, v)), 5);
-                // How much water the eye looks through here: what lies deep is dimmed and tinted.
-                float behind = LinearEyeDepth(SampleSceneDepth(i.screen.xy / i.screen.w), _ZBufferParams);
-                float thick = max(0, behind - i.screen.w);
-                float body = saturate(_Color.a * 0.5 + 0.6 * (1 - exp(-thick * 1.1)));
+                // Looking straight down you see the tiles; at a slant there is more water in the way.
+                // The far half of the pool (z above 0) is the shallow one.
+                float thick = (p.y > 0 ? 1.13 : 2.28) / max(v.y, 0.15);
+                float body = 0.16 + 0.34 * (1 - exp(-thick * 0.45));
                 float a = saturate(body + fresnel);
                 float3 col = (_Color.rgb * body * (1 - fresnel) + refl * saturate(fresnel * 2.2)) / max(a, 0.001);
-                // A thin bright line where the water meets a body or a wall, and glints on the ripples.
-                float foam = (1 - smoothstep(0.0, 0.09, thick)) * 0.55;
-                float glint = saturate((slope.x + slope.y) * 14 - 0.35) * 0.18 + saturate(ring * 2.5) * 0.25;
+                // A thin broken line of light where the water laps round a body, and glints on the ripples.
+                float lap = dist - 0.3 - 0.025 * sin(atan2(from.y, from.x) * 7 + _Time.y * 5);
+                float foam = (1 - smoothstep(0.0, 0.07, abs(lap))) * saturate(_Swimmer.w * 2) * 0.35;
+                float glint = saturate(ring * 2.5) * 0.22;
                 col += (foam + glint) * float3(0.55, 0.8, 0.9);
                 a = saturate(a + foam * 0.6 + glint);
                 return half4(MixFog(col, i.fog), a);
