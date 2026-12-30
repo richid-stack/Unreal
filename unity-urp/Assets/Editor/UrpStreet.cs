@@ -502,7 +502,7 @@ public static partial class UrpStreet
         var ti = (TextureImporter)AssetImporter.GetAtPath(file);
         ti.alphaIsTransparency = true; ti.wrapMode = TextureWrapMode.Clamp;
         ti.SaveAndReimport();
-        var m = new Material(Shader.Find("Sprites/Default")) { mainTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(file) };
+        var m = new Material(Shader.Find("Night/Puff")) { mainTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(file) };
         AssetDatabase.CreateAsset(m, "Assets/Private/puff.mat");
         return m;
     }

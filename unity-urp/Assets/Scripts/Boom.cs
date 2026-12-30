@@ -26,10 +26,12 @@ public partial class Player
     void BoomStart()
     {
         fire = Cloud("fire", puffLook, new Color(3.2f, 1.5f, 0.45f), 0, -0.1f);
+        fire.GetComponent<ParticleSystemRenderer>().material.SetFloat("_Dst", 1);
         smoke = Cloud("smoke", puffLook, new Color(0.16f, 0.15f, 0.15f), 0, -0.04f);
         sparks = Cloud("sparks", puffLook, new Color(4f, 2.2f, 0.7f), 0, 1.1f);
+        sparks.GetComponent<ParticleSystemRenderer>().material.SetFloat("_Dst", 1);
         blastLight = new GameObject("blast light").AddComponent<Light>();
-        blastLight.type = LightType.Point; blastLight.range = 18; blastLight.color = new Color(1f, 0.6f, 0.25f); blastLight.enabled = false;
+        blastLight.type = LightType.Point; blastLight.range = 18; blastLight.color = new Color(1f, 0.6f, 0.25f); blastLight.renderMode = LightRenderMode.ForcePixel; blastLight.enabled = false;
         if (grenade) grenade.gameObject.SetActive(false);
         scorchRoot = new GameObject("scorch marks").transform;
     }
@@ -102,12 +104,15 @@ public partial class Player
         Burst(smoke, at + Vector3.up * 0.3f, 30, 0.8f, 1.6f, 1.6f, 1.9f, 2.8f);
         Burst(sparks, at, 70, 0.2f, 11, 5, 0.07f, 0.9f);
         blastLight.transform.position = at + Vector3.up * 0.5f;
+        Debug.Log($"BOOM clouds fire={fire.particleCount} smoke={smoke.particleCount} shader={puffLook.shader.name} ok={puffLook.shader.isSupported}");
         if (boomSound) AudioSource.PlayClipAtPoint(boomSound, Vector3.Lerp(at, cam.transform.position, 0.6f), 1);
         shake = Mathf.Max(shake, Mathf.Clamp01(1.3f - Vector3.Distance(at, transform.position) / 20));
         if (Physics.Raycast(at + Vector3.up * 0.2f, Vector3.down, out var floor, 2, Solid, QueryTriggerInteraction.Ignore))
         {
             var mark = GameObject.CreatePrimitive(PrimitiveType.Quad);
             Destroy(mark.GetComponent<Collider>());
+            var mesh = mark.GetComponent<MeshFilter>().mesh;
+            mesh.colors = new[] { Color.white, Color.white, Color.white, Color.white };
             mark.transform.SetParent(scorchRoot);
             mark.transform.SetPositionAndRotation(floor.point + floor.normal * 0.015f, Quaternion.LookRotation(-floor.normal));
             mark.transform.localScale = Vector3.one * 3.2f;
