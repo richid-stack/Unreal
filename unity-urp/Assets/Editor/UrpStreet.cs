@@ -451,6 +451,7 @@ public static partial class UrpStreet
 
     // A library model made by scripts/glb2obj.py, scaled so its largest side is 'size' metres.
     // The returned object's origin is the model's middle, or the middle of its base if 'standing'.
+    static readonly Dictionary<string, Material> made = new Dictionary<string, Material>();
     static Transform Model(string name, float size, bool standing)
     {
         const string dir = "Assets/Private/";
@@ -463,7 +464,10 @@ public static partial class UrpStreet
             float N(int i) => float.Parse(f[i], System.Globalization.CultureInfo.InvariantCulture);
             var colour = f[4] != "-" ? Tex(dir + f[4]) : null;
             var normal = f[5] != "-" ? Tex(dir + f[5], true) : null;
-            skins[f[0]] = Lit(name + f[0], new Color(N(1), N(2), N(3)), colour ? 0.3f : 0.6f, 0.45f, colour, normal);
+            // One material asset per name: making it again would destroy the one earlier copies are wearing.
+            if (!made.TryGetValue(name + f[0], out var skin) || !skin)
+                made[name + f[0]] = skin = Lit(name + f[0], new Color(N(1), N(2), N(3)), colour ? 0.3f : 0.6f, 0.45f, colour, normal);
+            skins[f[0]] = skin;
         }
         var parts = model.GetComponentsInChildren<Renderer>();
         foreach (var r in parts) r.sharedMaterials = r.sharedMaterials.Select(m => m && skins.TryGetValue(m.name, out var s) ? s : skins.Values.First()).ToArray();

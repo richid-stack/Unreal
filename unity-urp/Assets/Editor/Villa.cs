@@ -404,7 +404,7 @@ public static partial class UrpStreet
                             new Vector3(2, 0.05f, -9), new Vector3(-12, 0, -8), new Vector3(-12.5f, 0, 7.5f), new Vector3(2, 0.05f, 7) };
         // Red barrels go in before the floor map, so the guard walks round them.
         if (Web)
-            foreach (var spot in new[] { new Vector3(7.4f, 3, -3.2f), new Vector3(-2, 3, -10.6f), new Vector3(12.3f, 3, -3) })
+            foreach (var spot in new[] { new Vector3(8.4f, 3, -3.4f), new Vector3(-2, 3, -10.6f), new Vector3(12.3f, 3, -3) })
             {
                 var barrel = Model("barrel", 0.9f, true);
                 barrel.position = Physics.Raycast(spot, Vector3.down, out var under, 6) ? under.point : new Vector3(spot.x, 0, spot.z);

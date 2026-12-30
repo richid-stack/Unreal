@@ -44,7 +44,7 @@ public partial class Player
         if (!barrel) return;
         var target = barrel.transform.position;
         body.enabled = false;
-        transform.position = new Vector3(target.x, target.y + 0.05f, target.z - 7);
+        transform.position = new Vector3(target.x - 0.75f, target.y + 0.05f, target.z - 7);
         transform.rotation = Quaternion.identity;
         yaw = 0; pitch = 8;
         body.enabled = true;
@@ -118,7 +118,7 @@ public partial class Player
         foreach (var g in FindObjectsByType<Guard>(FindObjectsSortMode.None))
         {
             var chest = g.transform.position + Vector3.up * 1.1f;
-            if (Vector3.Distance(at, chest) < 5.5f && Reaches(from, chest)) g.Hit(true, (chest - at).normalized);
+            if (Vector3.Distance(at, chest) < 5.5f && Reaches(from, chest)) { g.Hit(true, (chest - at).normalized); Debug.Log("BOOM killed the guard"); }
             else g.Hear(at, 30);
         }
         foreach (var b in FindObjectsByType<Barrel>(FindObjectsSortMode.None))
