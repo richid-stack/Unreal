@@ -34,7 +34,7 @@ public partial class Player
             var ground = Vector3.zero; int planted = 0;
             for (int k = 0; k < n; k++)
                 foreach (var foot in new[] { l, r })
-                    if (foot[k].y < lowest + 0.05f && foot[k + 1].y < lowest + 0.05f) { ground += foot[k + 1] - foot[k]; planted++; }
+                    if (foot[k].y < lowest + 0.05f && foot[k + 1].y < lowest + 0.05f && foot[k].y <= (foot == l ? r : l)[k].y) { ground += foot[k + 1] - foot[k]; planted++; }
             if (planted > 0) ground *= n / clips[i].length / planted;
             ground.y = 0;
             strides[i] = ground.magnitude;

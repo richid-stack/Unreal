@@ -306,7 +306,7 @@ public static partial class UrpStreet
     }
 
     // Motion-captured walking and running (from the private library): the first six, in the order Player expects.
-    static readonly string[] Moves = { "gh_Breathing_Idle", "gh_Walking", "gh_Running", "gh_Fast_Run", "Crouch_Idle", "Crouch_Walk_Forward" };
+    static readonly string[] Moves = { "gh_Breathing_Idle", "gh_Walking", "gh_Jogging", "gh_Fast_Run", "Crouch_Idle", "Crouch_Walk_Forward" };
     // Stepping sideways and backwards while aiming; these go after all the other moves.
     static readonly string[] AimMoves = { "gh_Left_Strafe_Walking", "gh_Right_Strafe_Walking", "gh_Walking_Backwards" };
 
@@ -677,6 +677,7 @@ public static partial class UrpStreet
         AssetDatabase.CreateAsset(data, "Assets/Renderer.asset");
         data.renderingMode = RenderingMode.ForwardPlus;
         var rp = UniversalRenderPipelineAsset.Create(data);
+        rp.supportsCameraDepthTexture = true;   // the pool needs it to know how deep the eye looks
         AssetDatabase.CreateAsset(rp, "Assets/URP.asset");
         var so = new SerializedObject(rp);
         void Set(string n, int v) { var p = so.FindProperty(n); if (p == null) { Debug.Log("SHOT no field " + n); return; }

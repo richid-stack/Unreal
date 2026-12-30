@@ -10,7 +10,7 @@ public partial class Player
     const float SwimBelow = 1.3f, SwimFeet = 1.2f, Breath = 12;
 
     bool inWater, swimming, diving;
-    float breath = 1, rise, swimClock, lift01, fallClock, nextStroke;
+    float stir, breath = 1, rise, swimClock, lift01, fallClock, nextStroke;
     ParticleSystem spray;
     AudioClip splash;
 
@@ -127,6 +127,8 @@ public partial class Player
     // After the animation: put his head where it belongs against the water line.
     void SwimPose()
     {
+        stir = Mathf.MoveTowards(stir, inWater ? 0.25f + Mathf.Clamp01(Speed / 1.5f) * 0.75f : 0, Time.deltaTime);
+        Shader.SetGlobalVector("_Swimmer", new Vector4(transform.position.x, transform.position.z, 0, stir));
         var hips = Bone(HumanBodyBones.Hips); var head = Bone(HumanBodyBones.Head);
         float target = 0;
         if (inWater && (swimming || Submerged))
