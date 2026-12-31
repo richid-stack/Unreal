@@ -3,7 +3,6 @@ Shader "Game/Sea"
     Properties
     {
         _Color ("Deep water", Color) = (0.006, 0.035, 0.05, 1)
-        [NoScaleOffset] _Cube ("Sky", Cube) = "black" {}
         _Shore ("Where the water meets the sand (z)", Float) = 9
         _Moon ("Direction to the moon", Vector) = (0.4, 0.35, 0.85, 0)
     }
@@ -21,7 +20,6 @@ Shader "Game/Sea"
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
-            TEXTURECUBE(_Cube); SAMPLER(sampler_Cube);
             float4 _Color, _Moon, _Swimmer;
             float _Shore;
 
@@ -55,7 +53,7 @@ Shader "Game/Sea"
                 float3 v = normalize(GetCameraPositionWS() - i.world);
                 float3 r = reflect(-v, n);
                 r.y = abs(r.y) + 0.02;
-                float3 sky = SAMPLE_TEXTURECUBE(_Cube, sampler_Cube, r).rgb * 0.7;
+                float3 sky = lerp(float3(0.045, 0.075, 0.13), float3(0.004, 0.008, 0.026), pow(saturate(r.y), 0.45));
                 float fresnel = 0.03 + 0.97 * pow(1 - saturate(dot(n, v)), 5);
                 // The moon's path across the water.
                 float moon = pow(saturate(dot(r, normalize(_Moon.xyz))), 260) * 3.5;

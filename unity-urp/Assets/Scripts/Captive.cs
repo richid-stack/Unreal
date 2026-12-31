@@ -8,6 +8,7 @@ public class Captive : MonoBehaviour
 {
     public AnimationClip[] clips;   // sitting low, standing, walking, running
     public LegData[] legs;
+    public GameObject ropes;
     Player lead;
     Animator animator;
     PlayableGraph graph;
@@ -40,6 +41,7 @@ public class Captive : MonoBehaviour
     public void Free(Player by)
     {
         lead = by;
+        if (ropes) ropes.SetActive(false);
         transform.SetParent(null, true);
         // Over the side of the canoe to stand beside whoever freed him.
         var at = by.transform.position - by.transform.forward * 0.8f;

@@ -71,7 +71,7 @@ public static partial class UrpStreet
 
     static Material Painted(string name, int w, int h, Func<int, int, Color> pixel, float smooth, bool cut = false)
     {
-        var t = new Texture2D(w, h, TextureFormat.RGBA32, true);
+        var t = new Texture2D(w, h, TextureFormat.RGBA32, !cut);   // small copies of a net would lose its cords
         for (int y = 0; y < h; y++)
             for (int x = 0; x < w; x++) t.SetPixel(x, y, pixel(x, y));
         t.Apply();
@@ -110,11 +110,11 @@ public static partial class UrpStreet
         Vector3 Point(int i, int j, float inset, float floor)
         {
             float s = j * 2f / down - 1, a = i * Mathf.PI / across;
-            float x = Mathf.Cos(a), deep = Mathf.Pow(Mathf.Sin(a), 0.6f);
+            float x = Mathf.Cos(a), deep = Mathf.Pow(Mathf.Max(0, Mathf.Sin(a)), 0.6f);
             float top = Rim(s), bottom = Mathf.Min(top - 0.05f, Keel(s) + floor);
             return new Vector3(x * Mathf.Max(0.01f, Width(s) - inset), top - (top - bottom) * deep, s * half);
         }
-        Vector2 Uv(int i, int j) => new Vector2(j / (float)down, 1 - Mathf.Pow(Mathf.Sin(i * Mathf.PI / across), 0.6f));
+        Vector2 Uv(int i, int j) => new Vector2(j / (float)down, 1 - Mathf.Pow(Mathf.Max(0, Mathf.Sin(i * Mathf.PI / across)), 0.6f));
         var dark = new Color(0.05f, 0.04f, 0.035f);
         var paint = Painted("canoe" + number, 512, 64, (x, y) =>
         {
@@ -291,7 +291,18 @@ public static partial class UrpStreet
         g.transform.SetParent(canoe, false);
         g.transform.localPosition = new Vector3(0, 0.2f, 0.9f);
         g.transform.localRotation = Quaternion.Euler(0, 180, 0);
+        // Rope round his chest and arms; it comes away when cut.
+        var ties = new GameObject("ropes").transform;
+        ties.SetParent(canoe, false);
+        ties.localPosition = g.transform.localPosition;
+        foreach (var y in new[] { 0.5f, 0.57f, 0.64f })
+            Shape("loop", Keep(Sheet(20, 6, (i, j) =>
+            {
+                float a = i * Mathf.PI / 10, b = j * Mathf.PI / 3, r = 0.018f * Mathf.Cos(b);
+                return new Vector3(Mathf.Cos(a) * (0.27f + r), 0.018f * Mathf.Sin(b), Mathf.Sin(a) * (0.21f + r) - 0.05f);
+            }, (i, j) => new Vector2(i / 4f, j / 6f))), rope, Vector3.up * y, ties);
         var captive = g.AddComponent<Captive>();
+        captive.ropes = ties.gameObject;
         captive.clips = new[] { clips[4], clips[0], clips[1], clips[2] };
         captive.legs = BakeGait(captive.clips, new[] { 2, 3 });
         return captive;
@@ -312,7 +323,7 @@ public static partial class UrpStreet
         var rock = Surface("rock", new Color(0.5f, 0.47f, 0.43f), "h_rock");
         var white = Surface("plaster", new Color(0.95f, 0.94f, 0.9f), "h_white");
         var red = Surface("plaster", new Color(0.66f, 0.08f, 0.06f), "h_red");
-        var clay = Surface("plaster", new Color(0.48f, 0.25f, 0.15f), "h_clay");
+        var clay = Surface("plaster", new Color(0.26f, 0.15f, 0.1f), "h_clay");
         var dark = Lit("h_dark", new Color(0.04f, 0.042f, 0.046f), 0.5f, 0.4f);
         var rope = Lit("h_rope", new Color(0.35f, 0.26f, 0.13f), 0, 0.1f);
         var bulb = Glow("h_bulb", Warm, 1.9f);
@@ -332,21 +343,13 @@ public static partial class UrpStreet
         slope.layer = 4;   // no guard walks into the sea
         Slab(-90, 90, SlopeTo, 46, SeaFloor, 1, wet, 3).layer = 4;
 
-        // The sea.
-        const string hdri = "Assets/PH/sky/night.hdr";
-        var imp = (TextureImporter)AssetImporter.GetAtPath(hdri);
-        if (imp.textureShape != TextureImporterShape.TextureCube) { imp.textureShape = TextureImporterShape.TextureCube; imp.maxTextureSize = 2048; imp.SaveAndReimport(); }
-        var cube = AssetDatabase.LoadAssetAtPath<Cubemap>(hdri);
-        var sky = AssetDatabase.LoadAssetAtPath<Material>("Assets/PH/nightsky.mat");
-        if (!sky)
-        {
-            sky = new Material(Shader.Find("Skybox/Cubemap"));
-            sky.SetTexture("_Tex", cube); sky.SetFloat("_Exposure", 0.7f);
-            AssetDatabase.CreateAsset(sky, "Assets/PH/nightsky.mat");
-        }
-        var moonTurn = Quaternion.Euler(24, 196, 0);
+        // The sea, under a sky of our own: nothing but water out to the horizon.
+        var moonTurn = Quaternion.Euler(22, 196, 0);
+        var sky = new Material(Shader.Find("Night/Sky"));
+        sky.SetVector("_Moon", moonTurn * Vector3.back);
+        AssetDatabase.CreateAsset(sky, "Assets/PH/m_shoresky.mat");
         var seaLook = new Material(Shader.Find("Game/Sea"));
-        seaLook.SetTexture("_Cube", cube); seaLook.SetFloat("_Shore", ShoreZ);
+        seaLook.SetFloat("_Shore", ShoreZ);
         seaLook.SetVector("_Moon", moonTurn * Vector3.back);
         AssetDatabase.CreateAsset(seaLook, "Assets/PH/m_sea.mat");
         var sea = GameObject.CreatePrimitive(PrimitiveType.Quad);
@@ -431,7 +434,7 @@ public static partial class UrpStreet
         Shack(new Vector3(9, 0, -27), -90, 4, 3, iron, rust, wood, bulb, false);
         var mesh = Painted("h_net", 64, 64, (x, y) =>
         {
-            bool cord = (x + y) % 16 < 2 || (x - y + 64) % 16 < 2;
+            bool cord = (x + y) % 16 < 3 || (x - y + 64) % 16 < 3;
             return new Color(0.16f, 0.24f, 0.22f, cord ? 1 : 0);
         }, 0.1f, true);
         mesh.mainTexture.wrapMode = TextureWrapMode.Repeat;
@@ -450,7 +453,7 @@ public static partial class UrpStreet
             Box(at + new Vector3(0, 0.28f, 0.73f), new Vector3(0.34f, 0.28f, 0.06f), ember);
             var solid = new GameObject("oven solid").AddComponent<CapsuleCollider>();
             solid.transform.position = at + Vector3.up * 0.5f; solid.radius = 0.7f; solid.height = 1.4f;
-            Lamp(at + new Vector3(0, 0.4f, 1), new Color(1f, 0.45f, 0.15f), 3, 4);
+            Lamp(at + new Vector3(0, 0.4f, 1), new Color(1f, 0.45f, 0.15f), 1.1f, 3.5f);
             Smoke(at + Vector3.up, puff);
         }
 
@@ -514,14 +517,14 @@ public static partial class UrpStreet
         RenderSettings.fog = true; RenderSettings.fogMode = FogMode.ExponentialSquared;
         RenderSettings.fogDensity = 0.009f; RenderSettings.fogColor = new Color(0.035f, 0.06f, 0.11f);
         var moon = new GameObject("Moon").AddComponent<Light>();
-        moon.type = LightType.Directional; moon.intensity = 1.0f; moon.color = new Color(0.55f, 0.68f, 1f);
+        moon.type = LightType.Directional; moon.intensity = 1.25f; moon.color = new Color(0.55f, 0.68f, 1f);
         moon.shadows = LightShadows.Soft; moon.lightmapBakeType = LightmapBakeType.Mixed;
         moon.transform.rotation = moonTurn;
         RenderSettings.skybox = sky; RenderSettings.sun = moon;
         RenderSettings.ambientMode = AmbientMode.Trilight;
-        RenderSettings.ambientSkyColor = new Color(0.3f, 0.39f, 0.6f);
-        RenderSettings.ambientEquatorColor = new Color(0.22f, 0.28f, 0.42f);
-        RenderSettings.ambientGroundColor = new Color(0.12f, 0.12f, 0.14f);
+        RenderSettings.ambientSkyColor = new Color(0.42f, 0.54f, 0.82f);
+        RenderSettings.ambientEquatorColor = new Color(0.36f, 0.45f, 0.66f);
+        RenderSettings.ambientGroundColor = new Color(0.2f, 0.2f, 0.23f);
         var probe = new GameObject("Probe").AddComponent<ReflectionProbe>();
         probe.transform.position = new Vector3(0, 3, -6); probe.size = new Vector3(66, 30, 90); probe.resolution = 128;
 
@@ -530,7 +533,7 @@ public static partial class UrpStreet
         T Add<T>() where T : VolumeComponent { var c = profile.Add<T>(false); c.name = typeof(T).Name; AssetDatabase.AddObjectToAsset(c, profile); return c; }
         Add<Tonemapping>().mode.Override(TonemappingMode.ACES);
         var bloom = Add<Bloom>(); bloom.intensity.Override(0.8f); bloom.threshold.Override(1f); bloom.scatter.Override(0.68f);
-        var grade = Add<ColorAdjustments>(); grade.postExposure.Override(0.45f); grade.contrast.Override(10f); grade.saturation.Override(-4f);
+        var grade = Add<ColorAdjustments>(); grade.postExposure.Override(0.75f); grade.contrast.Override(10f); grade.saturation.Override(-4f);
         Add<Vignette>().intensity.Override(0.3f);
         AssetDatabase.SaveAssets();
         var vol = new GameObject("Volume").AddComponent<Volume>();
@@ -570,7 +573,6 @@ public static partial class UrpStreet
         Shot("harbour_arrive", new Vector3(-2, 3.2f, -28), new Vector3(3, 1.5f, 6), 60);
         Shot("harbour_canoes", new Vector3(-15, 3, -6), new Vector3(2, 0.6f, 10), 60);
         Shot("harbour_adom", new Vector3(7.5f, 2.2f, 6), new Vector3(2.5f, 0.3f, 12.5f), 55);
-        Shot("harbour_sea", new Vector3(1, 1.8f, -2), new Vector3(8, 1, 30), 65);
 
         // The men holding him, walking the beach.
         Vector3[] round = { new Vector3(-10, 0, 7.5f), new Vector3(0, 0, 6.5f), new Vector3(7, 0, 7.5f), new Vector3(0, 0, -4) };
@@ -588,6 +590,9 @@ public static partial class UrpStreet
         player.getaway = new Vector3(-2, 0, -29.6f);
         player.canoe = adom;
         player.captive = Prisoner(adom, clips, rope);
+        Shot("harbour_sea", new Vector3(1, 1.8f, -2), new Vector3(8, 1, 30), 65);
+        Shot("harbour_kofi", new Vector3(5.2f, 2.2f, 9.6f), new Vector3(3, 0.2f, 12.6f), 50);
+        Shot("harbour_light", new Vector3(4, 2, -12), new Vector3(23, 9, -8), 65);
         AddGuard(hero, guardModel, round, moves);
         AddGuard(hero, guardModel, new[] { new Vector3(-16, 0, -8), new Vector3(-6, 0, -11), new Vector3(-4, 0, -4), new Vector3(-16, 0, 0) }, moves);
         AddGuard(hero, guardModel, new[] { new Vector3(12, 0, -12), new Vector3(16, 0, -5), new Vector3(7, 0, -3), new Vector3(5, 0, -10) }, moves);
