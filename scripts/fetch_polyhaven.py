@@ -76,6 +76,8 @@ if URP:   # the night villa
         ("iron", ["corrugated_iron", "corrugated_iron_02"], ["corrugated"]),
         ("pooltile", ["blue_floor_tiles_01", "square_tiles_03"], ["tiles"]),
         ("stone", ["stone_brick_wall_001", "stone_wall"], ["stone", "wall"]),
+        ("sand", ["coast_sand_01", "sand_01"], ["sand"]),
+        ("rock", ["coast_sand_rocks_02", "rock_boulder_dry"], ["rock"]),
     ]:
         a = pick(tex, wanted, words)
         if not a:

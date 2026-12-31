@@ -3,6 +3,10 @@ name: Unity walkable web build
 # Builds the night villa for the browser and publishes it to the gh-pages branch (approved by the repo owner).
 on:
   workflow_dispatch:
+    inputs:
+      level:
+        description: villa or harbour
+        default: villa
 permissions:
   contents: write
 concurrency:
@@ -37,7 +41,7 @@ jobs:
           TAG=$(curl -fsS "https://hub.docker.com/v2/repositories/unityci/editor/tags?page_size=100&name=ubuntu-6000.7" | jq -r '.results[].name' | grep -E '^ubuntu-6000\.7\.[0-9]+f[0-9]+-webgl-[0-9]+$' | sort -V | tail -1)
           [ -n "$TAG" ] || { echo "no 6.7 webgl image"; exit 1; }
           echo "IMAGE $TAG"
-          docker run --rm --shm-size=4g -e PROJECT=unity-urp -e TARGET=WebGL -e SETUP=UrpStreet.Setup -e METHOD=UrpStreet.RenderVilla -e UNITY_EMAIL -e UNITY_PASSWORD -v "$PWD:/work" -v "$PWD/out:/out" "unityci/editor:$TAG" bash /work/scripts/unity_render.sh
+          docker run --rm --shm-size=4g -e PROJECT=unity-urp -e TARGET=WebGL -e SETUP=UrpStreet.Setup -e METHOD=${{ inputs.level == 'harbour' && 'UrpStreet.RenderHarbour' || 'UrpStreet.RenderVilla' }} -e UNITY_EMAIL -e UNITY_PASSWORD -v "$PWD:/work" -v "$PWD/out:/out" "unityci/editor:$TAG" bash /work/scripts/unity_render.sh
           test -f out/web/index.html
       - name: Publish to gh-pages
         run: |
@@ -45,9 +49,19 @@ jobs:
           sudo chown -R "$USER" .
           python3 -I "$GITHUB_WORKSPACE/scripts/web_page.py" index.html
           mkdir -p shots; cp ../*.png shots/ 2>/dev/null || true
+          # The house is the front page; the shore lives in harbour/. Each build replaces only its own.
+          URL="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
+          git clone -q --depth 1 -b gh-pages "$URL" /tmp/old
+          if [ "${{ inputs.level }}" = "harbour" ]; then
+            rm -rf /tmp/old/harbour /tmp/old/.git; cp -r . /tmp/old/harbour; mkdir -p "$GITHUB_WORKSPACE/out/site"; cp -a /tmp/old/. "$GITHUB_WORKSPACE/out/site/"
+          else
+            mkdir -p "$GITHUB_WORKSPACE/out/site"; cp -a . "$GITHUB_WORKSPACE/out/site/"
+            [ -d /tmp/old/harbour ] && cp -r /tmp/old/harbour "$GITHUB_WORKSPACE/out/site/"
+          fi
+          cd "$GITHUB_WORKSPACE/out/site"
           touch .nojekyll
           du -sh .; find . -type f -size +95M
           git init -q -b gh-pages
           git config user.name bot; git config user.email bot@users.noreply.github.com
           git add -A; git commit -q -m "Night villa build ${{ github.run_id }}"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" gh-pages
+          git push -q -f "$URL" gh-pages

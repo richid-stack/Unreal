@@ -220,7 +220,7 @@ public partial class Player
             if (grenadeVelocity != Vector3.zero) flying.Rotate(400 * Time.deltaTime, 250 * Time.deltaTime, 0);
             if (Time.time >= flyingUntil) { var at = p; Destroy(flying.gameObject); flying = null; Explode(at); }
         }
-        if (Blown && Time.time - blownAt > 3) UnityEngine.SceneManagement.SceneManager.LoadScene(0);
+        if (Blown && Time.time - blownAt > 3) UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
     }
 
     // After the camera is placed: the grenade in his hand, and the shake from a blast.

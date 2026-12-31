@@ -19,18 +19,19 @@ public partial class Player
     public int Stage => stage;
     public bool Complete => stage == 4;
     public int Found { get { int n = 0; foreach (var c in clues) if (c.found) n++; return n; } }
-    public string Objective => stage == 0 ? "GET OVER THE WALL"
+    public string Objective => harbour ? HarbourObjective : stage == 0 ? "GET OVER THE WALL"
         : stage == 1 ? $"SEARCH THE HOUSE FOR KOFI ASANTE   EVIDENCE {Found}/{clues.Length}"
         : stage == 2 ? "DECIDE WHERE HE IS" : stage == 3 ? "GET BACK OUT TO YOUR CAR" : "CASE CLOSED";
     // While searching there is no arrow to the evidence: only to the house until you are in it.
-    public bool ShowGoal => stage != 1 || transform.position.z < 8.2f;
-    public Vector3 Goal => stage == 0 ? new Vector3(-6, 2.9f, -18) : stage == 1 ? new Vector3(2, 1.3f, 8.2f) : getaway + Vector3.up;
-    public string Result => wrong == 0 ? "Police found him aboard the canoe ADOM at Jamestown, minutes before the tide." : "He was found at Jamestown, but the wrong call cost an hour he nearly did not have.";
+    public bool ShowGoal => harbour || stage != 1 || transform.position.z < 8.2f;
+    public Vector3 Goal => harbour ? HarbourGoal : stage == 0 ? new Vector3(-6, 2.9f, -18) : stage == 1 ? new Vector3(2, 1.3f, 8.2f) : getaway + Vector3.up;
+    public string Result => harbour ? "Kofi Asante is alive and safe. The men who took him will answer for it." : wrong == 0 ? "He is alive, tied in the canoe ADOM at Jamestown. The tide will not wait." : "You know where he is, but the wrong call cost time he does not have.";
 
     void MissionStart() => clues = FindObjectsByType<Clue>(FindObjectsSortMode.None);
 
     void MissionUpdate()
     {
+        if (harbour) { HarbourUpdate(); return; }
         if (clues.Length == 0) return;
         if (missionStart == 0) missionStart = Time.time;
         var p = transform.position;
@@ -41,8 +42,9 @@ public partial class Player
             Next(4);
             doneAt = Time.time;
             Frozen = true;
+            caseTime = Time.time - missionStart;
         }
-        else if (stage == 4 && Time.time > doneAt + 10) UnityEngine.SceneManagement.SceneManager.LoadScene(0);
+        else if (stage == 4 && Time.time > doneAt + 6) ToJamestown();
 
         near = null;
         if (stage != 1 || climb != Climb.None || inWater || droneOut) return;
@@ -67,6 +69,7 @@ public partial class Player
 
     void Examine()
     {
+        if (CanFree) { Free(); return; }
         if (!near) return;
         if (near.locked && Found < 4)
         {
@@ -109,6 +112,19 @@ public partial class Player
         Next(3);
     }
 
+    // Out of the house and down to the shore.
+    static void ToJamestown()
+    {
+        if (Application.CanStreamedLevelBeLoaded("harbour")) UnityEngine.SceneManagement.SceneManager.LoadScene("harbour");
+        else GoToPage("harbour/");
+    }
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+    [System.Runtime.InteropServices.DllImport("__Internal")] static extern void GoToPage(string url);
+#else
+    static void GoToPage(string url) => UnityEngine.SceneManagement.SceneManager.LoadScene(0);
+#endif
+
     static float Flat(Vector3 v) { v.y = 0; return v.magnitude; }
 
     void Next(int s)
@@ -117,7 +133,7 @@ public partial class Player
         Debug.Log("MISSION stage " + s);
     }
 
-    public float MissionTime => (stage == 4 ? doneAt : Time.time) - missionStart;
+    public float MissionTime => (stage == 4 ? doneAt : Time.time) - missionStart + (harbour ? caseTime : 0);
 
     // ?casetest: no guards, standing in the dining room.
     void CaseTest()

@@ -59,7 +59,7 @@ public partial class Player
             return;
         }
         if (falling.IsValid() && falling.GetTime() > deathClip.length - 0.03f) { falling.SetTime(deathClip.length - 0.03f); falling.SetSpeed(0); }
-        if (Time.time > diedAt + 5) UnityEngine.SceneManagement.SceneManager.LoadScene(0);
+        if (Time.time > diedAt + 5) UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
     }
 
     ParticleSystem blood;

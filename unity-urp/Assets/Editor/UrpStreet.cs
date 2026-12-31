@@ -56,8 +56,11 @@ public static partial class UrpStreet
         return Tex(path, false, true);
     }
 
+    static bool reuse;   // a second scene keeps the materials the first one made, or it would break them
+
     static Material Lit(string name, Color color, float metal, float smooth, Texture2D diff = null, Texture2D nor = null, Texture2D mask = null)
     {
+        if (reuse) { var old = AssetDatabase.LoadAssetAtPath<Material>("Assets/PH/m_" + name + ".mat"); if (old) return old; }
         var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = name };
         m.SetColor("_BaseColor", color);
         m.SetFloat("_Metallic", metal);
@@ -538,6 +541,7 @@ public static partial class UrpStreet
     // A soft, slightly ragged round sprite for fire, smoke and scorch marks.
     static Material Puff()
     {
+        if (reuse) { var old = AssetDatabase.LoadAssetAtPath<Material>("Assets/Private/puff.mat"); if (old) return old; }
         const int n = 128;
         var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
         var px = new Color32[n * n];
@@ -878,7 +882,7 @@ public static partial class UrpStreet
     static void Publish(UnityEngine.SceneManagement.Scene scene, string path, string title)
     {
         EditorSceneManager.SaveScene(scene, path);
-        if (Android) { PublishApk(path, title); return; }
+        if (Android) { PublishApk(title, path); return; }
         PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
         PlayerSettings.WebGL.decompressionFallback = true;   // GitHub Pages sends no Content-Encoding header
         EditorUserBuildSettings.webGLBuildSubtarget = WebGLTextureSubtarget.ASTC;   // phone GPUs
@@ -893,7 +897,7 @@ public static partial class UrpStreet
     }
 
     // The installable app: 64-bit, landscape, everything inside so it plays with no network.
-    static void PublishApk(string path, string title)
+    static void PublishApk(string title, params string[] scenes)
     {
         var android = UnityEditor.Build.NamedBuildTarget.Android;
         PlayerSettings.productName = title;
@@ -922,7 +926,7 @@ public static partial class UrpStreet
         EditorUserBuildSettings.buildAppBundle = false;
         var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
         {
-            scenes = new[] { path }, locationPathName = "/out/NightVilla.apk",
+            scenes = scenes, locationPathName = "/out/NightVilla.apk",
             target = BuildTarget.Android, options = BuildOptions.CompressWithLz4HC
         });
         Debug.Log("SHOT build " + report.summary.result + " size " + report.summary.totalSize + " errors " + report.summary.totalErrors);

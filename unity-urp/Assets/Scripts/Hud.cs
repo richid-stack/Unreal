@@ -30,7 +30,7 @@ public partial class Player
     void HudStart()
     {
         Input.simulateMouseWithTouches = false;
-        Paused = false; Time.timeScale = 1;
+        Paused = false; Frozen = false; Time.timeScale = 1;
         sensitivity = PlayerPrefs.GetFloat("look", 1);
         disc = Circle(0);
         ring = Circle(0.93f);
@@ -113,6 +113,7 @@ public partial class Player
             if (canCover || inCover) Add(Act.Cover, 0.64f, 0.53f, 0.09f, inCover ? "leave" : "cover", inCover ? "LEAVE" : "COVER", inCover);
         }
         if (near) Add(Act.Examine, 0.41f, 0.72f, 0.1f, "eye", "EXAMINE", true);
+        else if (CanFree) Add(Act.Examine, 0.41f, 0.72f, 0.1f, "eye", "CUT ROPES", true);
         if (canClimb || climb == Climb.Hang) Add(Act.Climb, 0.41f, 0.70f, 0.09f, climb == Climb.Hang ? "drop" : "climb", climb == Climb.Hang ? "DROP" : "CLIMB");
     }
 
@@ -147,7 +148,7 @@ public partial class Player
             case Act.Mark: DroneMark(); break;
             case Act.Pause: Pause(true); break;
             case Act.Resume: Pause(false); break;
-            case Act.Restart: Pause(false); UnityEngine.SceneManagement.SceneManager.LoadScene(0); break;
+            case Act.Restart: Pause(false); UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex); break;
             case Act.Less: Sensitivity(-0.2f); break;
             case Act.More: Sensitivity(0.2f); break;
             case Act.Upright: keepUpright = true; break;
@@ -439,12 +440,12 @@ public partial class Player
     // What to do next, and which way it is.
     void Job()
     {
-        if (clues.Length == 0) return;
+        if (clues.Length == 0 && !harbour) return;
         float u = U, w = Screen.width, h = Screen.height;
         if (Complete)
         {
             Box(new Rect(0, 0, w, h), new Color(0, 0.05f, 0.03f, 0.7f));
-            Text(new Rect(0, h / 2 - u * 0.2f, w, u * 0.2f), "CASE CLOSED", 0.12f, Color.white);
+            Text(new Rect(0, h / 2 - u * 0.2f, w, u * 0.2f), harbour ? "CASE CLOSED" : "NOW TO JAMESTOWN", 0.12f, Color.white);
             int s = Mathf.RoundToInt(MissionTime);
             Text(new Rect(0, h / 2 + u * 0.06f, w, u * 0.08f), "TIME  " + s / 60 + ":" + (s % 60).ToString("00"), 0.055f, Amber);
             Text(new Rect(0, h / 2 + u * 0.17f, w, u * 0.06f), Result, 0.034f, Color.white);
@@ -518,7 +519,7 @@ public partial class Player
         if (Frozen && !Complete)
         {
             Box(new Rect(0, 0, w, h), new Color(0.25f, 0, 0, 0.45f));
-            Text(new Rect(0, h / 2 - u * 0.1f, w, u * 0.2f), Blown ? "CAUGHT IN THE BLAST" : "YOU WERE SHOT", 0.1f, Color.white);
+            Text(new Rect(0, h / 2 - u * 0.1f, w, u * 0.2f), TideLost ? "THE TIDE TOOK HIM" : Blown ? "CAUGHT IN THE BLAST" : "YOU WERE SHOT", 0.1f, Color.white);
         }
     }
 }

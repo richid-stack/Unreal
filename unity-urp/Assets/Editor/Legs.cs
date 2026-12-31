@@ -8,6 +8,7 @@ public static partial class UrpStreet
 {
     static Material BloodLook()
     {
+        if (reuse) { var old = AssetDatabase.LoadAssetAtPath<Material>("Assets/Private/blood.mat"); if (old) return old; }
         var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "blood" };
         m.SetFloat("_AlphaClip", 1); m.SetFloat("_Cutoff", 0.5f); m.EnableKeyword("_ALPHATEST_ON");
         m.SetColor("_BaseColor", new Color(0.12f, 0.004f, 0.004f));

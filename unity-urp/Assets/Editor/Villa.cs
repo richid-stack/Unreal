@@ -79,16 +79,16 @@ public static partial class UrpStreet
     static GameObject Slab(float x0, float x1, float z0, float z1, float top, float thick, Material m, float tile = 2f) =>
         Box(new Vector3((x0 + x1) / 2, top - thick / 2, (z0 + z1) / 2), new Vector3(x1 - x0, thick, z1 - z0), m, tile);
 
-    static NavMeshData BakeFloor(Vector3[] route)
+    static NavMeshData BakeFloor(Vector3[] route, string asset = "floor", int layers = ~0)
     {
         Physics.SyncTransforms();
         var bounds = new Bounds(new Vector3(0, 1.2f, -5), new Vector3(58, 3.4f, 62));
         var sources = new System.Collections.Generic.List<NavMeshBuildSource>();
-        UnityEngine.AI.NavMeshBuilder.CollectSources(bounds, ~0, NavMeshCollectGeometry.PhysicsColliders, 0, new System.Collections.Generic.List<NavMeshBuildMarkup>(), sources);
+        UnityEngine.AI.NavMeshBuilder.CollectSources(bounds, layers, NavMeshCollectGeometry.PhysicsColliders, 0, new System.Collections.Generic.List<NavMeshBuildMarkup>(), sources);
         var settings = NavMesh.GetSettingsByID(0);
         settings.agentRadius = 0.35f; settings.agentHeight = 1.8f; settings.agentClimb = 0.25f;
         var data = UnityEngine.AI.NavMeshBuilder.BuildNavMeshData(settings, sources, bounds, Vector3.zero, Quaternion.identity);
-        AssetDatabase.CreateAsset(data, "Assets/PH/floor.asset");
+        AssetDatabase.CreateAsset(data, "Assets/PH/" + asset + ".asset");
         // Prove the guard can walk every leg of his round.
         var added = NavMesh.AddNavMeshData(data);
         var path = new NavMeshPath();
@@ -156,6 +156,23 @@ public static partial class UrpStreet
             ti.textureCompression = TextureImporterCompression.Uncompressed;
             ti.SaveAndReimport();
         }
+    }
+
+    // What he carries, the same in every place. Returns the moves a guard is given.
+    static AnimationClip[] Equip(Player player, AnimationClip[] clips)
+    {
+        player.gun = Pistol();
+        player.grenade = Model("grenade", 0.12f, false);
+        player.drone = Model("drone", 0.45f, false);
+        player.puffLook = Puff();
+        player.bloodLook = BloodLook();
+        player.boomSound = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Private/boom.ogg");
+        player.sounds = System.IO.Directory.GetFiles("Assets/Private/sfx", "*.wav").OrderBy(f => f)
+            .Select(f => AssetDatabase.LoadAssetAtPath<AudioClip>(f.Replace('\\', '/'))).ToArray();
+        Debug.Log("SHOT sounds " + player.sounds.Count(c => c));
+        var moves = clips.Take(3).Concat(DeathClips()).ToArray();
+        player.deathClip = moves[3];
+        return moves;
     }
 
     public static void RenderVilla()
@@ -432,25 +449,23 @@ public static partial class UrpStreet
             var hero = AddPlayer(cam, clips, new Vector3(-11.5f, 0.08f, -28));
             hero.transform.rotation = Quaternion.Euler(0, 20, 0);
             var player = hero.GetComponent<Player>();
-            player.gun = Pistol();
             player.pool = new Vector4(-10, -2, -6, 6);
-            player.grenade = Model("grenade", 0.12f, false);
-            player.drone = Model("drone", 0.45f, false);
-            player.puffLook = Puff();
-            player.bloodLook = BloodLook();
-            player.boomSound = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Private/boom.ogg");
-            player.sounds = System.IO.Directory.GetFiles("Assets/Private/sfx", "*.wav").OrderBy(f => f)
-                .Select(f => AssetDatabase.LoadAssetAtPath<AudioClip>(f.Replace('\\', '/'))).ToArray();
-            Debug.Log("SHOT sounds " + player.sounds.Count(c => c));
-            var moves = clips.Take(3).Concat(DeathClips()).ToArray();
-            player.deathClip = moves[3];
+            var moves = Equip(player, clips);
             AddGuard(hero, guardModel, route, moves);
             // A second man walks the front yard inside the wall.
             AddGuard(hero, guardModel, new[] { new Vector3(14, 0, -13), new Vector3(3, 0, -15.5f), new Vector3(-13, 0, -15), new Vector3(2.5f, 0, -13) }, moves);
             // And a third inside the house, between the living room, the dining room and the study.
             AddGuard(hero, guardModel, new[] { new Vector3(0, 0.15f, 9.4f), new Vector3(2.8f, 0.15f, 17.6f), new Vector3(-3.2f, 0.15f, 9.4f), new Vector3(7.4f, 0.15f, 10.4f) }, moves);
             player.getaway = new Vector3(-23, 0, -25.4f);
-            Publish(scene, "Assets/PH/villa.unity", "Night Villa");
+            if (Android)
+            {
+                // The app carries both places; the house comes first.
+                EditorSceneManager.SaveScene(scene, "Assets/PH/villa.unity");
+                reuse = true;
+                var shore = BuildHarbour();
+                PublishApk("Night Villa", "Assets/PH/villa.unity", shore);
+            }
+            else Publish(scene, "Assets/PH/villa.unity", "Night Villa");
         }
     }
 }

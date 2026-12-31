@@ -65,6 +65,7 @@ public partial class Player : MonoBehaviour
         WoundStart();
         MissionStart();
         SwimStart();
+        HarbourStart();
         PaceStart();
         if (Application.absoluteURL.Contains("pooltest")) PoolTest();
         if (Application.absoluteURL.Contains("casetest")) CaseTest();
