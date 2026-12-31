@@ -85,12 +85,21 @@ public static partial class UrpStreet
         return m;
     }
 
+    static Material ink;
+    static Material Ink(Font font)
+    {
+        if (ink) return ink;
+        ink = new Material(Shader.Find("Night/Words")) { mainTexture = font.material.mainTexture };
+        AssetDatabase.CreateAsset(ink, "Assets/PH/m_ink.mat");
+        return ink;
+    }
+
     static void Words(string words, Vector3 at, float yaw, float size, Color c, Transform parent)
     {
         var font = Resources.Load<Font>("UI/rajdhani");
         var t = new GameObject("words " + words).AddComponent<TextMesh>();
         t.font = font; t.text = words; t.fontSize = 64; t.anchor = TextAnchor.MiddleCenter; t.color = c;
-        t.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+        t.GetComponent<MeshRenderer>().sharedMaterial = Ink(font);
         t.characterSize = size;
         t.transform.SetParent(parent, false);
         t.transform.localPosition = at;
@@ -125,10 +134,17 @@ public static partial class UrpStreet
             c *= grain; c.a = 1; return c;
         }, 0.25f);
         Shape("hull", Keep(Sheet(across, down, (i, j) => Point(i, j, 0, 0), Uv)), paint, Vector3.zero, root, true);
-        Shape("inside", Keep(Sheet(across, down, (i, j) => Point(i, j, 0.08f, 0.18f), (i, j) => new Vector2(j * length / down, i / 6f), true)), wood, Vector3.zero, root, true);
+        Shape("inside", Keep(Sheet(across, down, (i, j) => Point(i, j, 0.08f, 0.28f), (i, j) => new Vector2(j * length / down, i / 6f), true)), wood, Vector3.zero, root, true);
         foreach (var side in new[] { 0, across })
             Shape("rim", Keep(Sheet(1, down, (i, j) => Point(side, j, i * 0.09f, 0) + Vector3.up * 0.012f,
                 (i, j) => new Vector2(i * 0.1f, j * length / down), side != 0)), wood, Vector3.zero, root);
+        foreach (var s in new[] { -1f, 1f })
+        {
+            var stem = Box(Vector3.zero, new Vector3(0.11f, Rim(1) - Keel(1) + 0.16f, 0.14f), wood, 1);
+            stem.transform.SetParent(root, false);
+            stem.transform.localPosition = new Vector3(0, (Rim(1) + Keel(1)) / 2 + 0.06f, s * (half - 0.04f));
+            GameObjectUtility.SetStaticEditorFlags(stem, 0);
+        }
         foreach (var s in new[] { -0.55f, -0.18f, 0.42f })
         {
             var plank = Box(Vector3.zero, new Vector3(Width(s) * 1.9f, 0.06f, 0.24f), wood, 1);
@@ -289,7 +305,7 @@ public static partial class UrpStreet
         }
         g.layer = 2;
         g.transform.SetParent(canoe, false);
-        g.transform.localPosition = new Vector3(0, 0.2f, 0.9f);
+        g.transform.localPosition = new Vector3(0, 0.29f, 0.9f);
         g.transform.localRotation = Quaternion.Euler(0, 180, 0);
         // Rope round his chest and arms; it comes away when cut.
         var ties = new GameObject("ropes").transform;
@@ -365,7 +381,7 @@ public static partial class UrpStreet
         cloth.SetFloat("_Cull", 0);
         Color red_ = new Color(0.75f, 0.08f, 0.06f), gold = new Color(0.95f, 0.72f, 0.08f), green = new Color(0.04f, 0.45f, 0.2f),
               blue = new Color(0.05f, 0.22f, 0.65f), cream = new Color(0.85f, 0.82f, 0.7f);
-        var adom = Canoe("ADOM", new Vector3(3, -0.25f, 11.6f), 4, 9, gold, blue, wood, 0);
+        var adom = Canoe("ADOM", new Vector3(3, -0.34f, 11.4f), 4, 9, gold, blue, wood, 0);
         Flag(adom, new Vector3(0, 0.9f, 3.5f), wood, cloth);
         adom.gameObject.AddComponent<Bob>();
         adom.GetComponent<Bob>().roll = 1.2f;
@@ -416,7 +432,7 @@ public static partial class UrpStreet
         foreach (var (x, z, s) in new[] { (22f, -8f, 5f), (25f, -5f, 4f), (19f, -11f, 3.5f), (26f, -11f, 4.5f), (23.5f, -3f, 2.5f) })
             Boulder(new Vector3(x, 0, z), s);
         Lighthouse(new Vector3(23, 0.6f, -8), white, red, dark, bulb);
-        for (float z = -2; z < 36; z += 2.6f)
+        for (float z = -2; z < 21; z += 2.6f)
         {
             Boulder(new Vector3(-29 + R(-1, 1), z < 9 ? 0 : -1f, z), R(2.8f, 4.2f));
             Boulder(new Vector3(28 + R(-1, 1.5f), z < 9 ? 0 : -1f, z), R(2.8f, 4.6f));

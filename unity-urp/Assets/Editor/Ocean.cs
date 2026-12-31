@@ -230,11 +230,52 @@ public static partial class UrpStreet
         Shape(name, mesh, m, Vector3.zero);
     }
 
+    // Scans are far too fine for a phone: merge the points that fall in the same small cell.
+    static readonly Dictionary<Mesh, Mesh> lightened = new Dictionary<Mesh, Mesh>();
+    static Mesh Lighten(Mesh full, int cells)
+    {
+        if (lightened.TryGetValue(full, out var done) && done) return done;
+        var v = full.vertices; var uv = full.uv;
+        float cell = Mathf.Max(full.bounds.size.x, full.bounds.size.y, full.bounds.size.z) / cells;
+        var found = new Dictionary<(int, int, int, int, int), int>();
+        var map = new int[v.Length];
+        var nv = new List<Vector3>(); var nu = new List<Vector2>();
+        for (int i = 0; i < v.Length; i++)
+        {
+            var u = uv.Length == v.Length ? uv[i] : Vector2.zero;
+            var p = v[i] / cell;
+            // The picture position is part of the key, so seams in the texture stay seams.
+            var key = (Mathf.FloorToInt(p.x), Mathf.FloorToInt(p.y), Mathf.FloorToInt(p.z), Mathf.FloorToInt(u.x * 6), Mathf.FloorToInt(u.y * 6));
+            if (!found.TryGetValue(key, out var at)) { at = nv.Count; found[key] = at; nv.Add(v[i]); nu.Add(u); }
+            map[i] = at;
+        }
+        var t = new List<int>();
+        var old = full.triangles;
+        for (int i = 0; i < old.Length; i += 3)
+        {
+            int a = map[old[i]], b = map[old[i + 1]], c = map[old[i + 2]];
+            if (a != b && b != c && a != c) t.AddRange(new[] { a, b, c });
+        }
+        var mesh = new Mesh { indexFormat = IndexFormat.UInt32 };
+        mesh.SetVertices(nv); mesh.SetUVs(0, nu); mesh.SetTriangles(t, 0);
+        return lightened[full] = Keep(mesh);
+    }
+
     // A scanned object set down at a spot, sized by its longest side, part-buried if asked.
     static GameObject Scan(string role, Vector3 at, float size, Vector3 turn, float sink)
     {
+        var file = "Assets/PH/models/" + role + "/" + role + ".fbx";
+        var importer = AssetImporter.GetAtPath(file) as ModelImporter;
+        if (importer && !importer.isReadable) { importer.isReadable = true; importer.SaveAndReimport(); }
         var g = Props(role, at, 0);
         if (!g) return null;
+        foreach (var f in g.GetComponentsInChildren<MeshFilter>())
+        {
+            if (f.sharedMesh.triangles.Length < 24000) continue;
+            f.sharedMesh = Lighten(f.sharedMesh, 22);
+            var hit = f.GetComponent<MeshCollider>();
+            if (hit) hit.sharedMesh = f.sharedMesh;
+        }
         var rs = g.GetComponentsInChildren<Renderer>();
         var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
         var root = new GameObject(role).transform;
@@ -244,7 +285,7 @@ public static partial class UrpStreet
         root.rotation = Quaternion.Euler(turn);
         b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
         root.position += new Vector3(at.x - b.center.x, at.y - b.min.y - b.size.y * sink, at.z - b.center.z);
-        Debug.Log("SHOT scan " + role + " triangles " + root.GetComponentsInChildren<MeshFilter>().Sum(f => (long)f.sharedMesh.GetIndexCount(0) / 3));
+        Debug.Log("SHOT scan " + role + " triangles " + root.GetComponentsInChildren<MeshFilter>().Sum(f => (long)f.sharedMesh.triangles.Length / 3));
         return root.gameObject;
     }
 }
