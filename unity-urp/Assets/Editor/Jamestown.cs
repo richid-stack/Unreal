@@ -286,7 +286,100 @@ public static partial class UrpStreet
         }
     }
 
-    // Tied up in the bottom of the canoe.
+    // Turn a bone so that the next joint along lies in the wanted direction.
+    static void PointBone(Transform bone, Transform next, Vector3 want) =>
+        bone.rotation = Quaternion.FromToRotation(next.position - bone.position, want) * bone.rotation;
+
+    // Several turns of rope round something: `axis` runs through the loops, `wide` is the longer way across.
+    static void Binding(Transform parent, Vector3 at, Vector3 axis, Vector3 wide, float a, float b, int turns, Material rope)
+    {
+        axis.Normalize();
+        wide = Vector3.ProjectOnPlane(wide, axis).normalized;
+        var thin = Vector3.Cross(axis, wide);
+        const float cord = 0.009f;
+        var mesh = Keep(Sheet(24, 6, (i, j) =>
+        {
+            float t = i * Mathf.PI / 12, u = j * Mathf.PI / 3;
+            var outward = wide * Mathf.Cos(t) + thin * Mathf.Sin(t);
+            return wide * (a * Mathf.Cos(t)) + thin * (b * Mathf.Sin(t)) + (outward * Mathf.Cos(u) + axis * Mathf.Sin(u)) * cord;
+        }, (i, j) => new Vector2(i / 3f, j / 6f)));
+        for (int k = 0; k < turns; k++)
+        {
+            var loop = Shape("turn", mesh, rope, Vector3.zero);
+            loop.transform.position = at + axis * ((k - (turns - 1) / 2f) * cord * 2.1f);
+            loop.transform.SetParent(parent, true);
+        }
+    }
+
+    // On his side in the bottom of the canoe: wrists tied behind him, ankles and knees roped, gagged.
+    static void Truss(Animator man, Transform canoe, Transform ties, Material rope, Material cloth)
+    {
+        Transform B(HumanBodyBones b) => man.GetBoneTransform(b);
+        Vector3 head = canoe.forward, front = canoe.right, up = canoe.up;
+        man.transform.rotation = Quaternion.LookRotation(front, head);
+        // Set his hips on the floor of the hull.
+        man.transform.position += canoe.TransformPoint(new Vector3(0.05f, 0.5f, 0.5f)) - B(HumanBodyBones.Hips).position;
+
+        // Legs drawn up a little, together.
+        foreach (var (thigh, shin, foot, side) in new[] {
+            (HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, 1f),
+            (HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, -1f) })
+        {
+            var knee = B(HumanBodyBones.Hips).position - head * 0.34f + front * 0.25f + up * (-side * 0.055f);
+            PointBone(B(thigh), B(shin), knee - B(thigh).position);
+            var ankle = B(HumanBodyBones.Hips).position - head * 0.72f + front * 0.03f + up * (-side * 0.045f - 0.03f);
+            PointBone(B(shin), B(foot), ankle - B(shin).position);
+        }
+        // Curled forward, and his face turned back over his shoulder towards whoever comes.
+        B(HumanBodyBones.Spine).rotation = Quaternion.AngleAxis(12, up) * B(HumanBodyBones.Spine).rotation;
+        var neck = B(HumanBodyBones.Head);
+        neck.rotation = Quaternion.AngleAxis(-55, head) * neck.rotation;
+
+        // Arms pulled behind his back, wrists crossed.
+        var small = Vector3.Lerp(B(HumanBodyBones.Hips).position, B(HumanBodyBones.Spine).position, 0.6f) - front * 0.19f;
+        foreach (var (top, mid, hand, side) in new[] {
+            (HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, 1f),
+            (HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, -1f) })
+        {
+            var shoulder = B(top).position;
+            float reach = Vector3.Distance(shoulder, B(mid).position), fore = Vector3.Distance(B(mid).position, B(hand).position);
+            var wrist = small + up * (-side * 0.025f) + head * (side * 0.015f);
+            // Where the elbow must be so both lengths fit, bent out to the back.
+            var to = wrist - shoulder; float d = Mathf.Min(to.magnitude, reach + fore - 0.005f);
+            float along = (reach * reach - fore * fore + d * d) / (2 * d), off = Mathf.Sqrt(Mathf.Max(0, reach * reach - along * along));
+            var bend = Vector3.ProjectOnPlane(-front - up * side * 0.5f, to).normalized;
+            var elbow = shoulder + to.normalized * along + bend * off;
+            PointBone(B(top), B(mid), elbow - shoulder);
+            PointBone(B(mid), B(hand), wrist - B(mid).position);
+        }
+
+        void Pair(HumanBodyBones l, HumanBodyBones r, HumanBodyBones from, float thick, int turns)
+        {
+            Vector3 p = B(l).position, q = B(r).position, mid = (p + q) / 2;
+            var axis = mid - (B(from).position);
+            Binding(ties, mid, axis, q - p, Vector3.Distance(p, q) / 2 + thick, thick, turns, rope);
+        }
+        Pair(HumanBodyBones.LeftHand, HumanBodyBones.RightHand, HumanBodyBones.LeftLowerArm, 0.033f, 4);
+        Pair(HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot, HumanBodyBones.LeftLowerLeg, 0.058f, 5);
+        Pair(HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.LeftUpperLeg, 0.066f, 3);
+        // Round his chest, pinning his arms.
+        var chest = B(HumanBodyBones.Chest) ? B(HumanBodyBones.Chest) : B(HumanBodyBones.Spine);
+        Binding(ties, chest.position + head * 0.05f, head, up, 0.215f, 0.17f, 3, rope);
+        // A strip of cloth across his mouth.
+        var face = B(HumanBodyBones.Head);
+        var gaze = Quaternion.AngleAxis(-55, head) * front;
+        var crown = (face.position - B(HumanBodyBones.Neck).position).normalized;
+        Binding(ties, face.position + crown * 0.035f + gaze * 0.012f, crown, gaze, 0.108f, 0.09f, 3, cloth);
+        // A line from his ankles to the thwart, so he cannot roll over the side.
+        var feet = (B(HumanBodyBones.LeftFoot).position + B(HumanBodyBones.RightFoot).position) / 2;
+        var post = canoe.TransformPoint(new Vector3(0, 0.6f, -0.81f));
+        var line = Box(Vector3.zero, new Vector3(0.018f, 0.018f, Vector3.Distance(feet, post)), rope, 1);
+        UnityEngine.Object.DestroyImmediate(line.GetComponent<Collider>());
+        GameObjectUtility.SetStaticEditorFlags(line, 0);
+        line.transform.SetPositionAndRotation((feet + post) / 2, Quaternion.LookRotation(post - feet));
+        line.transform.SetParent(ties, true);
+    }
+
     static Captive Prisoner(Transform canoe, AnimationClip[] clips, Material rope)
     {
         const string name = "Male_Adult_12";
@@ -304,19 +397,31 @@ public static partial class UrpStreet
             }).ToArray();
         }
         g.layer = 2;
-        g.transform.SetParent(canoe, false);
-        g.transform.localPosition = new Vector3(0, 0.29f, 0.9f);
-        g.transform.localRotation = Quaternion.Euler(0, 180, 0);
-        // Rope round his chest and arms; it comes away when cut.
         var ties = new GameObject("ropes").transform;
-        ties.SetParent(canoe, false);
-        ties.localPosition = g.transform.localPosition;
-        foreach (var y in new[] { 0.5f, 0.57f, 0.64f })
-            Shape("loop", Keep(Sheet(20, 6, (i, j) =>
-            {
-                float a = i * Mathf.PI / 10, b = j * Mathf.PI / 3, r = 0.018f * Mathf.Cos(b);
-                return new Vector3(Mathf.Cos(a) * (0.27f + r), 0.018f * Mathf.Sin(b), Mathf.Sin(a) * (0.21f + r) - 0.05f);
-            }, (i, j) => new Vector2(i / 4f, j / 6f))), rope, Vector3.up * y, ties);
+        var gag = Lit("h_gag", new Color(0.5f, 0.47f, 0.4f), 0, 0.1f);
+        Truss(g.GetComponent<Animator>(), canoe, ties, rope, gag);
+        g.transform.SetParent(canoe, true);
+        ties.SetParent(canoe, true);
+
+        // Folded sacking and old net under him, and the lantern his keepers left.
+        var sack = Lit("h_sack", new Color(0.23f, 0.18f, 0.11f), 0, 0.08f);
+        var bed = Box(Vector3.zero, new Vector3(0.75f, 0.09f, 1.9f), sack, 0.5f);
+        bed.transform.SetParent(canoe, false);
+        bed.transform.localPosition = new Vector3(0, 0.29f, 0.45f);
+        GameObjectUtility.SetStaticEditorFlags(bed, 0);
+        var lantern = new GameObject("lantern").transform;
+        lantern.SetParent(canoe, false);
+        lantern.localPosition = new Vector3(0.36f, 0.44f, 1.68f);
+        var iron = Lit("h_lantern", new Color(0.05f, 0.045f, 0.04f), 0.7f, 0.4f);
+        Shape("base", Tube(0.07f, 0.07f, 0.04f), iron, Vector3.down * 0.09f, lantern);
+        Shape("glass", Tube(0.045f, 0.035f, 0.12f), Glow("h_flame", new Color(1f, 0.62f, 0.22f), 2.4f), Vector3.down * 0.05f, lantern);
+        Shape("cap", Tube(0.06f, 0.012f, 0.05f), iron, Vector3.up * 0.07f, lantern);
+        var l = new GameObject("lantern light").AddComponent<Light>();
+        l.transform.SetParent(lantern, false);
+        l.transform.localPosition = new Vector3(-0.12f, 0.25f, -0.25f);
+        l.type = LightType.Point; l.range = 3.2f; l.intensity = 2.2f; l.color = new Color(1f, 0.64f, 0.3f);
+        l.lightmapBakeType = LightmapBakeType.Realtime;
+
         var captive = g.AddComponent<Captive>();
         captive.ropes = ties.gameObject;
         captive.clips = new[] { clips[4], clips[0], clips[1], clips[2] };
@@ -383,6 +488,7 @@ public static partial class UrpStreet
               blue = new Color(0.05f, 0.22f, 0.65f), cream = new Color(0.85f, 0.82f, 0.7f);
         var adom = Canoe("ADOM", new Vector3(3, -0.34f, 11.4f), 4, 9, gold, blue, wood, 0);
         Flag(adom, new Vector3(0, 0.9f, 3.5f), wood, cloth);
+        adom.rotation *= Quaternion.Euler(0, 0, 9);   // leaning on the sand, open towards the beach
         adom.gameObject.AddComponent<Bob>();
         adom.GetComponent<Bob>().roll = 1.2f;
         adom.GetComponent<Bob>().height = 0;   // the tide moves this one
@@ -626,7 +732,8 @@ public static partial class UrpStreet
         player.canoe = adom;
         player.captive = Prisoner(adom, clips, rope);
         Shot("harbour_sea", new Vector3(1, 1.8f, -2), new Vector3(8, 1, 30), 65);
-        Shot("harbour_kofi", new Vector3(5.2f, 2.2f, 9.6f), new Vector3(3, 0.2f, 12.6f), 50);
+        Shot("harbour_kofi", new Vector3(1.1f, 1.7f, 10.6f), new Vector3(3, 0.05f, 12), 55);
+        Shot("harbour_kofi_top", new Vector3(2.4f, 2.4f, 11.6f), new Vector3(3.05f, 0, 12.05f), 55);
         Shot("harbour_surf", new Vector3(-6, 1.7f, 5), new Vector3(1, 0, 16), 60);
         Shot("harbour_sand", new Vector3(-7, 1.6f, -5), new Vector3(-4, 0, 5), 55);
         Shot("harbour_light", new Vector3(4, 2, -12), new Vector3(23, 9, -8), 65);

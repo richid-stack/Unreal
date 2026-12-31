@@ -17,7 +17,8 @@ public class Captive : MonoBehaviour
     readonly Queue<Vector3> trail = new Queue<Vector3>();
     Vector3 last;
 
-    void Start()
+    // Until he is cut loose nothing animates him: he stays exactly as he was tied when the game was built.
+    void Stand()
     {
         animator = GetComponent<Animator>();
         animator.applyRootMotion = false;
@@ -40,18 +41,22 @@ public class Captive : MonoBehaviour
 
     public void Free(Player by)
     {
+        Stand();
         lead = by;
         if (ropes) ropes.SetActive(false);
         transform.SetParent(null, true);
         // Over the side of the canoe to stand beside whoever freed him.
         var at = by.transform.position - by.transform.forward * 0.8f;
         transform.position = at; last = at;
+        var face = by.transform.position - at; face.y = 0;
+        transform.rotation = Quaternion.LookRotation(face);
         trail.Clear();
         Debug.Log("CASE captive freed");
     }
 
     void Update()
     {
+        if (!lead) return;
         float speed = 0;
         if (lead)
         {
@@ -84,7 +89,7 @@ public class Captive : MonoBehaviour
     {
         float run = Mathf.Clamp01((speed - 1.7f) / 1.2f);
         float walk = Mathf.Clamp01(speed / 1.3f) * (1 - run);
-        float[] target = { lead ? 0 : 1, lead ? 1 - walk - run : 0, walk, run };
+        float[] target = { 0, 1 - walk - run, walk, run };
         float total = 0;
         for (int i = 0; i < 4; i++)
         {
@@ -96,5 +101,8 @@ public class Captive : MonoBehaviour
         playables[2].SetSpeed(Mathf.Clamp(speed / 1.5f, 0.6f, 1.6f));
     }
 
-    void LateUpdate() => LegCopy.Apply(animator, legs, i => mixer.GetInputWeight(i), i => (float)(playables[i].GetTime() / clips[i].length));
+    void LateUpdate()
+    {
+        if (lead) LegCopy.Apply(animator, legs, i => mixer.GetInputWeight(i), i => (float)(playables[i].GetTime() / clips[i].length));
+    }
 }
