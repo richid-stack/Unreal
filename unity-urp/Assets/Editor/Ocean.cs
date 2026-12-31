@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 // What the sea and the beach are made of, worked out here when the game is built (nothing downloaded):
 // wind ripples from the Phillips ocean spectrum, lacy foam, and sand with footprints and drag marks.
@@ -222,7 +223,7 @@ public static partial class UrpStreet
         var all = new CombineInstance[count];
         for (int i = 0; i < count; i++)
             all[i] = new CombineInstance { mesh = lump, transform = Matrix4x4.TRS(where(), Quaternion.Euler(R(-15, 15), R(0, 360), R(-15, 15)), squash * R(small, big)) };
-        var mesh = new Mesh { indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+        var mesh = new Mesh { indexFormat = IndexFormat.UInt32 };
         mesh.CombineMeshes(all);
         mesh.RecalculateBounds();
         AssetDatabase.CreateAsset(mesh, "Assets/PH/shape" + (meshId++) + ".asset");
