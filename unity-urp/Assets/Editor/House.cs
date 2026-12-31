@@ -118,6 +118,32 @@ public static partial class UrpStreet
         Put("ClassicNightstand_01", 7.75f, 18.35f, 180);
         Put("vintage_cabinet_01", 6.25f, 18.3f, 180);
 
+        // Pictures, rugs and curtains, so the rooms look lived in.
+        var frame = Lit("frame", new Color(0.12f, 0.08f, 0.05f), 0.1f, 0.45f);
+        var rugRed = Lit("rug_red", new Color(0.22f, 0.05f, 0.04f), 0, 0.04f);
+        var curtain = Lit("curtain", new Color(0.3f, 0.24f, 0.17f), 0, 0.08f);
+        var tones = new[] { new Color(0.45f, 0.26f, 0.08f), new Color(0.06f, 0.2f, 0.22f), new Color(0.35f, 0.33f, 0.28f) };
+        int hung = 0;
+        void Picture(Vector3 at, Vector3 facing, float w, float h)
+        {
+            var side = Vector3.Cross(Vector3.up, facing);
+            Vector3 Size(float wide, float tall, float thick) => new Vector3(Mathf.Abs(side.x) * wide + Mathf.Abs(facing.x) * thick, tall, Mathf.Abs(side.z) * wide + Mathf.Abs(facing.z) * thick);
+            Box(at + facing * 0.11f, Size(w, h, 0.04f), frame);
+            Box(at + facing * 0.135f, Size(w - 0.14f, h - 0.14f, 0.012f), Lit("picture" + hung, tones[hung % 3], 0, 0.35f));
+            hung++;
+        }
+        Picture(new Vector3(-1.5f, 1.85f, 14.2f), Vector3.right, 1.5f, 1f);
+        Picture(new Vector3(-1.5f, 1.85f, 14.2f), Vector3.left, 1f, 1.3f);
+        Picture(new Vector3(5.5f, 1.85f, 13.2f), Vector3.left, 1.3f, 0.9f);
+        Picture(new Vector3(8.8f, 1.95f, 14f), Vector3.back, 1.2f, 0.8f);
+        Picture(new Vector3(5.5f, 1.85f, 16.4f), Vector3.right, 0.8f, 1.1f);
+        Picture(new Vector3(2.6f, 1.9f, 18.75f), Vector3.back, 0.7f, 0.9f);
+        Box(new Vector3(1.6f, Floor + 0.006f, 13.6f), new Vector3(2.8f, 0.012f, 3f), rugRed);
+        Box(new Vector3(8.6f, Floor + 0.006f, 16.8f), new Vector3(3f, 0.012f, 2.6f), rugRed);
+        foreach (var x in new[] { -10.35f, -2.05f, 6.05f, 10.35f })
+            for (int fold = 0; fold < 5; fold++)
+                Object.DestroyImmediate(Box(new Vector3(x - 0.2f + fold * 0.1f, 1.7f, 8.4f + (fold % 2) * 0.05f), new Vector3(0.1f, 3.1f, 0.05f), curtain).GetComponent<Collider>());
+
         // ---- the evidence ----
         var paper = Lit("paper", new Color(0.78f, 0.74f, 0.62f), 0, 0.15f);
         var cover = Lit("ledger", new Color(0.09f, 0.16f, 0.12f), 0, 0.35f);

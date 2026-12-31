@@ -124,8 +124,16 @@ public partial class Player
     {
         foreach (var g in FindObjectsByType<Guard>(FindObjectsSortMode.None)) g.gameObject.SetActive(false);
         body.enabled = false;
-        transform.position = new Vector3(1.6f, 0.2f, 11.4f);
-        transform.rotation = Quaternion.identity; yaw = 0; pitch = 14;
+        var url = Application.absoluteURL;
+        var at = new Vector3(1.6f, 0.2f, 11.4f); float face = 0;
+        if (url.Contains("study")) { at = new Vector3(6.3f, 0.2f, 10.6f); face = 85; }
+        if (url.Contains("bedroom")) { at = new Vector3(6.9f, 0.2f, 15f); face = 25; }
+        if (url.Contains("safe"))
+        {
+            at = new Vector3(8.6f, 0.2f, 9.2f); face = 90;
+            foreach (var c in clues) c.found = !c.locked;
+        }
+        transform.position = at; transform.rotation = Quaternion.Euler(0, face, 0); yaw = face; pitch = 18;
         body.enabled = true;
         stage = 1;
     }
