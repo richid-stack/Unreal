@@ -98,6 +98,10 @@ if URP:   # the night villa
         ("patio", ["outdoor_table_chair_set_01"], ["outdoor", "table"]),
         ("lounger", ["outdoor_lounger", "plastic_monobloc_chair_01"], ["outdoor", "chair"]),
         ("shrub", ["shrub_02", "shrub_01"], ["shrub"]),
+    ] + [(n, [n], [n]) for n in (   # the furnished rooms
+        "WoodenTable_01", "WoodenTable_02", "dining_chair_02", "wine_bottles_01", "brass_candleholders", "vintage_grandfather_clock_01",
+        "painted_wooden_cabinet", "fancy_picture_frame_01", "jug_01", "GreenChair_01", "desk_lamp_arm_01", "steel_frame_shelves_01",
+        "side_table_01", "Television_01", "cardboard_box_01", "GothicBed_01", "ClassicNightstand_01", "vintage_cabinet_01")
     ]:
         a = pick(mod, wanted, words)
         if not a:

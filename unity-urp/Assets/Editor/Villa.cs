@@ -225,7 +225,6 @@ public static partial class UrpStreet
         Box(new Vector3(0, 1.75f, 18.85f), new Vector3(22, 3.2f, 0.3f), white);
         Box(new Vector3(-10.85f, 1.75f, 13.6f), new Vector3(0.3f, 3.2f, 10.8f), white);
         Box(new Vector3(10.85f, 1.75f, 13.6f), new Vector3(0.3f, 3.2f, 10.8f), white);
-        Box(new Vector3(5.5f, 1.75f, 16), new Vector3(0.25f, 3.2f, 5.4f), stone);
         // Glass front with a 2.4 m doorway at x 0.8..3.2.
         foreach (var x in new[] { -10.85f, -7f, -3.1f, 0.8f, 3.2f, 7f, 10.85f }) Box(new Vector3(x, 1.75f, 8.2f), new Vector3(0.14f, 3.2f, 0.18f), dark);
         void Pane(float a, float b) { Box(new Vector3((a + b) / 2, 1.7f, 8.2f), new Vector3(b - a - 0.14f, 3.1f, 0.04f), glass).layer = 1; }   // see-through for the guard
@@ -258,17 +257,9 @@ public static partial class UrpStreet
         Props("cabinet", new Vector3(-5.5f, 0.15f, 18.3f), 180);
         Box(new Vector3(-5.5f, 1.75f, 18.66f), new Vector3(2.2f, 1.25f, 0.06f), night);   // television
         foreach (var x in new[] { -9f, -2f }) { Box(new Vector3(x, 1.8f, 18.66f), new Vector3(1.1f, 1.5f, 0.05f), dark); Box(new Vector3(x, 1.8f, 18.62f), new Vector3(0.9f, 1.3f, 0.03f), art); }
-        // Kitchen island and stools on the right.
-        Box(new Vector3(8.2f, 0.6f, 13.5f), new Vector3(1.1f, 0.9f, 3f), white);
-        Box(new Vector3(8.2f, 1.09f, 13.5f), new Vector3(1.3f, 0.08f, 3.2f), stone, 1);
-        foreach (var z in new[] { 12.5f, 13.5f, 14.5f }) { Box(new Vector3(7.2f, 0.52f, z), new Vector3(0.08f, 0.74f, 0.08f), dark); Box(new Vector3(7.2f, 0.93f, z), new Vector3(0.4f, 0.08f, 0.4f), deck); }
         Props("plant", new Vector3(-10, 0.15f, 17.8f), 0);
         Props("plant", new Vector3(4.6f, 0.15f, 9.2f), 40);
-        foreach (var x in new[] { -7f, -1f, 4f, 8.5f })
-        {
-            Box(new Vector3(x, 3.33f, 13), new Vector3(0.5f, 0.04f, 0.5f), bulb);
-            Lamp(new Vector3(x, 2.9f, 13), Warm, 3.2f, 8, false, x == -7f || x == 4f);
-        }
+        House(white, stone, dark, bulb);
 
         // Terrace furniture and planting.
         Props("patio", new Vector3(5.5f, 0.04f, 1), 20);
@@ -456,15 +447,8 @@ public static partial class UrpStreet
             AddGuard(hero, guardModel, route, moves);
             // A second man walks the front yard inside the wall.
             AddGuard(hero, guardModel, new[] { new Vector3(14, 0, -13), new Vector3(3, 0, -15.5f), new Vector3(-13, 0, -15), new Vector3(2.5f, 0, -13) }, moves);
-            // And a third, going round the other way.
-            AddGuard(hero, guardModel, new[] { route[2 % route.Length], route[1 % route.Length], route[0], route[route.Length - 1] }, moves);
-            var top = Physics.Raycast(new Vector3(-5.5f, 2, 13.2f), Vector3.down, out var table, 3) ? table.point.y : 0.6f;
-            var file = new GameObject("file").transform;
-            file.position = new Vector3(-5.5f, top + 0.03f, 13.2f);
-            var folder = Box(file.position, new Vector3(0.34f, 0.04f, 0.24f), Glow("intel", new Color(1f, 0.25f, 0.15f), 1.6f));
-            folder.transform.SetParent(file, true);
-            GameObjectUtility.SetStaticEditorFlags(folder, 0);
-            player.intel = file;
+            // And a third inside the house, between the living room, the dining room and the study.
+            AddGuard(hero, guardModel, new[] { new Vector3(0, 0.15f, 9.4f), new Vector3(2.8f, 0.15f, 17.6f), new Vector3(-3.2f, 0.15f, 9.4f), new Vector3(7.4f, 0.15f, 10.4f) }, moves);
             player.getaway = new Vector3(-23, 0, -25.4f);
             Publish(scene, "Assets/PH/villa.unity", "Night Villa");
         }

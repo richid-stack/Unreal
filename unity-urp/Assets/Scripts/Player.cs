@@ -63,9 +63,11 @@ public partial class Player : MonoBehaviour
         BoomStart();
         DroneStart();
         WoundStart();
+        MissionStart();
         SwimStart();
         PaceStart();
         if (Application.absoluteURL.Contains("pooltest")) PoolTest();
+        if (Application.absoluteURL.Contains("casetest")) CaseTest();
         // ?covertest starts in front of the low garden wall.
         bool atWall = Application.absoluteURL.Contains("climbtest"), atLowWall = Application.absoluteURL.Contains("covertest");
         if (Application.absoluteURL.Contains("guntest")) GunTest();
@@ -101,7 +103,7 @@ public partial class Player : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P)) Pause(!Paused);
+        if (!Reading && !Deciding && (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P))) Pause(!Paused);
         if (Paused) { ReadControls(); return; }
         PaceUpdate();
         BoomUpdate();

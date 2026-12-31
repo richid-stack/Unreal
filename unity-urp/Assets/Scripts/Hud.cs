@@ -9,7 +9,7 @@ public partial class Player
 {
     public static bool Paused;
 
-    enum Act { None, Fire, Aim, Crouch, Climb, Cover, Reload, Grenade, Drone, Mark, Up, Down, Pause, Resume, Restart, Less, More, Upright }
+    enum Act { None, Fire, Aim, Crouch, Climb, Cover, Reload, Grenade, Drone, Mark, Up, Down, Pause, Resume, Restart, Less, More, Upright, Examine, Close, Port, Canoe, House }
     struct Button { public Act act; public Vector2 at; public float radius; public string icon, label; public bool lit; }
 
     readonly List<Button> buttons = new List<Button>();
@@ -69,6 +69,14 @@ public partial class Player
     {
         buttons.Clear();
         if (Turned) { Menu(Act.Upright, 0, -0.3f, "PLAY ANYWAY"); return; }
+        if (Reading) { Menu(Act.Close, 0, -0.34f, "CLOSE"); return; }
+        if (Deciding)
+        {
+            Menu(Act.Port, -0.42f, -0.2f, "THE PORT");
+            Menu(Act.Canoe, 0, -0.2f, "JAMESTOWN");
+            Menu(Act.House, 0.42f, -0.2f, "UPSTAIRS");
+            return;
+        }
         if (Paused)
         {
             Menu(Act.Resume, -0.3f, 0.05f, "RESUME");
@@ -104,6 +112,7 @@ public partial class Player
             if (aiming || rounds < Magazine) Add(Act.Reload, 0.54f, 0.34f, 0.062f, "reload", "");
             if (canCover || inCover) Add(Act.Cover, 0.64f, 0.53f, 0.09f, inCover ? "leave" : "cover", inCover ? "LEAVE" : "COVER", inCover);
         }
+        if (near) Add(Act.Examine, 0.41f, 0.72f, 0.1f, "eye", "EXAMINE", true);
         if (canClimb || climb == Climb.Hang) Add(Act.Climb, 0.41f, 0.70f, 0.09f, climb == Climb.Hang ? "drop" : "climb", climb == Climb.Hang ? "DROP" : "CLIMB");
     }
 
@@ -142,6 +151,11 @@ public partial class Player
             case Act.Less: Sensitivity(-0.2f); break;
             case Act.More: Sensitivity(0.2f); break;
             case Act.Upright: keepUpright = true; break;
+            case Act.Examine: Examine(); break;
+            case Act.Close: CloseReading(); break;
+            case Act.Port: Answer(0); break;
+            case Act.Canoe: Answer(1); break;
+            case Act.House: Answer(2); break;
         }
         Layout();
     }
@@ -244,6 +258,13 @@ public partial class Player
         GUI.Label(r, text, style);
     }
 
+    void Paragraph(Rect r, string text, float size)
+    {
+        var style = new GUIStyle(GUI.skin.label) { font = font, fontSize = Mathf.Max(9, (int)(size * U)), alignment = TextAnchor.UpperCenter, wordWrap = true, clipping = TextClipping.Overflow };
+        style.normal.textColor = Color.white;
+        GUI.Label(r, text, style);
+    }
+
     Rect Around(Vector2 at, float w, float h) => new Rect(at.x - w / 2, Screen.height - at.y - h / 2, w, h);
 
     void Draw(Button b)
@@ -274,6 +295,15 @@ public partial class Player
             Box(new Rect(0, 0, w, h), new Color(0.02f, 0.03f, 0.05f, 0.96f));
             GUI.DrawTexture(new Rect(w / 2 - u * 0.15f, h / 2 - u * 0.4f, u * 0.3f, u * 0.3f), icons["rotate"]);
             Text(new Rect(0, h / 2, w, u * 0.1f), "TURN YOUR PHONE SIDEWAYS", 0.055f, Color.white);
+            foreach (var b in buttons) Draw(b);
+            return;
+        }
+        if (Reading || Deciding)
+        {
+            Box(new Rect(0, 0, w, h), new Color(0.02f, 0.03f, 0.05f, 0.9f));
+            Text(new Rect(0, h / 2 - u * 0.44f, w, u * 0.1f), Reading ? Reading.title : "THE CASE", 0.065f, Amber);
+            Paragraph(new Rect(w / 2 - u * 0.75f, h / 2 - u * 0.3f, u * 1.5f, u * 0.5f), Reading ? Reading.text : Question, 0.044f);
+            if (Deciding && Time.unscaledTime - noticeAt < 5) Text(new Rect(0, h - u * 0.11f, w, u * 0.06f), notice, 0.034f, Danger);
             foreach (var b in buttons) Draw(b);
             return;
         }
@@ -409,18 +439,32 @@ public partial class Player
     // What to do next, and which way it is.
     void Job()
     {
-        if (!intel) return;
+        if (clues.Length == 0) return;
         float u = U, w = Screen.width, h = Screen.height;
         if (Complete)
         {
             Box(new Rect(0, 0, w, h), new Color(0, 0.05f, 0.03f, 0.7f));
-            Text(new Rect(0, h / 2 - u * 0.2f, w, u * 0.2f), "MISSION COMPLETE", 0.12f, Color.white);
+            Text(new Rect(0, h / 2 - u * 0.2f, w, u * 0.2f), "CASE CLOSED", 0.12f, Color.white);
             int s = Mathf.RoundToInt(MissionTime);
             Text(new Rect(0, h / 2 + u * 0.06f, w, u * 0.08f), "TIME  " + s / 60 + ":" + (s % 60).ToString("00"), 0.055f, Amber);
+            Text(new Rect(0, h / 2 + u * 0.17f, w, u * 0.06f), Result, 0.034f, Color.white);
             return;
         }
         Text(new Rect(u * 0.035f, u * 0.125f, u, u * 0.05f), Objective, 0.038f, Color.white, TextAnchor.MiddleLeft);
-        if (droneOut || !OnScreen(Goal, out var at)) return;
+        if (Time.time - noticeAt < 4) Text(new Rect(0, Screen.height * 0.3f, Screen.width, u * 0.05f), notice, 0.034f, Amber);
+        // A glint on evidence you can see from a few steps away.
+        if (stage == 1 && !droneOut)
+            foreach (var c in clues)
+                if (!c.found && Vector3.Distance(c.transform.position, transform.position) < 5 && Visible(transform.position + Vector3.up * 1.5f, c) && OnScreen(c.transform.position, out var glint))
+                {
+                    float s = u * (0.012f + 0.003f * Mathf.Sin(Time.time * 5));
+                    var mid = new Vector2(glint.x, Screen.height - glint.y);
+                    var was_ = GUI.matrix;
+                    GUIUtility.RotateAroundPivot(45, mid);
+                    Box(new Rect(mid.x - s / 2, mid.y - s / 2, s, s), new Color(1f, 0.85f, 0.5f, 0.9f));
+                    GUI.matrix = was_;
+                }
+        if (droneOut || !ShowGoal || !OnScreen(Goal, out var at)) return;
         var was = GUI.matrix;
         var centre = new Vector2(at.x, h - at.y);
         GUIUtility.RotateAroundPivot(45, centre);
