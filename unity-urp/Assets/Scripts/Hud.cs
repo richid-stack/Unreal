@@ -467,9 +467,9 @@ public partial class Player
                 Box(new Rect(0, 0, w, e), red); Box(new Rect(0, h - e, w, e), red);
                 Box(new Rect(0, e, e, h - 2 * e), red); Box(new Rect(w - e, e, e, h - 2 * e), red);
             }
-            Text(new Rect(u * 0.035f, u * 0.115f, u * 0.3f, u * 0.035f), "HEALTH", 0.03f, Color.white, TextAnchor.MiddleLeft);
-            Box(new Rect(u * 0.17f, u * 0.126f, u * 0.26f, u * 0.014f), new Color(0, 0, 0, 0.55f));
-            Box(new Rect(u * 0.17f, u * 0.126f, u * 0.26f * Mathf.Clamp01(Health), u * 0.014f), Danger);
+            Text(new Rect(u * 0.035f, u * 0.183f, u * 0.3f, u * 0.035f), "HEALTH", 0.03f, Color.white, TextAnchor.MiddleLeft);
+            Box(new Rect(u * 0.17f, u * 0.194f, u * 0.26f, u * 0.014f), new Color(0, 0, 0, 0.55f));
+            Box(new Rect(u * 0.17f, u * 0.194f, u * 0.26f * Mathf.Clamp01(Health), u * 0.014f), Danger);
         }
         if (Frozen && !Complete)
         {

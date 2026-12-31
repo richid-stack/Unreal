@@ -11,7 +11,7 @@ public static partial class UrpStreet
         var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "blood" };
         m.SetFloat("_AlphaClip", 1); m.SetFloat("_Cutoff", 0.5f); m.EnableKeyword("_ALPHATEST_ON");
         m.SetColor("_BaseColor", new Color(0.12f, 0.004f, 0.004f));
-        m.SetFloat("_Smoothness", 0.78f); m.SetFloat("_Metallic", 0);
+        m.SetFloat("_Smoothness", 0.86f); m.SetFloat("_Metallic", 0);
         m.renderQueue = 2450;
         AssetDatabase.CreateAsset(m, "Assets/Private/blood.mat");
         return m;

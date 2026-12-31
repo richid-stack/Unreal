@@ -391,7 +391,7 @@ public class Guard : MonoBehaviour
     // A pool spreads under him.
     void Bleed()
     {
-        float t = Time.time - diedAt - 1.2f;
+        float t = Time.time - diedAt - clips[fallMove].length * 0.9f;   // once he has come to rest
         if (t < 0 || t > 14) return;
         if (!pool)
         {

@@ -72,8 +72,8 @@ public static class Gore
     public static void Wound(Vector3 point, Vector3 normal, Transform bone)
     {
         Make();
-        Patch(wounds[Random.Range(0, wounds.Length)], point + normal * 0.012f, normal, 0.11f, bone, new Color(0.11f, 0.004f, 0.004f));
-        Patch(wounds[0], point + normal * 0.016f, normal, 0.028f, bone, new Color(0.012f, 0, 0));
+        Patch(wounds[Random.Range(0, wounds.Length)], point + normal * 0.007f, normal, 0.08f, bone, new Color(0.2f, 0.006f, 0.006f));
+        Patch(wounds[0], point + normal * 0.01f, normal, 0.024f, bone, new Color(0.012f, 0, 0));
     }
 
     // Spray carried through him onto whatever stands behind, and drops on the floor.
@@ -82,16 +82,16 @@ public static class Gore
         Make();
         const int solid = ~((1 << 1) | (1 << 2));
         if (Physics.Raycast(point + dir * 0.25f, dir, out var wall, 2.5f, solid, QueryTriggerInteraction.Ignore))
-            Patch(splats[Random.Range(0, splats.Length)], wall.point + wall.normal * 0.012f, wall.normal, Random.Range(0.35f, 0.65f), null, new Color(0.14f, 0.004f, 0.004f));
+            Patch(splats[Random.Range(0, splats.Length)], wall.point + wall.normal * 0.012f, wall.normal, Random.Range(0.35f, 0.65f), null, new Color(0.32f, 0.01f, 0.008f));
         if (Physics.Raycast(point + dir * Random.Range(0.3f, 0.9f), Vector3.down, out var floor, 3, solid, QueryTriggerInteraction.Ignore))
-            Patch(splats[Random.Range(0, splats.Length)], floor.point + floor.normal * 0.012f, floor.normal, Random.Range(0.25f, 0.5f), null, new Color(0.12f, 0.003f, 0.003f));
+            Patch(splats[Random.Range(0, splats.Length)], floor.point + floor.normal * 0.012f, floor.normal, Random.Range(0.25f, 0.5f), null, new Color(0.28f, 0.008f, 0.006f));
     }
 
     // The pool under a body; the caller widens it as it bleeds.
     public static Transform Pool(Vector3 floor, Vector3 up)
     {
         Make();
-        return Patch(pools[Random.Range(0, pools.Length)], floor + up * 0.009f, up, 0.1f, null, new Color(0.09f, 0.002f, 0.002f));
+        return Patch(pools[Random.Range(0, pools.Length)], floor + up * 0.009f, up, 0.1f, null, new Color(0.22f, 0.005f, 0.004f));
     }
 
     static readonly System.Collections.Generic.Queue<GameObject> left = new System.Collections.Generic.Queue<GameObject>();
