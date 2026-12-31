@@ -299,14 +299,14 @@ public static partial class UrpStreet
 
     const string Library = "Assets/PH/ual/UAL1_Standard.fbx";
 
-    static void Humanoid(string path, bool straighten = true)
+    static void Humanoid(string path)
     {
         var mi = (ModelImporter)AssetImporter.GetAtPath(path);
         mi.animationType = ModelImporterAnimationType.Human;
         mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
         mi.SaveAndReimport();
-        // The characters themselves (not motion files) get their stance corrected.
-        if (straighten && path.StartsWith("Assets/PH/people/") && !path.Contains("/anim/")) Straighten(mi, path);
+        // Bullets are tested against a character's skin, which must then be readable in the game.
+        if (path.StartsWith("Assets/PH/people/") && !path.Contains("/anim/")) { mi.isReadable = true; mi.SaveAndReimport(); }
     }
 
     // Motion-captured walking and running (from the private library): the first six, in the order Player expects.
@@ -865,6 +865,7 @@ public static partial class UrpStreet
         var player = hero.AddComponent<Player>();
         hero.GetComponent<Animator>().applyRootMotion = false;
         player.cam = cam; player.clips = clips;
+        player.legs = BakeGait(clips, new[] { 0, 1, 2, 3, 4, 5, clips.Length - 3, clips.Length - 2, clips.Length - 1 });
         cam.fieldOfView = 55;
         cam.transform.position = feet + new Vector3(0.35f, 2f, -3.2f);
         cam.transform.rotation = Quaternion.Euler(12, 0, 0);

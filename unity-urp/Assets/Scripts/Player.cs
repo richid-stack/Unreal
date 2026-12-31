@@ -24,6 +24,7 @@ public partial class Player : MonoBehaviour
 
     CharacterController body;
     PlayableGraph graph;
+    public LegData[] legs;
     AnimationMixerPlayable mixer;
     AnimationClipPlayable[] playables;
     float[] weights;
@@ -61,6 +62,7 @@ public partial class Player : MonoBehaviour
         if (Application.absoluteURL.Contains("slow")) Time.timeScale = 0.06f;
         BoomStart();
         DroneStart();
+        WoundStart();
         SwimStart();
         PaceStart();
         if (Application.absoluteURL.Contains("pooltest")) PoolTest();
@@ -105,7 +107,8 @@ public partial class Player : MonoBehaviour
         BoomUpdate();
         MissionUpdate();
         BrushUpdate();
-        if (Frozen) { DroneBack(); ReadControls(); Speed = 0; Animate(0); return; }
+        WoundUpdate();
+        if (Frozen) { DroneBack(); ReadControls(); Speed = 0; if (!Dead) Animate(0); return; }
         Vector2 stick = ReadControls();
         if (Paused) return;
         Vector2 keys = Vector2.zero;
@@ -254,7 +257,9 @@ public partial class Player : MonoBehaviour
 
     void LateUpdate()
     {
+        if (Dead) { if (pouch && gun) gun.gameObject.SetActive(false); return; }
         ClimbPose();
+        LegCopy.Apply(GetComponent<Animator>(), legs, i => mixer.GetInputWeight(i), i => (float)(playables[i].GetTime() / clips[i].length));
         if (aiming) AimLegs();
         SwimPose();
         if (droneOut) { DroneView(); GunPose(); return; }

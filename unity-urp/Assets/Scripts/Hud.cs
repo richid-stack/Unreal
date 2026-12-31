@@ -449,16 +449,32 @@ public partial class Player
             if (alert > 0.02f || watcher.Searching || watcher.Chasing)
             {
                 var c = watcher.Chasing ? Danger : Color.Lerp(Amber, Danger, alert);
-                string says = watcher.Chasing ? "SPOTTED! RUN AND HIDE" : watcher.Searching ? "HE HEARD OR SAW SOMETHING" : "HE IS NOTICING YOU";
+                string says = watcher.Chasing ? "SPOTTED! GET TO COVER" : watcher.Searching ? "HE HEARD OR SAW SOMETHING" : "HE IS NOTICING YOU";
                 Text(new Rect(w / 2 - u * 0.5f, u * 0.11f, u, u * 0.055f), says, 0.045f, c);
                 Box(new Rect(w / 2 - u * 0.2f, u * 0.17f, u * 0.4f, u * 0.012f), new Color(0, 0, 0, 0.55f));
                 Box(new Rect(w / 2 - u * 0.2f * (watcher.Chasing ? 1 : alert), u * 0.17f, u * 0.4f * (watcher.Chasing ? 1 : alert), u * 0.012f), c);
             }
         }
+        // Hurt: the edges of sight go red, more the worse it is.
+        float pain = Mathf.Clamp01((1 - Health) * 0.8f + Mathf.Max(0, 0.5f - (Time.time - HurtAt)));
+        if (pain > 0.01f && !Complete)
+        {
+            float edge = u * (0.05f + 0.13f * pain);
+            for (int k = 0; k < 3; k++)
+            {
+                float e = edge * (k + 1) / 3;
+                var red = new Color(0.45f, 0, 0, 0.3f * pain);
+                Box(new Rect(0, 0, w, e), red); Box(new Rect(0, h - e, w, e), red);
+                Box(new Rect(0, e, e, h - 2 * e), red); Box(new Rect(w - e, e, e, h - 2 * e), red);
+            }
+            Text(new Rect(u * 0.035f, u * 0.115f, u * 0.3f, u * 0.035f), "HEALTH", 0.03f, Color.white, TextAnchor.MiddleLeft);
+            Box(new Rect(u * 0.17f, u * 0.126f, u * 0.26f, u * 0.014f), new Color(0, 0, 0, 0.55f));
+            Box(new Rect(u * 0.17f, u * 0.126f, u * 0.26f * Mathf.Clamp01(Health), u * 0.014f), Danger);
+        }
         if (Frozen && !Complete)
         {
             Box(new Rect(0, 0, w, h), new Color(0.25f, 0, 0, 0.45f));
-            Text(new Rect(0, h / 2 - u * 0.1f, w, u * 0.2f), Blown ? "CAUGHT IN THE BLAST" : "CAUGHT", Blown ? 0.1f : 0.16f, Color.white);
+            Text(new Rect(0, h / 2 - u * 0.1f, w, u * 0.2f), Blown ? "CAUGHT IN THE BLAST" : "YOU WERE SHOT", 0.1f, Color.white);
         }
     }
 }

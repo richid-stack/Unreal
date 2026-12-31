@@ -45,7 +45,7 @@ public partial class Player
     {
         foreach (var g in FindObjectsByType<Guard>(FindObjectsSortMode.None))
         {
-            g.standStill = true;
+            g.standStill = !Application.absoluteURL.Contains("firefight");
             body.enabled = false;
             transform.position = g.transform.position - g.transform.forward * 4.5f + Vector3.up * 0.05f;
             transform.rotation = g.transform.rotation;
@@ -186,34 +186,8 @@ public partial class Player
         if (magazine > 0) spare.SetPositionAndRotation(Bone(HumanBodyBones.LeftHand).position + gun.up * 0.04f + right * 0.03f, gun.rotation);
     }
 
-    // Put a wrist on the gun, turn the hand so the fingers wrap the grip, and curl them.
-    void Hold(int side, Vector3 wrist, Vector3 fingers, Vector3 knuckles, Vector3 palm, float weight)
-    {
-        if (weight <= 0) return;
-        bool left = side == 0;
-        Reach(side, wrist, transform.right * (left ? -1 : 1) - Vector3.up, weight);
-        var hand = Bone(Limbs[side * 3 + 2]);
-        var index = Bone(left ? HumanBodyBones.LeftIndexProximal : HumanBodyBones.RightIndexProximal);
-        var middle = Bone(left ? HumanBodyBones.LeftMiddleProximal : HumanBodyBones.RightMiddleProximal);
-        var little = Bone(left ? HumanBodyBones.LeftLittleProximal : HumanBodyBones.RightLittleProximal);
-        if (!index || !middle || !little) return;
-        var now = Quaternion.LookRotation(middle.position - hand.position, little.position - index.position);
-        var want = Quaternion.LookRotation(fingers, knuckles);
-        hand.rotation = Quaternion.Slerp(hand.rotation, want * Quaternion.Inverse(now) * hand.rotation, weight);
-        // Which way round the knuckle line bends the fingers into the palm.
-        var line = (little.position - index.position).normalized;
-        float way = Vector3.Dot(Quaternion.AngleAxis(30, line) * (middle.position - hand.position), palm) > 0 ? 1 : -1;
-        // Four fingers in a row (index to little), three joints each.
-        var first = left ? HumanBodyBones.LeftIndexProximal : HumanBodyBones.RightIndexProximal;
-        for (int finger = 0; finger < 4; finger++)
-            for (int joint = 0; joint < 2; joint++)
-            {
-                var bone = Bone(first + finger * 3 + joint);
-                if (!bone) continue;
-                float bend = finger == 0 && !left ? 20 : joint == 0 ? 55 : 70;   // the trigger finger stays straighter
-                bone.rotation = Quaternion.AngleAxis(way * bend * weight, line) * bone.rotation;
-            }
-    }
+    void Hold(int side, Vector3 wrist, Vector3 fingers, Vector3 knuckles, Vector3 palm, float weight) =>
+        Arms.Hold(GetComponent<Animator>(), side, wrist, fingers, knuckles, palm, weight);
 
     // False while the pistol is not ready yet, so a press on FIRE can wait for it.
     bool Fire()
@@ -228,18 +202,34 @@ public partial class Player
         Say("shot", 0.8f, 0.04f);
         var guards = FindObjectsByType<Guard>(FindObjectsSortMode.None);
         var end = muzzle + dir * 60;
-        if (Solidly(muzzle, dir, 60, out var hit))
+        // A man is only hit where his body really is: past an arm or between the legs the bullet flies on.
+        var from = muzzle;
+        bool struck = false;
+        for (int tries = 0; tries < 3 && !struck && Solidly(from, dir, 60, out var hit); tries++)
         {
             end = hit.point;
             var guard = hit.collider.GetComponentInParent<Guard>();
+            if (guard)
+            {
+                if (Gore.Strike(guard.gameObject, new Ray(muzzle, dir), out var at, out var out_))
+                {
+                    end = at; struck = true; hitAt = Time.time;
+                    SayAt("flesh", at, 0.8f);
+                    guard.Hit(at, out_, dir);
+                    if (guard.Down) SayAt("body", guard.transform.position, 0.9f);
+                    Debug.Log($"GUN hit a guard rounds={rounds}");
+                }
+                else from = hit.point + dir * 0.65f;
+                continue;
+            }
+            struck = true;
             var barrel = hit.collider.GetComponentInParent<Barrel>();
             if (barrel) barrel.Detonate();
-            Impact(hit, guard);
-            if (guard) { guard.Hit(hit.point.y - guard.transform.position.y > 1.48f, dir); hitAt = Time.time; SayAt("flesh", hit.point, 0.8f); if (guard.Down) SayAt("body", guard.transform.position, 0.9f); }
-            else SayAt("ricochet", hit.point, 0.5f);
+            Impact(hit, false);
+            SayAt("ricochet", hit.point, 0.5f);
             Debug.Log($"GUN shot hit {hit.collider.name} at {hit.point} rounds={rounds}");
         }
-        else Debug.Log($"GUN shot missed rounds={rounds}");
+        if (!struck) Debug.Log($"GUN shot missed rounds={rounds}");
         foreach (var g in guards) { g.Hear(end); g.Hear(transform.position); }
         if (rounds == 0) Reload();
         return true;

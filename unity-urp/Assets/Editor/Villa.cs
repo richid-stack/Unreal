@@ -141,6 +141,7 @@ public static partial class UrpStreet
 
         var guard = g.AddComponent<Guard>();
         guard.player = hero.GetComponent<Player>(); guard.route = route; guard.clips = clips; guard.torch = torch;
+        guard.legs = BakeGait(clips, new[] { 0, 1, 2 });
     }
 
     // Button pictures: sharp at any size, with see-through edges.
@@ -445,14 +446,18 @@ public static partial class UrpStreet
             player.grenade = Model("grenade", 0.12f, false);
             player.drone = Model("drone", 0.45f, false);
             player.puffLook = Puff();
+            player.bloodLook = BloodLook();
             player.boomSound = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Private/boom.ogg");
             player.sounds = System.IO.Directory.GetFiles("Assets/Private/sfx", "*.wav").OrderBy(f => f)
                 .Select(f => AssetDatabase.LoadAssetAtPath<AudioClip>(f.Replace('\\', '/'))).ToArray();
             Debug.Log("SHOT sounds " + player.sounds.Count(c => c));
             var moves = clips.Take(3).Concat(DeathClips()).ToArray();
+            player.deathClip = moves[3];
             AddGuard(hero, guardModel, route, moves);
             // A second man walks the front yard inside the wall.
             AddGuard(hero, guardModel, new[] { new Vector3(14, 0, -13), new Vector3(3, 0, -15.5f), new Vector3(-13, 0, -15), new Vector3(2.5f, 0, -13) }, moves);
+            // And a third, going round the other way.
+            AddGuard(hero, guardModel, new[] { route[2 % route.Length], route[1 % route.Length], route[0], route[route.Length - 1] }, moves);
             var top = Physics.Raycast(new Vector3(-5.5f, 2, 13.2f), Vector3.down, out var table, 3) ? table.point.y : 0.6f;
             var file = new GameObject("file").transform;
             file.position = new Vector3(-5.5f, top + 0.03f, 13.2f);

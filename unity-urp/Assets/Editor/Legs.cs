@@ -1,66 +1,24 @@
-using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Animations;
 using UnityEngine.Playables;
 
-// The soldier's model stands with knees bent and toes turned out. Unity takes that stance as
-// "legs straight", so every captured move came out bent by the same amount. Before the avatar is
-// made, his legs are put truly straight with the toes pointing ahead.
 public static partial class UrpStreet
 {
-    static void Straighten(ModelImporter mi, string path)
+    static Material BloodLook()
     {
-        var model = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(path));
-        model.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
-        var animator = model.GetComponent<Animator>();
-        if (!animator || !animator.avatar || !animator.avatar.isHuman) { Object.DestroyImmediate(model); return; }
-        Transform B(HumanBodyBones b) => animator.GetBoneTransform(b);
-        var changed = new List<Transform>();
-        foreach (var leg in new[] { new[] { HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, HumanBodyBones.LeftToes },
-                                    new[] { HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, HumanBodyBones.RightToes } })
-        {
-            Transform thigh = B(leg[0]), shin = B(leg[1]), foot = B(leg[2]), toes = B(leg[3]);
-            if (!thigh || !shin || !foot || !toes) continue;
-            var footWas = foot.rotation;
-            thigh.rotation = Quaternion.FromToRotation(shin.position - thigh.position, Vector3.down) * thigh.rotation;
-            shin.rotation = Quaternion.FromToRotation(foot.position - shin.position, Vector3.down) * shin.rotation;
-            foot.rotation = footWas;   // the sole stays flat; only its heading changes
-            var ahead = toes.position - foot.position; ahead.y = 0;
-            foot.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(ahead, Vector3.forward, Vector3.up), Vector3.up) * foot.rotation;
-            changed.Add(thigh); changed.Add(shin); changed.Add(foot);
-        }
-        var description = animator.avatar.humanDescription;
-        var skeleton = description.skeleton;
-        int set = 0;
-        foreach (var t in changed)
-            for (int i = 0; i < skeleton.Length; i++)
-                if (skeleton[i].name == t.name) { skeleton[i].rotation = t.localRotation; set++; }
-        description.skeleton = skeleton;
-        mi.humanDescription = description;
-        mi.SaveAndReimport();
-        Object.DestroyImmediate(model);
-        Debug.Log("LEG straightened " + path.Split('/').Last() + " bones=" + set + "/" + changed.Count);
+        var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "blood" };
+        m.SetFloat("_AlphaClip", 1); m.SetFloat("_Cutoff", 0.5f); m.EnableKeyword("_ALPHATEST_ON");
+        m.SetColor("_BaseColor", new Color(0.12f, 0.004f, 0.004f));
+        m.SetFloat("_Smoothness", 0.78f); m.SetFloat("_Metallic", 0);
+        m.renderQueue = 2450;
+        AssetDatabase.CreateAsset(m, "Assets/Private/blood.mat");
+        return m;
     }
 
-    // Numbers for how the legs move, on the actor the motion was captured from and on the soldier.
-    static void LegReport()
-    {
-        var names = new[] { "gh_Walking", "gh_Running", "gh_Fast_Run" };
-        var clips = names.Select(Loop).ToArray();
-        // "before" only means something while his stance is still as the model came.
-        Humanoid(Hero_, false);
-        for (int i = 0; i < names.Length; i++)
-        {
-            Measure("actor  " + names[i], "Assets/Private/" + names[i] + ".fbx", clips[i]);
-            Measure("before " + names[i], Hero_, clips[i]);
-        }
-        Humanoid(Hero_);
-        for (int i = 0; i < names.Length; i++) Measure("after  " + names[i], Hero_, clips[i]);
-    }
-
-    static void Measure(string label, string model, AnimationClip clip)
+    // Sample a clip on a body and hand each posed frame to the caller.
+    static void Frames(string model, AnimationClip clip, int n, System.Action<Animator, int> each)
     {
         var g = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(model));
         g.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
@@ -68,21 +26,65 @@ public static partial class UrpStreet
         animator.applyRootMotion = false;
         var graph = PlayableGraph.Create();
         AnimationPlayableOutput.Create(graph, "o", animator).SetSourcePlayable(AnimationClipPlayable.Create(graph, clip));
-        const int n = 48;
-        var knee = new float[2]; var ankle = new float[2]; var toe = new float[2]; var planted = new int[2];
-        var bones = new[] { HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, HumanBodyBones.LeftToes,
-                            HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, HumanBodyBones.RightToes }
-                    .Select(animator.GetBoneTransform).ToArray();
-        var samples = new Vector3[n][];
         AnimationMode.StartAnimationMode();
         for (int k = 0; k < n; k++)
         {
             AnimationMode.BeginSampling();
             AnimationMode.SamplePlayableGraph(graph, 0, clip.length * k / n);
             AnimationMode.EndSampling();
-            samples[k] = bones.Select(b => b.position).ToArray();
+            each(animator, k);
         }
         AnimationMode.StopAnimationMode();
+        graph.Destroy();
+        Object.DestroyImmediate(g);
+    }
+
+    // The leg directions of the actor himself, from the clip's own file.
+    static LegData BakeLegs(AnimationClip clip)
+    {
+        var data = new LegData { dirs = new Vector3[LegData.Frames * 6] };
+        Frames(AssetDatabase.GetAssetPath(clip), clip, LegData.Frames, (man, k) =>
+        {
+            var back = Quaternion.Inverse(LegCopy.Heading(man));
+            for (int side = 0; side < 2; side++)
+                for (int part = 0; part < 3; part++)
+                {
+                    var from = man.GetBoneTransform(LegCopy.Bones[side * 4 + part]);
+                    var to = man.GetBoneTransform(LegCopy.Bones[side * 4 + part + 1]);
+                    data.dirs[k * 6 + side * 3 + part] = from && to ? back * (to.position - from.position).normalized : part == 2 ? Vector3.forward : Vector3.down;
+                }
+        });
+        return data;
+    }
+
+    // Walking, running, crouching and the aiming steps; the other moves are left as they are.
+    static LegData[] BakeGait(AnimationClip[] clips, int[] which) =>
+        clips.Select((c, i) => which.Contains(i) ? BakeLegs(c) : new LegData()).ToArray();
+
+    // Numbers for how the legs move, on the actor the motion was captured from and on the soldier.
+    static void LegReport()
+    {
+        Humanoid(Hero_);
+        foreach (var name in new[] { "gh_Walking", "gh_Running", "gh_Fast_Run" })
+        {
+            var clip = Loop(name);
+            var actor = BakeLegs(clip);
+            Measure("actor  " + name, "Assets/Private/" + name + ".fbx", clip, null);
+            Measure("unity  " + name, Hero_, clip, null);
+            Measure("copied " + name, Hero_, clip, actor);
+        }
+    }
+
+    static void Measure(string label, string model, AnimationClip clip, LegData copy)
+    {
+        const int n = 32;
+        var samples = new Vector3[n][];
+        Frames(model, clip, n, (man, k) =>
+        {
+            if (copy != null) LegCopy.Apply(man, new[] { copy }, _ => 1, _ => (float)k / n);
+            samples[k] = LegCopy.Bones.Select(b => man.GetBoneTransform(b).position).ToArray();
+        });
+        var knee = new float[2]; var ankle = new float[2]; var toe = new float[2]; var planted = new int[2];
         float lowest = samples.Min(s => Mathf.Min(s[2].y, s[6].y));
         foreach (var s in samples)
         {
@@ -101,7 +103,5 @@ public static partial class UrpStreet
             }
         }
         Debug.Log($"LEG {label}: knees out L {knee[0]:F2} R {knee[1]:F2}, ankles out L {ankle[0]:F2} R {ankle[1]:F2} (hip widths), planted toes out L {toe[0] / Mathf.Max(1, planted[0]):F0} R {toe[1] / Mathf.Max(1, planted[1]):F0} deg");
-        graph.Destroy();
-        Object.DestroyImmediate(g);
     }
 }

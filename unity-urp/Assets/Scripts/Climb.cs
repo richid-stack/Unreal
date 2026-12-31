@@ -168,9 +168,7 @@ public partial class Player
 
     // ---- placing the body, after the animator each frame ----
 
-    static readonly HumanBodyBones[] Limbs = {
-        HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand,
-        HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand };
+    static HumanBodyBones[] Limbs => Arms.Limbs;
 
     Transform Bone(HumanBodyBones b) => GetComponent<Animator>().GetBoneTransform(b);
 
@@ -245,20 +243,6 @@ public partial class Player
     }
 
     // Two-bone reach: 0 left arm, 1 right arm. The bend goes towards 'pole'.
-    void Reach(int limb, Vector3 target, Vector3 pole, float weight)
-    {
-        if (weight <= 0) return;
-        Transform a = Bone(Limbs[limb * 3]), b = Bone(Limbs[limb * 3 + 1]), c = Bone(Limbs[limb * 3 + 2]);
-        target = Vector3.Lerp(c.position, target, weight);
-        float ab = Vector3.Distance(a.position, b.position), bc = Vector3.Distance(b.position, c.position);
-        var to = target - a.position;
-        float d = Mathf.Clamp(to.magnitude, Mathf.Abs(ab - bc) + 0.01f, ab + bc - 0.005f);
-        var dir = to.normalized;
-        var side = Vector3.ProjectOnPlane(pole, dir).normalized;
-        float x = (ab * ab - bc * bc + d * d) / (2 * d);
-        var joint = a.position + dir * x + side * Mathf.Sqrt(Mathf.Max(0, ab * ab - x * x));
-        var bend = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(b.position - a.position, joint - a.position), weight);
-        a.rotation = bend * a.rotation;
-        b.rotation = Quaternion.FromToRotation(c.position - b.position, target - b.position) * b.rotation;
-    }
+
+    void Reach(int limb, Vector3 target, Vector3 pole, float weight) => Arms.Reach(GetComponent<Animator>(), limb, target, pole, weight);
 }

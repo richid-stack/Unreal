@@ -123,7 +123,7 @@ public partial class Player
         foreach (var g in FindObjectsByType<Guard>(FindObjectsSortMode.None))
         {
             var chest = g.transform.position + Vector3.up * 1.1f;
-            if (Vector3.Distance(at, chest) < 5.5f && Reaches(from, chest)) { g.Hit(true, (chest - at).normalized); Debug.Log("BOOM killed the guard"); }
+            if (Vector3.Distance(at, chest) < 5.5f && Reaches(from, chest)) { g.Die((chest - at).normalized); Debug.Log("BOOM killed the guard"); }
             else g.Hear(at, 30);
         }
         foreach (var b in FindObjectsByType<Barrel>(FindObjectsSortMode.None))
