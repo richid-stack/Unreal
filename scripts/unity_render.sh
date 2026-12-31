@@ -18,6 +18,7 @@ run() { # name method
   timeout 3600 xvfb-run -a -s "-screen 0 1280x720x24" $ED/Unity -batchmode -quit -force-vulkan ${TARGET:+-buildTarget $TARGET} -projectPath /work/${PROJECT:-unity} -executeMethod "$2" -logFile /out/$1.log
   echo "$1 exit: $? $(date -u +%T)"
   grep -aE "SHOT |Shader error|error CS|Exception|Caught fatal|SIGSEGV|Vulkan.*(fail|rror)|Unsupported|not supported" /out/$1.log | grep -v "^ *at " | awk '!s[$0]++' | redact | head -90
+  grep -aE "^LEG " /out/$1.log | awk '!s[$0]++'
 }
 run setup ${SETUP:-Shot.Setup}
 run render ${METHOD:-Street.Render}

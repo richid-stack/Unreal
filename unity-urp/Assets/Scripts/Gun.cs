@@ -24,6 +24,22 @@ public partial class Player
         ShootStart();
     }
 
+    Transform pouch;   // the holster on his thigh, so the pistol is not a bare stick beside his leg
+    Vector3 pouchAt;
+
+    void MakePouch(Vector3 at, Quaternion turn)
+    {
+        gun.SetPositionAndRotation(at, turn);
+        var skin = gun.GetComponentInChildren<Renderer>();
+        var box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        box.name = "holster"; box.layer = 2;
+        DestroyImmediate(box.GetComponent<Collider>());
+        box.GetComponent<Renderer>().sharedMaterial = skin.sharedMaterial;
+        box.transform.localScale = new Vector3(0.055f, 0.11f, 0.15f);
+        pouch = box.transform;
+        pouchAt = Quaternion.Inverse(turn) * (skin.bounds.center - at);
+    }
+
     // Testing: ?guntest starts a few steps behind a guard who stands still.
     void GunTest()
     {
@@ -128,6 +144,8 @@ public partial class Player
         var down = (knee.position - thigh.position).normalized;
         var holster = Vector3.Lerp(thigh.position, knee.position, 0.3f) + transform.right * 0.1f;
         var holsterTurn = Quaternion.LookRotation(down, transform.forward);
+        if (!pouch) MakePouch(holster, holsterTurn);
+        pouch.SetPositionAndRotation(holster + holsterTurn * pouchAt, holsterTurn);
         if (aimBlend <= 0) { gun.SetPositionAndRotation(holster, holsterTurn); return; }
 
         var view = cam.transform;

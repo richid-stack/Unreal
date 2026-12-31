@@ -163,6 +163,7 @@ public static partial class UrpStreet
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         AssetDatabase.Refresh();
         Icons();
+        LegReport();
 
         var grass = Surface("grass", new Color(1.5f, 1.7f, 1.4f));
         var paving = Surface("paving", new Color(0.8f, 0.8f, 0.82f));

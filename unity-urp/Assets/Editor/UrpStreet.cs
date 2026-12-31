@@ -299,12 +299,14 @@ public static partial class UrpStreet
 
     const string Library = "Assets/PH/ual/UAL1_Standard.fbx";
 
-    static void Humanoid(string path)
+    static void Humanoid(string path, bool straighten = true)
     {
         var mi = (ModelImporter)AssetImporter.GetAtPath(path);
         mi.animationType = ModelImporterAnimationType.Human;
         mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
         mi.SaveAndReimport();
+        // The characters themselves (not motion files) get their stance corrected.
+        if (straighten && path.StartsWith("Assets/PH/people/") && !path.Contains("/anim/")) Straighten(mi, path);
     }
 
     // Motion-captured walking and running (from the private library): the first six, in the order Player expects.
