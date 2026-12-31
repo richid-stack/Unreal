@@ -100,6 +100,10 @@ if URP:   # the night villa
         ("patio", ["outdoor_table_chair_set_01"], ["outdoor", "table"]),
         ("lounger", ["outdoor_lounger", "plastic_monobloc_chair_01"], ["outdoor", "chair"]),
         ("shrub", ["shrub_02", "shrub_01"], ["shrub"]),
+        ("boulder", ["namaqualand_boulder_02", "coast_rocks_05"], ["boulder"]),
+        ("boulder2", ["namaqualand_boulder_05", "namaqualand_boulder_03"], ["rock"]),
+        ("driftwood", ["dead_tree_trunk_02", "dead_tree_trunk"], ["trunk"]),
+        ("bucket", ["wooden_bucket_01", "wooden_bucket_02"], ["bucket"]),
     ] + [(n, [n], [n]) for n in (   # the furnished rooms
         "WoodenTable_01", "WoodenTable_02", "dining_chair_02", "wine_bottles_01", "brass_candleholders", "vintage_grandfather_clock_01",
         "painted_wooden_cabinet", "fancy_picture_frame_01", "jug_01", "GreenChair_01", "desk_lamp_arm_01", "steel_frame_shelves_01",

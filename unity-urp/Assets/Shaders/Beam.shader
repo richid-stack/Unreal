@@ -1,6 +1,6 @@
 Shader "Night/Beam"
 {
-    Properties { _Color ("Colour", Color) = (1, 0.93, 0.75, 0.16) }
+    Properties { _Color ("Colour", Color) = (1, 0.93, 0.75, 0.065) }
     SubShader
     {
         Tags { "RenderPipeline" = "UniversalPipeline" "Queue" = "Transparent" "RenderType" = "Transparent" }

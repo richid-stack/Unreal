@@ -201,7 +201,7 @@ public static partial class UrpStreet
         if (lit)
         {
             Box(at + new Vector3(0, 2.1f, 0), new Vector3(0.14f, 0.2f, 0.14f), lampGlow).transform.SetParent(root, true);
-            var l = Lamp(at + new Vector3(0, 1.95f, 0.2f), new Color(1f, 0.66f, 0.32f), 5, 7);
+            var l = Lamp(at + new Vector3(0, 1.95f, 0.2f), new Color(1f, 0.66f, 0.32f), 2.6f, 7);
             l.transform.SetParent(root, true);
         }
         root.rotation = Quaternion.Euler(0, yaw, 0);
@@ -308,6 +308,9 @@ public static partial class UrpStreet
         return captive;
     }
 
+    static void Boulder(Vector3 at, float size) =>
+        Scan(rnd.Next(2) == 0 ? "boulder" : "boulder2", at, size, new Vector3(R(-10, 10), R(0, 360), R(-10, 10)), 0.22f);
+
     static string BuildHarbour()
     {
         rnd = new System.Random(1877);   // the same beach every time (James Town's own age, more or less)
@@ -332,7 +335,9 @@ public static partial class UrpStreet
         var puff = Puff();
 
         // Dry sand, then the beach running down into the sea.
-        Slab(-30, 30, -36, SlopeFrom, 0, 1, sand, 3);
+        var floorSlab = Slab(-30, 30, -36, SlopeFrom, 0, 1, sand, 3);
+        floorSlab.GetComponent<MeshRenderer>().enabled = false;
+        floorSlab.name = "h_grass_floor";
         Slab(-90, -30, -90, SlopeFrom, -0.02f, 1, sand, 3);
         Slab(30, 90, -90, SlopeFrom, -0.02f, 1, sand, 3);
         Slab(-30, 30, -90, -36, -0.02f, 1, sand, 3);
@@ -348,17 +353,6 @@ public static partial class UrpStreet
         var sky = new Material(Shader.Find("Night/Sky"));
         sky.SetVector("_Moon", moonTurn * Vector3.back);
         AssetDatabase.CreateAsset(sky, "Assets/PH/m_shoresky.mat");
-        var seaLook = new Material(Shader.Find("Game/Sea"));
-        seaLook.SetFloat("_Shore", ShoreZ);
-        seaLook.SetVector("_Moon", moonTurn * Vector3.back);
-        AssetDatabase.CreateAsset(seaLook, "Assets/PH/m_sea.mat");
-        var sea = GameObject.CreatePrimitive(PrimitiveType.Quad);
-        sea.name = "sea";
-        UnityEngine.Object.DestroyImmediate(sea.GetComponent<Collider>());
-        sea.transform.SetPositionAndRotation(new Vector3(0, SeaY, ShoreZ - 0.3f + 250), Quaternion.Euler(90, 0, 0));
-        sea.transform.localScale = new Vector3(700, 500, 1);
-        sea.GetComponent<MeshRenderer>().sharedMaterial = seaLook;
-        sea.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
         new GameObject("surf").AddComponent<Surf>().transform.position = new Vector3(0, 0.3f, ShoreZ);
 
         // Canoes drawn up on the sand, and ADOM at the water's edge.
@@ -392,27 +386,48 @@ public static partial class UrpStreet
                 Box(c.TransformPoint(new Vector3(s * 0.95f, 0.22f, 0)), new Vector3(0.2f, 0.45f, 0.2f), wood, 1);
         }
         // More of the fleet riding offshore with a lamp each.
+        var offshore = new Vector3[4];
         for (int i = 0; i < 4; i++)
         {
             var at = new Vector3(-30 + i * 19 + R(-4, 4), -0.3f, R(34, 62));
             var c = Canoe("", at, R(-60, 60), 8.5f, i % 2 == 0 ? blue : red_, gold, wood, 10 + i);
             foreach (var col in c.GetComponentsInChildren<Collider>()) UnityEngine.Object.DestroyImmediate(col);
             c.gameObject.AddComponent<Bob>().height = 0.09f;
-            var lamp = Box(at + Vector3.up * 1.6f, new Vector3(0.14f, 0.2f, 0.14f), bulb);
+            offshore[i] = at + Vector3.up * 1.6f;
+            var lamp = Box(offshore[i], new Vector3(0.14f, 0.2f, 0.14f), bulb);
             lamp.transform.SetParent(c, true);
         }
 
+        Sea(moonTurn * Vector3.back, offshore);
+
+        // Sculpted sand: footprints, the grooves left by hauling the canoes up, shells and wrack.
+        var drags = fleet.Select(f => new Vector2(f.x, f.z - f.len * 0.3f)).Append(new Vector2(3, 8)).ToArray();
+        Beach(sand, drags);
+        var shell = Lit("h_shell", new Color(0.55f, 0.5f, 0.42f), 0, 0.45f);
+        var weed = Lit("h_weed", new Color(0.035f, 0.05f, 0.025f), 0, 0.5f);
+        Litter("pebbles", rock, 700, 0.03f, 0.11f, new Vector3(1, 0.55f, 0.8f), () => new Vector3(R(-28, 27), 0.03f, R(-24, 7.6f)));
+        // The tide line: what the last high water left behind.
+        Vector3 Line(float spread) { float x = R(-28, 27); return new Vector3(x, 0.02f, 6.4f + Mathf.Sin(x * 0.23f) * 0.7f + Mathf.Sin(x * 0.9f) * 0.2f + R(-spread, spread)); }
+        Litter("shells", shell, 900, 0.015f, 0.05f, new Vector3(1, 0.35f, 0.75f), () => Line(0.5f));
+        Litter("weed", weed, 500, 0.05f, 0.2f, new Vector3(1.6f, 0.12f, 0.5f), () => Line(0.3f));
+        Litter("sticks", wood, 120, 0.1f, 0.4f, new Vector3(1.8f, 0.12f, 0.14f), () => Line(0.8f));
+
         // Lighthouse on its rocks, and the rocky ends of the beach.
         foreach (var (x, z, s) in new[] { (22f, -8f, 5f), (25f, -5f, 4f), (19f, -11f, 3.5f), (26f, -11f, 4.5f), (23.5f, -3f, 2.5f) })
-            Rock(new Vector3(x, 0.2f, z), new Vector3(s, s * 0.55f, s), rock);
+            Boulder(new Vector3(x, 0, z), s);
         Lighthouse(new Vector3(23, 0.6f, -8), white, red, dark, bulb);
         for (float z = -2; z < 36; z += 2.6f)
         {
-            Rock(new Vector3(-29 + R(-1, 1), z < 9 ? 0.2f : -0.5f, z), new Vector3(R(2.5f, 4), R(1.6f, 3), R(2.5f, 4)), rock);
-            Rock(new Vector3(28 + R(-1, 1.5f), z < 9 ? 0.2f : -0.5f, z), new Vector3(R(2.5f, 4.5f), R(1.6f, 3), R(2.5f, 4)), rock);
+            Boulder(new Vector3(-29 + R(-1, 1), z < 9 ? 0 : -1f, z), R(2.8f, 4.2f));
+            Boulder(new Vector3(28 + R(-1, 1.5f), z < 9 ? 0 : -1f, z), R(2.8f, 4.6f));
         }
 
         // The old fort: thick walls, battlements, a few lit slits.
+        foreach (var (x, z, size, yaw) in new[] { (-9f, 6.6f, 3.2f, 70f), (12.5f, 6.8f, 2.4f, 20f), (-15f, -4f, 2f, 130f) })
+            Scan("driftwood", new Vector3(x, 0, z), size, new Vector3(0, yaw, 0), 0.12f);
+        foreach (var (x, z) in new[] { (-12.5f, -10f), (-12f, -10.7f), (6f, -13f), (-3.6f, -16.4f), (10f, -24.5f), (4.4f, 2.2f), (-4.6f, 4.4f) })
+            Scan("bucket", new Vector3(x, 0, z), R(0.38f, 0.5f), new Vector3(0, x * 47, 0), 0.04f);
+
         void Fort(Vector3 c, Vector3 s)
         {
             Box(c, s, stone, 3);
@@ -592,6 +607,8 @@ public static partial class UrpStreet
         player.captive = Prisoner(adom, clips, rope);
         Shot("harbour_sea", new Vector3(1, 1.8f, -2), new Vector3(8, 1, 30), 65);
         Shot("harbour_kofi", new Vector3(5.2f, 2.2f, 9.6f), new Vector3(3, 0.2f, 12.6f), 50);
+        Shot("harbour_surf", new Vector3(-6, 1.7f, 5), new Vector3(1, 0, 16), 60);
+        Shot("harbour_sand", new Vector3(-7, 1.6f, -5), new Vector3(-4, 0, 5), 55);
         Shot("harbour_light", new Vector3(4, 2, -12), new Vector3(23, 9, -8), 65);
         AddGuard(hero, guardModel, round, moves);
         AddGuard(hero, guardModel, new[] { new Vector3(-16, 0, -8), new Vector3(-6, 0, -11), new Vector3(-4, 0, -4), new Vector3(-16, 0, 0) }, moves);

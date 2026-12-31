@@ -178,11 +178,11 @@ public static partial class UrpStreet
 
     static Material awningA, awningB, lit, metalBox, grime;
 
-    static void Props(string role, Vector3 pos, float yaw)
+    static GameObject Props(string role, Vector3 pos, float yaw)
     {
         var dir = "Assets/PH/models/" + role;
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(dir + "/" + role + ".fbx");
-        if (!prefab) { Debug.Log("SHOT missing model " + role); return; }
+        if (!prefab) { Debug.Log("SHOT missing model " + role); return null; }
         var g = UnityEngine.Object.Instantiate(prefab);
         g.transform.rotation = Quaternion.Euler(0, yaw, 0) * prefab.transform.rotation;
         var files = Directory.Exists(dir + "/textures") ? Directory.GetFiles(dir + "/textures").Where(f => !f.EndsWith(".meta")).ToArray() : new string[0];
@@ -215,6 +215,7 @@ public static partial class UrpStreet
             if (mf.sharedMesh) mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
         g.name = role;   // the game camera looks past plants and shrubs by name
         Debug.Log("SHOT model " + role + " size " + b.size);
+        return g;
     }
 
     static void Leaves(GameObject g, bool potted)
