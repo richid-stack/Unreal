@@ -30,6 +30,7 @@ Shader "Game/Sea"
             float4 _Moon, _Swimmer;
             float4 _Lamps[4];   // lamps riding offshore
             float _Shore;
+            float4 _Hulls[5], _HullWays[5];   // x, z, height, half length; and which way each points
 
             struct V2F { float4 pos : SV_POSITION; float3 world : TEXCOORD0; float4 wave : TEXCOORD1; float fog : TEXCOORD2; };
 
@@ -92,6 +93,15 @@ Shader "Game/Sea"
             {
                 float2 p = i.world.xz;
                 float t = _Time.y;
+                // No sea inside a boat: inside the outline of a hull, below its rim, nothing is drawn.
+                for (int h = 0; h < 5; h++)
+                {
+                    if (_Hulls[h].w < 0.1) continue;
+                    float2 d = p - _Hulls[h].xy, f = _HullWays[h].xy;
+                    float s = abs(dot(d, f)) / _Hulls[h].w;
+                    float across = abs(d.x * f.y - d.y * f.x);
+                    if (s < 0.98 && across < 0.74 * pow(1 - pow(s, 2.4), 0.75) && i.world.y < _Hulls[h].z + 0.75) discard;
+                }
                 float3 eye = GetCameraPositionWS() - i.world;
                 float dist = length(eye);
                 float3 v = eye / dist;

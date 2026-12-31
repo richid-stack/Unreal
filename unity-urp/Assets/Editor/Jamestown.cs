@@ -403,18 +403,22 @@ public static partial class UrpStreet
         }
         // More of the fleet riding offshore with a lamp each.
         var offshore = new Vector3[4];
+        var afloat = new Transform[4];
         for (int i = 0; i < 4; i++)
         {
-            var at = new Vector3(-30 + i * 19 + R(-4, 4), -0.3f, R(34, 62));
+            var at = new Vector3(-30 + i * 19 + R(-4, 4), -0.22f, R(34, 62));
             var c = Canoe("", at, R(-60, 60), 8.5f, i % 2 == 0 ? blue : red_, gold, wood, 10 + i);
             foreach (var col in c.GetComponentsInChildren<Collider>()) UnityEngine.Object.DestroyImmediate(col);
             c.gameObject.AddComponent<Bob>().height = 0.09f;
+            afloat[i] = c;
             offshore[i] = at + Vector3.up * 1.6f;
             var lamp = Box(offshore[i], new Vector3(0.14f, 0.2f, 0.14f), bulb);
             lamp.transform.SetParent(c, true);
         }
 
-        Sea(moonTurn * Vector3.back, offshore);
+        var water = Sea(moonTurn * Vector3.back, offshore);
+        water.hulls = afloat.Prepend(adom).ToArray();
+        water.halfLengths = new[] { 4.5f, 4.25f, 4.25f, 4.25f, 4.25f };
 
         // Sculpted sand: footprints, the grooves left by hauling the canoes up, shells and wrack.
         var drags = fleet.Select(f => new Vector2(f.x, f.z - f.len * 0.3f)).Append(new Vector2(3, 8)).ToArray();

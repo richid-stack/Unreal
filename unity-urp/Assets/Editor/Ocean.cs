@@ -129,7 +129,7 @@ public static partial class UrpStreet
         return at.ToArray();
     }
 
-    static void Sea(Vector3 moonAt, Vector3[] lamps)
+    static SeaLamps Sea(Vector3 moonAt, Vector3[] lamps)
     {
         var look = new Material(Shader.Find("Game/Sea"));
         look.SetTexture("_Ripples", Ripples()); look.SetTexture("_Foam", FoamLace());
@@ -148,6 +148,7 @@ public static partial class UrpStreet
         r.shadowCastingMode = ShadowCastingMode.Off;
         var lit = sea.AddComponent<SeaLamps>();
         lit.lamps = lamps;
+        return lit;
     }
 
     // How far the sand stands above flat at a spot: heaps and hollows, footprints, canoe drag marks.
