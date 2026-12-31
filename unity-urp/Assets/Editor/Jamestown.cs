@@ -296,7 +296,7 @@ public static partial class UrpStreet
         axis.Normalize();
         wide = Vector3.ProjectOnPlane(wide, axis).normalized;
         var thin = Vector3.Cross(axis, wide);
-        const float cord = 0.009f;
+        const float cord = 0.012f;
         var mesh = Keep(Sheet(24, 6, (i, j) =>
         {
             float t = i * Mathf.PI / 12, u = j * Mathf.PI / 3;
@@ -359,9 +359,9 @@ public static partial class UrpStreet
             var axis = mid - (B(from).position);
             Binding(ties, mid, axis, q - p, Vector3.Distance(p, q) / 2 + thick, thick, turns, rope);
         }
-        Pair(HumanBodyBones.LeftHand, HumanBodyBones.RightHand, HumanBodyBones.LeftLowerArm, 0.033f, 4);
-        Pair(HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot, HumanBodyBones.LeftLowerLeg, 0.058f, 5);
-        Pair(HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.LeftUpperLeg, 0.066f, 3);
+        Pair(HumanBodyBones.LeftHand, HumanBodyBones.RightHand, HumanBodyBones.LeftLowerArm, 0.056f, 4);
+        Pair(HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot, HumanBodyBones.LeftLowerLeg, 0.088f, 5);
+        Pair(HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.LeftUpperLeg, 0.096f, 3);
         // Round his chest, pinning his arms.
         var chest = B(HumanBodyBones.Chest) ? B(HumanBodyBones.Chest) : B(HumanBodyBones.Spine);
         Binding(ties, chest.position + head * 0.05f, head, up, 0.215f, 0.17f, 3, rope);
@@ -419,7 +419,7 @@ public static partial class UrpStreet
         var l = new GameObject("lantern light").AddComponent<Light>();
         l.transform.SetParent(lantern, false);
         l.transform.localPosition = new Vector3(-0.12f, 0.25f, -0.25f);
-        l.type = LightType.Point; l.range = 3.2f; l.intensity = 2.2f; l.color = new Color(1f, 0.64f, 0.3f);
+        l.type = LightType.Point; l.range = 3.2f; l.intensity = 1.4f; l.color = new Color(1f, 0.64f, 0.3f);
         l.lightmapBakeType = LightmapBakeType.Realtime;
 
         var captive = g.AddComponent<Captive>();
@@ -730,12 +730,20 @@ public static partial class UrpStreet
         player.pool = new Vector4(-29, 29, ShoreZ - 0.5f, 31);
         player.getaway = new Vector3(-2, 0, -29.6f);
         player.canoe = adom;
-        player.captive = Prisoner(adom, clips, rope);
+        var cord = Lit("h_cord", new Color(0.75f, 0.55f, 0.14f), 0, 0.2f);   // the yellow nylon line fishermen use
+        player.captive = Prisoner(adom, clips, cord);
+        water.Show();
         Shot("harbour_sea", new Vector3(1, 1.8f, -2), new Vector3(8, 1, 30), 65);
         Shot("harbour_kofi", new Vector3(1.1f, 1.7f, 10.6f), new Vector3(3, 0.05f, 12), 55);
         Shot("harbour_kofi_top", new Vector3(2.4f, 2.4f, 11.6f), new Vector3(3.05f, 0, 12.05f), 55);
         Shot("harbour_surf", new Vector3(-6, 1.7f, 5), new Vector3(1, 0, 16), 60);
         Shot("harbour_sand", new Vector3(-7, 1.6f, -5), new Vector3(-4, 0, 5), 55);
+        var man = player.captive.GetComponent<Animator>();
+        Vector3 skull = man.GetBoneTransform(HumanBodyBones.Head).position, hand = man.GetBoneTransform(HumanBodyBones.RightHand).position,
+                foot = man.GetBoneTransform(HumanBodyBones.RightFoot).position;
+        Shot("harbour_kofi_face", skull + new Vector3(-0.65f, 0.55f, 0.15f), skull, 40);
+        Shot("harbour_kofi_hands", hand + new Vector3(-0.6f, 0.65f, -0.1f), hand, 45);
+        Shot("harbour_kofi_feet", foot + new Vector3(-0.55f, 0.6f, -0.3f), foot, 45);
         Shot("harbour_light", new Vector3(4, 2, -12), new Vector3(23, 9, -8), 65);
         AddGuard(hero, guardModel, round, moves);
         AddGuard(hero, guardModel, new[] { new Vector3(-16, 0, -8), new Vector3(-6, 0, -11), new Vector3(-4, 0, -4), new Vector3(-16, 0, 0) }, moves);

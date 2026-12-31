@@ -10,14 +10,20 @@ public class SeaLamps : MonoBehaviour
 
     readonly Vector4[] at = new Vector4[5], way = new Vector4[5];
 
-    void Start()
+    void Start() => Lamps();
+    void Update() => Hulls();
+
+    // Also called for the still pictures taken when the game is built, where nothing is running.
+    public void Show() { Lamps(); Hulls(); }
+
+    void Lamps()
     {
         var all = new Vector4[4];
         for (int i = 0; i < 4 && i < lamps.Length; i++) all[i] = new Vector4(lamps[i].x, lamps[i].y, lamps[i].z, 1);
         Shader.SetGlobalVectorArray("_Lamps", all);
     }
 
-    void Update()
+    void Hulls()
     {
         for (int i = 0; i < 5; i++)
         {
