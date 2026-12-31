@@ -333,7 +333,7 @@ public static partial class UrpStreet
         // Curled forward, and his face turned back over his shoulder towards whoever comes.
         B(HumanBodyBones.Spine).rotation = Quaternion.AngleAxis(12, up) * B(HumanBodyBones.Spine).rotation;
         var neck = B(HumanBodyBones.Head);
-        neck.rotation = Quaternion.AngleAxis(-55, head) * neck.rotation;
+        neck.rotation = Quaternion.AngleAxis(65, head) * neck.rotation;
 
         // Arms pulled behind his back, wrists crossed.
         var small = Vector3.Lerp(B(HumanBodyBones.Hips).position, B(HumanBodyBones.Spine).position, 0.6f) - front * 0.19f;
@@ -359,25 +359,41 @@ public static partial class UrpStreet
             var axis = mid - (B(from).position);
             Binding(ties, mid, axis, q - p, Vector3.Distance(p, q) / 2 + thick, thick, turns, rope);
         }
-        Pair(HumanBodyBones.LeftHand, HumanBodyBones.RightHand, HumanBodyBones.LeftLowerArm, 0.056f, 4);
-        Pair(HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot, HumanBodyBones.LeftLowerLeg, 0.088f, 5);
-        Pair(HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.LeftUpperLeg, 0.096f, 3);
+        Pair(HumanBodyBones.LeftHand, HumanBodyBones.RightHand, HumanBodyBones.LeftLowerArm, 0.048f, 4);
+        Pair(HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot, HumanBodyBones.LeftLowerLeg, 0.074f, 5);
+        Pair(HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.LeftUpperLeg, 0.084f, 3);
         // Round his chest, pinning his arms.
         var chest = B(HumanBodyBones.Chest) ? B(HumanBodyBones.Chest) : B(HumanBodyBones.Spine);
         Binding(ties, chest.position + head * 0.05f, head, up, 0.215f, 0.17f, 3, rope);
         // A strip of cloth across his mouth.
         var face = B(HumanBodyBones.Head);
-        var gaze = Quaternion.AngleAxis(-55, head) * front;
+        var gaze = Quaternion.AngleAxis(65, head) * front;
         var crown = (face.position - B(HumanBodyBones.Neck).position).normalized;
-        Binding(ties, face.position + crown * 0.035f + gaze * 0.012f, crown, gaze, 0.108f, 0.09f, 3, cloth);
+        // One flat band, knotted at the back.
+        var mouth = face.position + crown * 0.045f + gaze * 0.015f;
+        var ear = Vector3.Cross(crown, gaze).normalized;
+        var look = Vector3.ProjectOnPlane(gaze, crown).normalized;
+        var band = Shape("gag", Keep(Sheet(28, 1, (i, j) =>
+        {
+            float t = i * Mathf.PI / 14;
+            return look * (0.104f * Mathf.Cos(t)) + ear * (0.083f * Mathf.Sin(t)) + crown * ((j - 0.5f) * 0.045f);
+        }, (i, j) => new Vector2(i / 7f, j))), cloth, Vector3.zero);
+        band.transform.position = mouth; band.transform.SetParent(ties, true);
+        var knot = Box(mouth - look * 0.108f, Vector3.one * 0.035f, cloth, 1);
+        UnityEngine.Object.DestroyImmediate(knot.GetComponent<Collider>());
+        GameObjectUtility.SetStaticEditorFlags(knot, 0);
+        knot.transform.SetParent(ties, true);
         // A line from his ankles to the thwart, so he cannot roll over the side.
         var feet = (B(HumanBodyBones.LeftFoot).position + B(HumanBodyBones.RightFoot).position) / 2;
         var post = canoe.TransformPoint(new Vector3(0, 0.6f, -0.81f));
-        var line = Box(Vector3.zero, new Vector3(0.018f, 0.018f, Vector3.Distance(feet, post)), rope, 1);
-        UnityEngine.Object.DestroyImmediate(line.GetComponent<Collider>());
-        GameObjectUtility.SetStaticEditorFlags(line, 0);
-        line.transform.SetPositionAndRotation((feet + post) / 2, Quaternion.LookRotation(post - feet));
-        line.transform.SetParent(ties, true);
+        // Slack rope lies along the boards rather than standing out like a rod.
+        var sag = Shape("line", Keep(Sheet(6, 24, (i, j) =>
+        {
+            float t = j / 24f, turn = i * Mathf.PI / 3;
+            var p = Vector3.Lerp(feet, post, t) + Vector3.down * (Mathf.Sin(t * Mathf.PI) * 0.2f) + canoe.right * (Mathf.Sin(t * 9) * 0.035f);
+            return p + (canoe.right * Mathf.Cos(turn) + canoe.up * Mathf.Sin(turn)) * 0.011f;
+        }, (i, j) => new Vector2(i / 6f, j / 4f))), rope, Vector3.zero);
+        sag.transform.SetParent(ties, true);
     }
 
     static Captive Prisoner(Transform canoe, AnimationClip[] clips, Material rope)
@@ -405,10 +421,14 @@ public static partial class UrpStreet
 
         // Folded sacking and old net under him, and the lantern his keepers left.
         var sack = Lit("h_sack", new Color(0.23f, 0.18f, 0.11f), 0, 0.08f);
-        var bed = Box(Vector3.zero, new Vector3(0.75f, 0.09f, 1.9f), sack, 0.5f);
-        bed.transform.SetParent(canoe, false);
-        bed.transform.localPosition = new Vector3(0, 0.29f, 0.45f);
-        GameObjectUtility.SetStaticEditorFlags(bed, 0);
+        Shape("sacking", Keep(Sheet(20, 40, (i, j) =>
+        {
+            float u = i / 20f - 0.5f, w = j / 40f - 0.5f;
+            float ragged = 1 + (Mathf.PerlinNoise(j * 0.23f, i * 0.31f) - 0.5f) * 0.35f;
+            float crease = (Mathf.PerlinNoise(i * 0.4f + 5, j * 0.4f) - 0.5f) * 0.035f;
+            float edge = Mathf.Max(Mathf.Abs(u), Mathf.Abs(w)) * 2;
+            return new Vector3(u * 0.74f * ragged, 0.335f + crease - edge * edge * edge * 0.025f, 0.45f + w * 1.85f * ragged);
+        }, (i, j) => new Vector2(i / 10f, j / 10f))), sack, Vector3.zero, canoe);
         var lantern = new GameObject("lantern").transform;
         lantern.SetParent(canoe, false);
         lantern.localPosition = new Vector3(0.36f, 0.44f, 1.68f);
