@@ -24,7 +24,10 @@ public static partial class UrpStreet
             imp.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
             imp.sRGBTexture = !(linear || normal);
             imp.isReadable = readable;
-            imp.maxTextureSize = Web ? 1024 : 2048;
+            // Furniture is small on a phone screen; full-size pictures of it only fill the download.
+            bool prop = path.StartsWith("Assets/PH/models/") || path.StartsWith("Assets/PH/mask_");
+            imp.maxTextureSize = prop ? (Web ? 512 : 1024) : Web ? 1024 : 2048;
+            if (Web && !Android) imp.textureCompression = TextureImporterCompression.CompressedLQ;
             imp.anisoLevel = 8;
             imp.SaveAndReimport();
         }

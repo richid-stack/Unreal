@@ -40,6 +40,14 @@ public static partial class UrpStreet
         Props(model, new Vector3(x, y, z), yaw);
     }
 
+    static void Table(float x, float z, float wide, float deep, Material top, Material legs)
+    {
+        Box(new Vector3(x, Floor + 0.74f, z), new Vector3(wide, 0.05f, deep), top, 1);
+        foreach (var sx in new[] { -1f, 1f })
+            foreach (var sz in new[] { -1f, 1f })
+                Box(new Vector3(x + sx * (wide / 2 - 0.07f), Floor + 0.36f, z + sz * (deep / 2 - 0.07f)), new Vector3(0.06f, 0.72f, 0.06f), legs);
+    }
+
     static Clue Evidence(string title, string text, float x, float z, float from, bool locked, GameObject shown)
     {
         Physics.SyncTransforms();
@@ -78,12 +86,12 @@ public static partial class UrpStreet
         }
 
         // Dining room and kitchen.
-        Put("WoodenTable_02", 1.6f, 13.6f, 0);
+        Table(1.6f, 13.6f, 1f, 1.7f, wood, dark);
         Put("dining_chair_02", 0.55f, 13.6f, 90);
         Put("dining_chair_02", 2.65f, 13.6f, -90);
         Put("dining_chair_02", 1.6f, 14.55f, 180);
         Put("wine_bottles_01", 1.95f, 13.8f, 20);
-        Put("brass_candleholders", 1.35f, 13.75f, 0);
+        Put("brass_candleholders", 1.3f, 18.35f, 180);
         Put("vintage_grandfather_clock_01", -0.7f, 18.35f, 180);
         Put("painted_wooden_cabinet", 1.3f, 18.35f, 180);
         Box(new Vector3(4.2f, 0.6f, 16.2f), new Vector3(1.1f, 0.9f, 2.6f), wall);
@@ -92,7 +100,7 @@ public static partial class UrpStreet
         Put("jug_01", 4.2f, 15.3f, 0);
 
         // Study.
-        Put("WoodenTable_01", 8.9f, 11.4f, 90);
+        Table(8.9f, 11.4f, 0.75f, 1.7f, wood, dark);
         Put("GreenChair_01", 9.85f, 11.4f, -90);
         Put("desk_lamp_arm_01", 8.85f, 12.05f, 210);
         Lamp(new Vector3(8.8f, 1.5f, 11.9f), Warm, 1.6f, 3.5f);
@@ -119,7 +127,7 @@ public static partial class UrpStreet
         var ledger = Item(cover, (new Vector3(0, 0.02f, 0), new Vector3(0.36f, 0.04f, 0.26f)));
         Item(paper, (new Vector3(0, 0.043f, 0), new Vector3(0.33f, 0.006f, 0.23f))).transform.SetParent(ledger.transform, true);
         Evidence("SHIPPING LEDGER", "Forty containers cleared Tema port this month.\nThe official list shows only twelve.\n\nAcross the last page, in red: K. ASANTE HAS THE COPIES.",
-            1.05f, 13.35f, 2.3f, false, ledger);
+            1.3f, 13.25f, 2.3f, false, ledger);
 
         var glasses = Item(steel, (new Vector3(-0.04f, 0.012f, 0), new Vector3(0.06f, 0.008f, 0.045f)), (new Vector3(0.04f, 0.012f, 0), new Vector3(0.06f, 0.008f, 0.045f)),
             (new Vector3(0, 0.012f, 0), new Vector3(0.025f, 0.006f, 0.006f)), (new Vector3(0.075f, 0.012f, -0.06f), new Vector3(0.008f, 0.006f, 0.1f)));
