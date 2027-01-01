@@ -66,7 +66,7 @@ public static partial class UrpStreet
     static void LegReport()
     {
         Humanoid(Hero_);
-        foreach (var name in new[] { "gh_Walking", "cmu_walk", "gh_Running", "cmu_run" })
+        foreach (var name in new[] { "cmu_walk", "cmu_run", "cmu_crouch" })
         {
             var clip = Loop(name);
             var actor = BakeLegs(clip);

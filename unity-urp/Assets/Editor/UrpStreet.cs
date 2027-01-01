@@ -317,7 +317,7 @@ public static partial class UrpStreet
     }
 
     // Motion-captured walking and running (from the private library): the first six, in the order Player expects.
-    static readonly string[] Moves = { "gh_Breathing_Idle", "cmu_walk", "cmu_run", "gh_Fast_Run", "Crouch_Idle", "Crouch_Walk_Forward" };
+    static readonly string[] Moves = { "gh_Breathing_Idle", "cmu_walk", "cmu_run", "gh_Fast_Run", "Crouch_Idle", "cmu_crouch" };
     // Stepping sideways and backwards while aiming; these go after all the other moves.
     static readonly string[] AimMoves = { "gh_Left_Strafe_Walking", "gh_Right_Strafe_Walking", "gh_Walking_Backwards" };
 
