@@ -317,7 +317,7 @@ public static partial class UrpStreet
     }
 
     // Motion-captured walking and running (from the private library): the first six, in the order Player expects.
-    static readonly string[] Moves = { "gh_Breathing_Idle", "gh_Walking", "gh_Running", "gh_Fast_Run", "Crouch_Idle", "Crouch_Walk_Forward" };
+    static readonly string[] Moves = { "gh_Breathing_Idle", "cmu_walk", "cmu_run", "gh_Fast_Run", "Crouch_Idle", "Crouch_Walk_Forward" };
     // Stepping sideways and backwards while aiming; these go after all the other moves.
     static readonly string[] AimMoves = { "gh_Left_Strafe_Walking", "gh_Right_Strafe_Walking", "gh_Walking_Backwards" };
 
@@ -326,13 +326,15 @@ public static partial class UrpStreet
 
     static AnimationClip Loop(string name)
     {
-        var file = "Assets/Private/" + name + ".fbx";
+        // Free CMU captures are kept in the project; the rest come from the private library.
+        var file = (name.StartsWith("cmu_") ? "Assets/Moves/" : "Assets/Private/") + name + ".fbx";
         Humanoid(file);
         var mi = (ModelImporter)AssetImporter.GetAtPath(file);
         var takes = mi.defaultClipAnimations;
         foreach (var t in takes)
         {
             t.loopTime = true;
+            t.loopPose = name.StartsWith("cmu_");   // close the small seam where a stride was cut out
             // The body faces the way the actor faced; the travel is left out, the game moves him itself.
             t.lockRootRotation = t.keepOriginalOrientation = true;
             t.lockRootHeightY = true; t.keepOriginalPositionY = false; t.heightFromFeet = true;

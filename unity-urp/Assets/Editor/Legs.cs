@@ -66,11 +66,11 @@ public static partial class UrpStreet
     static void LegReport()
     {
         Humanoid(Hero_);
-        foreach (var name in new[] { "gh_Walking", "gh_Running", "gh_Fast_Run" })
+        foreach (var name in new[] { "gh_Walking", "cmu_walk", "gh_Running", "cmu_run" })
         {
             var clip = Loop(name);
             var actor = BakeLegs(clip);
-            Measure("actor  " + name, "Assets/Private/" + name + ".fbx", clip, null);
+            Measure("actor  " + name, AssetDatabase.GetAssetPath(clip), clip, null);
             Measure("unity  " + name, Hero_, clip, null);
             Measure("copied " + name, Hero_, clip, actor);
         }
