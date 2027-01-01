@@ -37,10 +37,18 @@ public static partial class UrpStreet
         var paints = washes.Select((c, i) => Surface("plaster", c, "wash" + i)).ToArray();
         string[] names = { "GOD'S TIME PHONES", "AUNTIE EFUA CHOP BAR", "MOBILE MONEY", "NO WEAPON COLD STORE", "KOJO ELECTRICALS", "BLESSED HANDS SALON", "PROVISIONS" };
         var rand = new System.Random(11);
+        // Stretches of the row taken by real buildings; the plain shops fill what is left between them.
+        var taken = new[] { (-18f, -8f), (-1f, 5.4f), (14f, 25f) };
         float at = -28;
         for (int n = 0; at < 26; n++)
         {
             float wide = 5.5f + (float)rand.NextDouble() * 3, tall = n % 3 == 1 ? 6.4f : 3.3f, front = -31.4f - (float)rand.NextDouble() * 0.6f;
+            var next = taken.FirstOrDefault(t => t.Item2 > at);
+            if (next != default)
+            {
+                if (at >= next.Item1 - 2.5f) { at = next.Item2; n--; continue; }
+                wide = Mathf.Min(wide, next.Item1 - at);
+            }
             wide = Mathf.Min(wide, 28 - at);
             float mid = at + wide / 2;
             var wall = paints[n % paints.Length];
@@ -75,6 +83,7 @@ public static partial class UrpStreet
         var white = Lit("acunit", new Color(0.6f, 0.6f, 0.58f), 0.2f, 0.4f);
         for (float x = -22; x < 25; x += 11.5f)
         {
+            if (taken.Any(t => x > t.Item1 - 2 && x < t.Item2 + 2)) continue;
             foreach (var side in new[] { -0.5f, 0.5f })
                 foreach (var end in new[] { -0.5f, 0.5f })
                     Box(new Vector3(x + side, 3.9f, -35.5f + end), new Vector3(0.1f, 1.4f, 0.1f), dark);
@@ -138,6 +147,10 @@ public static partial class UrpStreet
             var box = new GameObject(name + " solid").AddComponent<BoxCollider>();
             box.transform.position = b.center; box.size = b.size * 0.92f;
         }
+        Put("redhouse", 11, new Vector3(19.5f, 0, -37.2f), 0);
+        Put("oldhouse", 10, new Vector3(-13, 0, -36.2f), 180);
+        Put("brickshop", 20, new Vector3(2.2f, 0, -41.6f), 90);
+        foreach (var x in new[] { -13f, 2.2f, 19.5f }) Lamp(new Vector3(x, 2.6f, -30.4f), Warm, 7, 9);
         Put("cart", 2.2f, new Vector3(-5, 0.06f, -29.8f), 15);
         Put("cart", 2.0f, new Vector3(12.5f, 0.06f, -30), -30);
         Put("container", 6, new Vector3(-24, 0, -35), 90);

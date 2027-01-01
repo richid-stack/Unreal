@@ -411,6 +411,8 @@ public static partial class UrpStreet
             Snap(cam, name, 4);
         }
         Shot("villa_front", new Vector3(3.5f, 2.6f, -16), new Vector3(-2, 1.8f, 8), 55);
+        Shot("street_left", new Vector3(8, 3.2f, -19.5f), new Vector3(-12, 3, -34), 65);
+        Shot("street_right", new Vector3(-2, 3.2f, -19.5f), new Vector3(17, 3, -34), 65);
         Shot("villa_pool", new Vector3(-13, 2.2f, -8), new Vector3(0, 1, 9), 60);
         Shot("villa_inside", new Vector3(2, 1.8f, 9), new Vector3(-6, 1, 15), 65);
 

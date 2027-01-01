@@ -35,6 +35,11 @@ PACKS = [
         ("outdated-soviet-bus-stop.glb", "busstop", None),
         ("streetlamp-2048px.glb", "lamppole", None),
         ("dumpster.glb", "dumpster", None)]),
+    ("assets-buildings", "sketchfab-stealth-places.part-001.zip", [
+        ("/house.glb", "redhouse", None),
+        ("old-house-wooden-enterable-rusty.glb", "oldhouse", None)]),
+    ("assets-buildings", "sketchfab-buildings.part-001.zip", [
+        ("low-poly-old-american-brick-building-with-shop.glb", "brickshop", None)]),
     ("assets-audio", "freesound-combat-extra.part-001.zip", [("609587_grenade-explosion-sfx-medium-sized-meaty-realistic.ogg", "boom", None)]),
 ]
 
