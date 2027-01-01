@@ -21,8 +21,11 @@ public static partial class UrpStreet
         var sodium = Glow("streetbulb", new Color(1f, 0.68f, 0.32f), 2.2f);
         var shut = Lit("window", new Color(0.04f, 0.05f, 0.07f), 0.2f, 0.85f);
 
+        // The road is still wet from the evening rain: it picks up the lamps and shop lights.
+        tar.SetFloat("_Smoothness", 0.72f);
+
         // Ground from the wall out to the backs of the shops.
-        Slab(-30, 30, -48, -18.2f, 0, 2, dirt, 3);
+        Slab(-36, 36, -66, -18.2f, 0, 2, dirt, 3);
         Slab(-28, 28, -21.2f, -18.2f, 0.04f, 0.06f, walk);
         Slab(-28, 28, -28.8f, -21.2f, 0.02f, 0.04f, tar, 4);
         Slab(-28, 28, -31, -28.8f, 0.06f, 0.08f, walk);
@@ -67,6 +70,34 @@ public static partial class UrpStreet
             Sign(names[n % names.Length], new Vector3(mid, 3.05f, front + 0.11f), sw - 0.3f);
             at += wide;
         }
+        // Water tanks on the flat roofs and air conditioners on the walls.
+        var tank = Lit("polytank", new Color(0.03f, 0.03f, 0.035f), 0.1f, 0.5f);
+        var white = Lit("acunit", new Color(0.6f, 0.6f, 0.58f), 0.2f, 0.4f);
+        for (float x = -22; x < 25; x += 11.5f)
+        {
+            foreach (var side in new[] { -0.5f, 0.5f })
+                foreach (var end in new[] { -0.5f, 0.5f })
+                    Box(new Vector3(x + side, 3.9f, -35.5f + end), new Vector3(0.1f, 1.4f, 0.1f), dark);
+            var drum = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            Object.DestroyImmediate(drum.GetComponent<Collider>());
+            drum.transform.position = new Vector3(x, 5.4f, -35.5f);
+            drum.transform.localScale = new Vector3(1.5f, 0.85f, 1.5f);
+            drum.GetComponent<Renderer>().sharedMaterial = tank;
+            Box(new Vector3(x + 2.7f, 2.35f, -31.25f), new Vector3(0.8f, 0.45f, 0.35f), white);
+        }
+        // The town beyond the shops: dark blocks with a few windows still lit, and the mosque.
+        var far = Lit("farblock", new Color(0.09f, 0.085f, 0.095f), 0, 0.15f);
+        var town = new System.Random(29);
+        for (float x = -34; x < 34; x += 6.5f)
+        {
+            float h = 5 + (float)town.NextDouble() * 7, z = -49 - (float)town.NextDouble() * 9;
+            if (Mathf.Abs(x + 3) < 12) continue;   // leave the mosque in view
+            Box(new Vector3(x, h / 2, z), new Vector3(5.5f, h, 5), far);
+            for (float y = 3.6f; y < h - 0.8f; y += 1.8f)
+                for (float wx = -1.7f; wx <= 1.8f; wx += 1.7f)
+                    if (town.Next(5) == 0) Box(new Vector3(x + wx, y, z + 2.52f), new Vector3(0.7f, 0.8f, 0.03f), lit);
+        }
+
         // Block the gaps behind the row.
         Box(new Vector3(0, 1.4f, -39), new Vector3(60, 2.8f, 0.3f), blockwork);
 
@@ -113,8 +144,16 @@ public static partial class UrpStreet
         Put("crates", 1.4f, new Vector3(2.8f, 0.06f, -30.4f), 20);
         Put("crates", 1.2f, new Vector3(-15, 0.04f, -19), 70);
         Put("generator", 1.1f, new Vector3(9.5f, 0.06f, -30.3f), 0);
+        Put("busstop", 3.2f, new Vector3(17.5f, 0.06f, -30.1f), 0);
+        Put("dumpster", 1.9f, new Vector3(-10.5f, 0.06f, -30.2f), 90);
+        Put("container2", 6, new Vector3(25.5f, 0, -20.2f), 0);
+        Put("mosque", 30, new Vector3(-3, 0, -56), 0, false);
+        foreach (var x in new[] { -13f, 6f, 15f }) Put("bush", 1.5f, new Vector3(x, 0, -18.9f), x * 40, false);
+        Put("lamppole", 5, new Vector3(-14, 0.06f, -30.6f), 0, false);
+        Put("lamppole", 5, new Vector3(3.5f, 0.06f, -30.6f), 0, false);
+
         // Trunks only are solid; the leaves hang over.
-        foreach (var (name, size, x, z) in new[] { ("palm", 7.5f, -22f, -19.4f), ("palm", 6.5f, 20f, -19.6f), ("palm", 8f, 27f, -30f), ("tree", 6f, -27f, -23f), ("tree", 5.5f, 24f, -16f), ("palm", 7f, -24f, -14f) })
+        foreach (var (name, size, x, z) in new[] { ("palm", 7.5f, -22f, -19.4f), ("palm", 6.5f, 20f, -19.6f), ("palm", 8f, 27f, -30f), ("tree", 6f, -27f, -23f), ("tree", 5.5f, 24f, -16f), ("palm", 7f, -24f, -14f), ("palm2", 6f, 14f, -19.5f), ("palm2", 7f, -27f, -31f) })
         {
             Put(name, size, new Vector3(x, 0, z), x * 29, false);
             var trunk = new GameObject("trunk").AddComponent<CapsuleCollider>();

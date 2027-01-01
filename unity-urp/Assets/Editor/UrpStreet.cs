@@ -25,7 +25,8 @@ public static partial class UrpStreet
             imp.sRGBTexture = !(linear || normal);
             imp.isReadable = readable;
             // Furniture is small on a phone screen; full-size pictures of it only fill the download.
-            bool prop = path.StartsWith("Assets/PH/models/") || path.StartsWith("Assets/PH/mask_");
+            bool prop = path.StartsWith("Assets/PH/models/") || path.StartsWith("Assets/PH/mask_")
+                || (path.StartsWith("Assets/Private/") && (path.Contains("_color.") || path.Contains("_normal.")));
             imp.maxTextureSize = prop ? (Web ? 512 : 1024) : Web ? 1024 : 2048;
             if (Web && !Android) imp.textureCompression = TextureImporterCompression.CompressedLQ;
             imp.anisoLevel = 8;
@@ -520,7 +521,7 @@ public static partial class UrpStreet
             // One material asset per name: making it again would destroy the one earlier copies are wearing.
             if (!made.TryGetValue(name + f[0], out var skin) || !skin)
                 made[name + f[0]] = skin = Lit(name + f[0], new Color(N(1), N(2), N(3)), colour ? 0.3f : 0.6f, 0.45f, colour, normal);
-            if (name == "palm" || name == "tree")
+            if (name.StartsWith("palm") || name == "tree" || name == "bush")
             {
                 var leaf = made[name + f[0]];
                 leaf.SetFloat("_Metallic", 0); leaf.SetFloat("_Smoothness", 0.15f);
@@ -875,7 +876,7 @@ public static partial class UrpStreet
         var player = hero.AddComponent<Player>();
         hero.GetComponent<Animator>().applyRootMotion = false;
         player.cam = cam; player.clips = clips;
-        player.legs = BakeGait(clips, new[] { 0, 1, 2, 3, 4, 5, clips.Length - 3, clips.Length - 2, clips.Length - 1 });
+        player.legs = BakeGait(clips, new[] { 0, 1, 2, 3, 4, 5, clips.Length - 3, clips.Length - 2, clips.Length - 1 }, hero.GetComponent<Animator>());
         cam.fieldOfView = 55;
         cam.transform.position = feet + new Vector3(0.35f, 2f, -3.2f);
         cam.transform.rotation = Quaternion.Euler(12, 0, 0);

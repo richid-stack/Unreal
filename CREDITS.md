@@ -16,3 +16,12 @@
   - "Generator LP" by YoeriBervoets, https://sketchfab.com/3d-models/none-9127ac84a3c84d56be6e3993ed350eff
   - "Realistic Palm Tree 4 Free" by Next Spring, https://sketchfab.com/3d-models/none-917c18d6b2d04d33950dea6e20bc074f
   - "Wooden Boxes" by MaX3Dd, https://sketchfab.com/3d-models/none-ddecbe4586594bddb4822a90c0cba222
+- More Accra street models (Sketchfab, CC BY 4.0, via the project's asset library):
+  - "Realistic Palm Tree Free", "Elephant Ear Bush", "Classic Shipping Container", "Mosquee Al Qods", "Outdated Soviet Bus Stop", "Streetlamp - 2048px", "Dumpster"; authors and links are listed below.
+  - "Realistic Palm Tree Free" by Next Spring, https://sketchfab.com/3d-models/none-39052ea764c945858449e699318efa53
+  - "Elephant Ear Bush" by darkmoral, https://sketchfab.com/3d-models/none-75882b72d1374270aeac76c96db2aa4e
+  - "Classic Shipping Container (Free/Gameready)" by Sebastian Webster, https://sketchfab.com/3d-models/none-772f4be391a245f699c54e6cf157c58d
+  - "Mosquee Al Qods" by Karpulya, https://sketchfab.com/3d-models/none-4e183f37ecd74b35b5c9a879709b8bfe
+  - "Outdated Soviet Bus Stop" by Ottto3d, https://sketchfab.com/3d-models/none-1cc322c7d98f4f7794a326fa65809fb8
+  - "Streetlamp - 2048px²" by Mark Peters, https://sketchfab.com/3d-models/none-48a5128399554f42b3dd5ffef5121d50
+  - "Dumpster" by Romain PERRONE, https://sketchfab.com/3d-models/none-23f0a1c5875b435fa2933e7ea8157fdf

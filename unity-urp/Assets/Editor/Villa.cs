@@ -141,7 +141,7 @@ public static partial class UrpStreet
 
         var guard = g.AddComponent<Guard>();
         guard.player = hero.GetComponent<Player>(); guard.route = route; guard.clips = clips; guard.torch = torch;
-        guard.legs = BakeGait(clips, new[] { 0, 1, 2 });
+        guard.legs = BakeGait(clips, new[] { 0, 1, 2 }, g.GetComponent<Animator>());
     }
 
     // Button pictures: sharp at any size, with see-through edges.

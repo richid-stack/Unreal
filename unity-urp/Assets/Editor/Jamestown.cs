@@ -445,7 +445,7 @@ public static partial class UrpStreet
         var captive = g.AddComponent<Captive>();
         captive.ropes = ties.gameObject;
         captive.clips = new[] { clips[4], clips[0], clips[1], clips[2] };
-        captive.legs = BakeGait(captive.clips, new[] { 2, 3 });
+        captive.legs = BakeGait(captive.clips, new[] { 2, 3 }, g.GetComponent<Animator>());
         return captive;
     }
 

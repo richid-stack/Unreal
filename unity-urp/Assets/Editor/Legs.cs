@@ -59,8 +59,28 @@ public static partial class UrpStreet
     }
 
     // Walking, running, crouching and the aiming steps; the other moves are left as they are.
-    static LegData[] BakeGait(AnimationClip[] clips, int[] which) =>
-        clips.Select((c, i) => which.Contains(i) ? BakeLegs(c) : new LegData()).ToArray();
+    static LegData[] BakeGait(AnimationClip[] clips, int[] which, Animator body)
+    {
+        // the body's own model, unposed, tells how high its ankles and toes sit when it stands
+        var rest = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GetAssetPath(body.avatar)));
+        rest.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+        var man = rest.GetComponent<Animator>();
+        float scale = body.transform.lossyScale.y / Mathf.Max(0.0001f, rest.transform.lossyScale.y);
+        float ankle = man.GetBoneTransform(HumanBodyBones.LeftFoot).position.y * scale;
+        var toes = man.GetBoneTransform(HumanBodyBones.LeftToes);
+        float toe = toes ? toes.position.y * scale : 0;
+        Object.DestroyImmediate(rest);
+        Debug.Log($"LEG rest: ankle {ankle:F3} toe {toe:F3}");
+        return clips.Select((c, i) =>
+        {
+            if (!which.Contains(i)) return new LegData();
+            var data = BakeLegs(c);
+            data.ankle = ankle; data.toe = toe;
+            var from = AssetDatabase.GetAssetPath(c);
+            data.plant = !from.Contains("cmu_run") && !from.Contains("Running") && !from.Contains("Fast_Run");
+            return data;
+        }).ToArray();
+    }
 
     // Numbers for how the legs move, on the actor the motion was captured from and on the soldier.
     static void LegReport()

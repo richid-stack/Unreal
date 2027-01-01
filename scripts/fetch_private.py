@@ -26,7 +26,15 @@ PACKS = [
         ("13-8kv-power-pole.glb", "pole", None),
         ("generator-lp.glb", "generator", None),
         ("realistic-palm-tree-4-free.glb", "palm", None),
-        ("realistic-tree-2-free.glb", "tree", None)]),
+        ("realistic-tree-2-free.glb", "tree", None),
+        ("realistic-palm-tree-free.glb", "palm2", None),
+        ("elephant-ear-bush.glb", "bush", None),
+        ("classic-shipping-container-free-gameready.glb", "container2", None),
+        ("mosquee-al-qods.glb", "mosque", None)]),
+    ("assets-environments", "sketchfab-streetprops.part-001.zip", [
+        ("outdated-soviet-bus-stop.glb", "busstop", None),
+        ("streetlamp-2048px.glb", "lamppole", None),
+        ("dumpster.glb", "dumpster", None)]),
     ("assets-audio", "freesound-combat-extra.part-001.zip", [("609587_grenade-explosion-sfx-medium-sized-meaty-realistic.ogg", "boom", None)]),
 ]
 
