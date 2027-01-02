@@ -103,7 +103,7 @@ public static partial class UrpStreet
         return data;
     }
 
-    static void AddGuard(GameObject hero, string model, Vector3[] route, AnimationClip[] clips)
+    static GameObject AddGuard(GameObject hero, string model, Vector3[] route, AnimationClip[] clips, bool withTorch = true)
     {
         string dir = System.IO.Path.GetDirectoryName(model);
         var g = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(model));
@@ -120,6 +120,11 @@ public static partial class UrpStreet
                 if (!m)
                 {
                     m = Lit("guard_" + key, Color.white, 0, 0.25f, Tex(dir + "/" + key + "_color.tga"), Tex(dir + "/" + key + "_normal.tga", true));
+                    if (key.Contains("opacity"))   // hair and lashes: cut out of their cards
+                    {
+                        m.SetFloat("_Smoothness", 0.12f); m.SetFloat("_AlphaClip", 1); m.SetFloat("_Cutoff", 0.4f); m.SetFloat("_Cull", 0);
+                        m.EnableKeyword("_ALPHATEST_ON"); m.renderQueue = 2450;
+                    }
                     Debug.Log("SHOT guard material " + key + " colour=" + System.IO.File.Exists(dir + "/" + key + "_color.tga"));
                 }
                 mats[i] = m;
@@ -132,16 +137,21 @@ public static partial class UrpStreet
         var solid = g.AddComponent<CapsuleCollider>();
         solid.radius = 0.3f; solid.height = 1.8f; solid.center = Vector3.up * 0.9f;
 
-        var torch = new GameObject("torch").AddComponent<Light>();
+        Light torch = null;
+        if (withTorch)
+        {
+        torch = new GameObject("torch").AddComponent<Light>();
         torch.transform.SetParent(g.transform, false);
         torch.transform.localPosition = new Vector3(0.2f, 1.35f, 0.35f);
         torch.transform.localRotation = Quaternion.Euler(14, 0, 0);
         torch.type = LightType.Spot; torch.spotAngle = 50; torch.innerSpotAngle = 25; torch.range = 14; torch.intensity = 14;
         torch.color = new Color(0.92f, 0.95f, 1f); torch.shadows = LightShadows.Soft;
+        }
 
         var guard = g.AddComponent<Guard>();
         guard.player = hero.GetComponent<Player>(); guard.route = route; guard.clips = clips; guard.torch = torch;
         guard.legs = BakeGait(clips, new[] { 0, 1, 2 }, g.GetComponent<Animator>());
+        return g;
     }
 
     // Button pictures: sharp at any size, with see-through edges.

@@ -54,3 +54,15 @@ for part in ("body", "head", "equipment"):
     for t in (f"m171_{part}_color.tga", f"m171_{part}_normal.tga"):
         save(f"{base}/Textures/{t}", f"{OUT}/{guard}/{t}")
 print("person", guard)
+
+# The gang: men in ordinary clothes (Rocketbox, MIT), and the things they do while hanging about.
+for name, code in [("Male_Adult_02", "m003"), ("Male_Adult_05", "m009"), ("Male_Adult_07", "m013"),
+                   ("Male_Adult_10", "m024"), ("Male_Adult_14", "m012")]:
+    base = f"{RAW}/Avatars/Adults/{name}"
+    save(f"{base}/Export/{name}.fbx", f"{OUT}/{name}/{name}.fbx")
+    for part in ("body", "head", "opacity"):
+        for kind in ("color", "normal"):
+            save(f"{base}/Textures/{code}_{part}_{kind}.tga", f"{OUT}/{name}/{code}_{part}_{kind}.tga", part != "opacity")
+    print("person", name)
+for clip in ("gestic_talk_relaxed_01", "cell_phone_talk_01", "drink_idle", "idle_look_around_01", "idle_waiting_01"):
+    save(f"{RAW}/Animations/all_animations_max_motextr_static/m_{clip}.max.fbx", f"{OUT}/anim/m_{clip}.fbx")

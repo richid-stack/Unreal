@@ -4,6 +4,7 @@ using UnityEngine;
 public partial class Player
 {
     public Vector3 getaway;          // where the car waits
+    public bool warehouse;           // the gang's place: find their book, get back out
 
     int stage, wrong;
     float missionStart, doneAt;
@@ -19,15 +20,19 @@ public partial class Player
     public int Stage => stage;
     public bool Complete => stage == 4;
     public int Found { get { int n = 0; foreach (var c in clues) if (c.found) n++; return n; } }
-    public string Objective => harbour ? HarbourObjective : stage == 0 ? "GET OVER THE WALL"
+    public string Objective => harbour ? HarbourObjective : warehouse ? (stage == 1 ? "FIND THE GANG'S BOOK" : stage == 3 ? "GET OUT THE WAY YOU CAME" : "CASE CLOSED") : stage == 0 ? "GET OVER THE WALL"
         : stage == 1 ? $"SEARCH THE HOUSE FOR KOFI ASANTE   EVIDENCE {Found}/{clues.Length}"
         : stage == 2 ? "DECIDE WHERE HE IS" : stage == 3 ? Driving ? "DRIVE AWAY" : "GET BACK OUT TO YOUR CAR" : "CASE CLOSED";
     // While searching there is no arrow to the evidence: only to the house until you are in it.
-    public bool ShowGoal => harbour || stage != 1 || transform.position.z < 8.2f;
+    public bool ShowGoal => warehouse ? stage == 3 : harbour || stage != 1 || transform.position.z < 8.2f;
     public Vector3 Goal => harbour ? HarbourGoal : stage == 0 ? new Vector3(-6, 2.9f, -18) : stage == 1 ? new Vector3(2, 1.3f, 8.2f) : getaway + Vector3.up;
-    public string Result => harbour ? "Kofi Asante is alive and safe. The men who took him will answer for it." : wrong == 0 ? "He is alive, tied in the canoe ADOM at Jamestown. The tide will not wait." : "You know where he is, but the wrong call cost time he does not have.";
+    public string Result => warehouse ? "You have their book, and you know where he is." : harbour ? "Kofi Asante is alive and safe. The men who took him will answer for it." : wrong == 0 ? "He is alive, tied in the canoe ADOM at Jamestown. The tide will not wait." : "You know where he is, but the wrong call cost time he does not have.";
 
-    void MissionStart() => clues = FindObjectsByType<Clue>(FindObjectsSortMode.None);
+    void MissionStart()
+    {
+        clues = FindObjectsByType<Clue>(FindObjectsSortMode.None);
+        if (warehouse) stage = 1;
+    }
 
     void MissionUpdate()
     {
@@ -36,7 +41,11 @@ public partial class Player
         if (missionStart == 0) missionStart = Time.time;
         var p = transform.position;
         bool inside = p.z > -17.7f && Mathf.Abs(p.x) < 18;
-        if (stage == 0 && inside) Next(1);
+        if (warehouse)
+        {
+            if (stage == 3 && Flat(p - getaway) < 2) { Next(4); doneAt = Time.time; Frozen = true; }
+        }
+        else if (stage == 0 && inside) Next(1);
         else if (stage == 3 && Driving && Flat(p - getaway) > 14)   // in the car and away
         {
             Next(4);
@@ -89,6 +98,7 @@ public partial class Player
     {
         Reading = null;
         Pause(false);
+        if (warehouse) { if (stage == 1 && Found == clues.Length) Next(3); return; }
         if (stage == 1 && Found == clues.Length)
         {
             Next(2);

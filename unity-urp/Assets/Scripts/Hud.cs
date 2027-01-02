@@ -453,7 +453,7 @@ public partial class Player
         if (Complete)
         {
             Box(new Rect(0, 0, w, h), new Color(0, 0.05f, 0.03f, 0.7f));
-            Text(new Rect(0, h / 2 - u * 0.2f, w, u * 0.2f), harbour ? "CASE CLOSED" : "NOW TO JAMESTOWN", 0.12f, Color.white);
+            Text(new Rect(0, h / 2 - u * 0.2f, w, u * 0.2f), harbour || warehouse ? "CASE CLOSED" : "NOW TO JAMESTOWN", 0.12f, Color.white);
             int s = Mathf.RoundToInt(MissionTime);
             Text(new Rect(0, h / 2 + u * 0.06f, w, u * 0.08f), "TIME  " + s / 60 + ":" + (s % 60).ToString("00"), 0.055f, Amber);
             Text(new Rect(0, h / 2 + u * 0.17f, w, u * 0.06f), Result, 0.034f, Color.white);

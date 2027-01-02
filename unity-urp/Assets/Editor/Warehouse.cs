@@ -257,25 +257,113 @@ public static partial class UrpStreet
                     if ((z > 3.65f || x < -0.1f) && !Physics.CheckSphere(new Vector3(x, y, z), 0.08f)) probes.Add(new Vector3(x, y, z));
         new GameObject("light probes").AddComponent<LightProbeGroup>().probePositions = probes.ToArray();
 
+        // The walls have open gates: nobody walks out into the night.
+        Barrier(new Vector3(-15.4f, 2, 1.2f), new Vector3(0.4f, 4, 33.4f));
+        Barrier(new Vector3(-7.6f, 2, -15.55f), new Vector3(15.6f, 4, 0.4f));
+        Barrier(new Vector3(0.1f, 2, -5.9f), new Vector3(0.4f, 4, 19));
+        Barrier(new Vector3(7.1f, 2, 3.5f), new Vector3(14.2f, 4, 0.4f));
+        Barrier(new Vector3(14.2f, 2, 10.7f), new Vector3(0.4f, 4, 14.4f));
+        Barrier(new Vector3(-0.6f, 2, 17.85f), new Vector3(29.6f, 4, 0.4f));
+
+        // The gang's book lies on a table by the far wall.
+        Props("table", new Vector3(1.5f, 0.02f, 15.4f), 0);
+        Physics.SyncTransforms();
+        float top = Physics.Raycast(new Vector3(1.5f, 2, 15.4f), Vector3.down, out var under, 3) ? under.point.y : 0.8f;
+        var cover = Lit("ledger", new Color(0.28f, 0.03f, 0.02f), 0, 0.35f);
+        var book = Box(new Vector3(1.5f, top + 0.025f, 15.4f), new Vector3(0.24f, 0.05f, 0.32f), cover);
+        var clue = book.AddComponent<Clue>();
+        clue.title = "THE GANG'S BOOK";
+        clue.text = "Names, sums, dates.\nThe last page: 'AUDITOR. Move him to the shore. Canoe ADOM. Before light.'";
+
+        // Where the five of them are when he comes in: two walking, three passing the night.
+        var spots = new (string who, string doing, float yaw, Vector3[] route)[]
+        {
+            ("Male_Adult_02", "gestic_talk_relaxed_01", 70, new[] { new Vector3(-6.6f, 0.03f, -0.6f) }),
+            ("Male_Adult_05", "drink_idle", 250, new[] { new Vector3(-5.4f, 0.03f, -0.2f) }),
+            ("Male_Adult_07", "cell_phone_talk_01", 200, new[] { new Vector3(3.2f, 0.03f, 12.5f) }),
+            ("Male_Adult_10", "idle_look_around_01", 90, new[] { new Vector3(-8, 0.03f, 8), new Vector3(-2, 0.03f, 13), new Vector3(8, 0.03f, 11), new Vector3(-2, 0.03f, 7) }),
+            ("Male_Adult_14", "idle_waiting_01", 180, new[] { new Vector3(-7, 0.03f, -7.5f), new Vector3(-2.5f, 0.03f, -8.5f), new Vector3(-2, 0.03f, 1), new Vector3(-9, 0.03f, 4) }),
+        };
+        var round = spots[3].route.Concat(spots[4].route).ToArray();
+        var nav = BakeFloor(round, "whfloor_nav");
+
         EditorSceneManager.SaveScene(scene, "Assets/PH/warehouse.unity");
+        bool draft = EditorUserBuildSettings.activeBuildTarget == BuildTarget.WebGL;   // the browser copy is only for play testing
         Lightmapping.lightingSettings = new LightingSettings
         {
             lightmapper = LightingSettings.Lightmapper.ProgressiveCPU,
             bakedGI = true, realtimeGI = false,
             mixedBakeMode = MixedLightingMode.IndirectOnly,
-            lightmapResolution = 16, lightmapMaxSize = 2048, ao = true, aoMaxDistance = 1.2f,
-            directSampleCount = 32, indirectSampleCount = 192, environmentSampleCount = 64, maxBounces = 3
+            lightmapResolution = draft ? 5 : 16, lightmapMaxSize = draft ? 1024 : 2048, ao = true, aoMaxDistance = 1.2f,
+            directSampleCount = draft ? 12 : 32, indirectSampleCount = draft ? 64 : 192, environmentSampleCount = 64, maxBounces = 3
         };
         Debug.Log("SHOT bake ok=" + Lightmapping.Bake() + " maps=" + LightmapSettings.lightmaps.Length);
 
+        // The people go in after the light is baked: they move, so they take theirs from the probes.
+        new GameObject("Floor map").AddComponent<NavData>().data = nav;
+        var clips = PlayerClips();
+        Humanoid(Hero_);
+        var start = new Vector3(-12.3f, 0.05f, -13);
+        var hero = AddPlayer(cam, clips, start);
+        hero.transform.rotation = Quaternion.Euler(0, 25, 0);
+        var player = hero.GetComponent<Player>();
+        player.warehouse = true;
+        player.getaway = new Vector3(-12.6f, 0, -14);
+        var moves = Equip(player, clips);
+        var posed = new System.Collections.Generic.List<(GameObject who, AnimationClip clip)> { (hero, clips[0]) };
+        foreach (var s in spots)
+        {
+            var model = "Assets/PH/people/" + s.who + "/" + s.who + ".fbx";
+            Humanoid(model);
+            var mine = moves.ToArray();
+            mine[0] = Idle("m_" + s.doing) ?? moves[0];
+            var man = AddGuard(hero, model, s.route, mine, false);
+            man.transform.rotation = Quaternion.Euler(0, s.yaw, 0);
+            posed.Add((man, mine[0]));
+        }
+        EditorSceneManager.SaveScene(scene, "Assets/PH/warehouse.unity");
+        if (draft) { Publish(scene, "Assets/PH/warehouse.unity", "Warehouse"); return; }
+
+        // Still pictures: stand everyone mid-move.
+        AnimationMode.StartAnimationMode();
+        var graphs = new System.Collections.Generic.List<UnityEngine.Playables.PlayableGraph>();
+        foreach (var (who, clip) in posed)
+        {
+            var graph = UnityEngine.Playables.PlayableGraph.Create();
+            var play = UnityEngine.Animations.AnimationClipPlayable.Create(graph, clip);
+            UnityEngine.Animations.AnimationPlayableOutput.Create(graph, "o", who.GetComponent<Animator>()).SetSourcePlayable(play);
+            AnimationMode.BeginSampling();
+            AnimationMode.SamplePlayableGraph(graph, 0, clip.length * 0.35f);
+            AnimationMode.EndSampling();
+            graphs.Add(graph);
+        }
         void Shot(string name, Vector3 from, Vector3 look, float fov)
         {
             cam.transform.position = from; cam.transform.LookAt(look); cam.fieldOfView = fov;
             Snap(cam, name, 4);
         }
-        Shot("wh_entry", new Vector3(-12.5f, 2f, -14), new Vector3(-5, 1.4f, 2), 62);
-        Shot("wh_hide", new Vector3(-2.2f, 1.6f, -8.5f), new Vector3(-9, 1.2f, 2), 55);
+        Shot("wh_start", new Vector3(-13.2f, 1.9f, -15), new Vector3(-9, 1.2f, -5), 58);
+        Shot("wh_gang", new Vector3(-9.5f, 1.6f, -3.5f), new Vector3(-5.5f, 1.1f, 0), 50);
         Shot("wh_hall", new Vector3(12.5f, 2.2f, 5), new Vector3(-6, 1.4f, 13), 65);
         Shot("wh_high", new Vector3(-1.2f, 4.4f, -14), new Vector3(-9, 0.5f, 4), 65);
+        AnimationMode.StopAnimationMode();
+        foreach (var g in graphs) g.Destroy();
+    }
+
+    // One of the Rocketbox "doing something" clips, made to loop.
+    static AnimationClip Idle(string name)
+    {
+        var path = "Assets/PH/people/anim/" + name + ".fbx";
+        var mi = AssetImporter.GetAtPath(path) as ModelImporter;
+        if (mi == null) { Debug.Log("SHOT missing idle " + name); return null; }
+        mi.animationType = ModelImporterAnimationType.Human;
+        mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+        var takes = mi.defaultClipAnimations;
+        foreach (var t in takes) { t.loopTime = true; t.lockRootRotation = t.lockRootHeightY = t.lockRootPositionXZ = true; t.keepOriginalOrientation = t.keepOriginalPositionY = true; }
+        mi.clipAnimations = takes;
+        mi.SaveAndReimport();
+        var clip = AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__"));
+        Debug.Log("SHOT idle " + name + " " + (clip ? clip.humanMotion + " " + clip.length : "none"));
+        return clip;
     }
 }

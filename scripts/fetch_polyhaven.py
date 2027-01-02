@@ -123,7 +123,7 @@ if URP:   # the night villa
             print("skip model", role, a, err)
 
 if URP:   # the warehouse
-    for role, wanted, words in [("whfloor", ["concrete_floor_worn_001", "cracked_concrete", "concrete_floor_02"], ["concrete", "floor"]),
+    for role, wanted, words in [("whfloor", ["concrete_floor_damaged_01", "cracked_concrete_floor", "concrete_floor_02", "concrete_floor_worn_001"], ["concrete", "floor"]),
                                 ("whwood", ["rough_wood", "weathered_planks", "wood_planks_dirt"], ["wood"])]:
         a = pick(tex, wanted, words)
         if not a:
