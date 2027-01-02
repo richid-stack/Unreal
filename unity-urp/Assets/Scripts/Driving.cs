@@ -123,7 +123,7 @@ public partial class Player
         var car = Driving.transform;
         var right = car.right;
         float hold = seat == Seat.AtWheel ? 1 : seat == Seat.GettingIn ? Window(0.45f, 0.85f, MoveTime(EnterMove)) : 1 - Window(0.1f, 0.55f, MoveTime(ExitMove));
-        transform.position += (car.TransformPoint(-0.37f, 0.52f, -0.08f) - Bone(HumanBodyBones.Hips).position) * hold;
+        transform.position += (car.TransformPoint(-0.37f, 0.41f, -0.08f) - Bone(HumanBodyBones.Hips).position) * hold;
 
         if (seat == Seat.AtWheel)
         {
