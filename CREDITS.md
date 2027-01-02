@@ -31,3 +31,4 @@
   - "Dumpster" by Romain PERRONE, https://sketchfab.com/3d-models/none-23f0a1c5875b435fa2933e7ea8157fdf
 
 - Car moves ("Driving", "Entering Car", "Exiting Car"): Mixamo (Adobe), fetched at build time from github.com/kirbycope/godot-3d-player-controller-addon. Re-download with your own free Adobe account before any release.
+- "Abandoned Warehouse" by Arsen Ismailov (https://sketchfab.com/3d-models/none-698a34300af34095ac6593f348585daa), CC BY 4.0.

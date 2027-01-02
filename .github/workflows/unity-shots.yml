@@ -1,0 +1,51 @@
+name: Unity scene screenshots
+
+# Bakes one scene with the app's settings and puts pictures of it on the "shots" branch.
+on:
+  workflow_dispatch:
+    inputs:
+      method:
+        default: UrpStreet.RenderWarehouse
+permissions:
+  contents: write
+concurrency:
+  group: unity-license
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+      UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift
+          sudo docker image prune -af >/dev/null
+      - uses: actions/checkout@v4
+      - name: Fetch CC0 and MIT assets
+        run: |
+          python3 -I scripts/fetch_polyhaven.py unity-urp/Assets/PH
+          python3 -I scripts/fetch_people.py unity-urp/Assets/PH/people
+      - name: Fetch private assets
+        env:
+          ASSETS_TOKEN: ${{ secrets.ASSETS_TOKEN }}
+        run: |
+          command -v ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
+          python3 -I scripts/fetch_private.py unity-urp/Assets/Private
+      - name: Render
+        run: |
+          mkdir -p out
+          TAG=$(curl -fsS "https://hub.docker.com/v2/repositories/unityci/editor/tags?page_size=100&name=ubuntu-6000.7" | jq -r '.results[].name' | grep -E '^ubuntu-6000\.7\.[0-9]+f[0-9]+-android-[0-9]+$' | sort -V | tail -1)
+          [ -n "$TAG" ] || { echo "no 6.7 android image"; exit 1; }
+          docker run --rm --shm-size=4g -e PROJECT=unity-urp -e TARGET=Android -e SETUP=UrpStreet.Setup -e METHOD=${{ inputs.method }} \
+            -e UNITY_EMAIL -e UNITY_PASSWORD -v "$PWD:/work" -v "$PWD/out:/out" "unityci/editor:$TAG" bash /work/scripts/unity_render.sh
+          ls out/*.png
+      - name: Publish the pictures
+        run: |
+          mkdir site && cp out/*.png site/
+          cd site
+          git init -q -b shots
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git add -A; git commit -q -m "Screenshots ${{ github.run_id }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" shots

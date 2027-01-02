@@ -37,6 +37,7 @@ PACKS = [
         ("dumpster.glb", "dumpster", None)]),
     ("assets-buildings", "sketchfab-stealth-places.part-001.zip", [
         ("/house.glb", "redhouse", None),
+        ("abandoned-warehouse.glb", "warehouse", None),
         ("old-house-wooden-enterable-rusty.glb", "oldhouse", None)]),
     ("assets-buildings", "sketchfab-buildings.part-001.zip", [
         ("low-poly-old-american-brick-building-with-shop.glb", "brickshop", None)]),

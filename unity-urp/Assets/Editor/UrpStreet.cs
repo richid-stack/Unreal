@@ -28,6 +28,7 @@ public static partial class UrpStreet
             bool prop = path.StartsWith("Assets/PH/models/") || path.StartsWith("Assets/PH/mask_")
                 || (path.StartsWith("Assets/Private/") && (path.Contains("_color.") || path.Contains("_normal.")));
             imp.maxTextureSize = prop ? (Web ? 512 : 1024) : Web ? 1024 : 2048;
+            if (path.Contains("warehouse_")) imp.maxTextureSize = 2048;   // the walls and floor fill the screen
             if (Web && path.Contains("corolla_")) imp.maxTextureSize = 256;   // the download is near its limit
             if (Web && !Android) imp.textureCompression = TextureImporterCompression.CompressedLQ;
             imp.anisoLevel = 8;

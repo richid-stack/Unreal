@@ -121,3 +121,36 @@ if URP:   # the night villa
             print("model", role, "=", a)
         except KeyError as err:
             print("skip model", role, a, err)
+
+if URP:   # the warehouse
+    for role, wanted, words in [("whfloor", ["concrete_floor_worn_001", "cracked_concrete", "concrete_floor_02"], ["concrete", "floor"]),
+                                ("whwood", ["rough_wood", "weathered_planks", "wood_planks_dirt"], ["wood"])]:
+        a = pick(tex, wanted, words)
+        if not a:
+            print("no texture for", role); continue
+        f = json.loads(get(f"{API}/files/{a}"))
+        for key, short in [("Diffuse", "diff"), ("nor_gl", "nor"), ("Rough", "rough"), ("AO", "ao")]:
+            if key in f:
+                save(f[key]["2k"]["jpg"]["url"], f"{OUT}/tex/{role}_{short}.jpg")
+        print("texture", role, "=", a)
+    for role, wanted, words in [
+        ("drum", ["Barrel_01"], ["barrel"]), ("drum2", ["barrel_03", "Barrel_02"], ["metal", "barrel"]),
+        ("cardboard", ["cardboard_box_01"], ["cardboard"]), ("woodcrate", ["wooden_crate_02", "wooden_crate_01"], ["crate"]),
+        ("rack", ["steel_frame_shelves_01"], ["shelves"]), ("tyre", ["old_tyre"], ["tyre"]),
+        ("toolchest", ["metal_tool_chest", "tool_chest"], ["tool"]), ("jerrycan", ["metal_jerrycan", "Jerrycan_01"], ["jerrycan"]),
+        ("stool", ["metal_stool_01", "metal_stool_02"], ["stool"]), ("table", ["WoodenTable_02"], ["table"]),
+        ("ladder", ["wooden_ladder", "ladder"], ["ladder"]), ("extinguisher", ["korean_fire_extinguisher_01"], ["extinguisher"]),
+        ("debris", ["concrete_rubble", "rubble"], ["rubble"]),
+    ]:
+        a = pick(mod, wanted, words)
+        if not a:
+            print("no model for", role); continue
+        f = json.loads(get(f"{API}/files/{a}"))
+        try:
+            e = f["fbx"]["1k"]["fbx"]
+            save(e["url"], f"{OUT}/models/{role}/{role}.fbx")
+            for rel, inc in e.get("include", {}).items():
+                save(inc["url"], f"{OUT}/models/{role}/{rel}")
+            print("model", role, "=", a)
+        except KeyError as err:
+            print("skip model", role, a, err)
