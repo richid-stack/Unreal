@@ -40,7 +40,7 @@ PACKS = [
         ("old-house-wooden-enterable-rusty.glb", "oldhouse", None)]),
     ("assets-buildings", "sketchfab-buildings.part-001.zip", [
         ("low-poly-old-american-brick-building-with-shop.glb", "brickshop", None)]),
-    ("assets-vehicles", "sketchfab-vehicles.part-001.zip", [
+    ("assets-vehicles", "sketchfab-vehicles.part-002.zip", [
         ("2014-toyota-corolla-e180-eu-with-interior.glb", "corolla", None)]),
     ("assets-audio", "freesound-combat-extra.part-001.zip", [("609587_grenade-explosion-sfx-medium-sized-meaty-realistic.ogg", "boom", None)]),
 ]
