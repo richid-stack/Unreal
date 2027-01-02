@@ -351,7 +351,29 @@ public static partial class UrpStreet
     }
 
     static AnimationClip[] PlayerClips() =>
-        Moves.Select(Loop).Concat(ClimbClips()).Concat(PrivateClips()).Concat(CoverClips()).Concat(ThrowClips()).Concat(WaterMoves.Select(Loop)).Concat(AimMoves.Select(Loop)).ToArray();
+        Moves.Select(Loop).Concat(ClimbClips()).Concat(PrivateClips()).Concat(CoverClips()).Concat(ThrowClips()).Concat(WaterMoves.Select(Loop)).Concat(CarClips()).Concat(AimMoves.Select(Loop)).ToArray();
+
+    // At the wheel, getting in and getting out, with the travel left in the pose.
+    static AnimationClip[] CarClips() => new[] { "car_drive", "car_enter", "car_exit" }.Select(name =>
+    {
+        var file = "Assets/Private/" + name + ".fbx";
+        Humanoid(file);
+        var mi = (ModelImporter)AssetImporter.GetAtPath(file);
+        var takes = mi.defaultClipAnimations;
+        foreach (var t in takes)
+        {
+            t.loopTime = name == "car_drive";
+            t.lockRootRotation = t.keepOriginalOrientation = true;
+            t.lockRootHeightY = true; t.keepOriginalPositionY = false; t.heightFromFeet = true;
+            t.lockRootPositionXZ = true; t.keepOriginalPositionXZ = false;
+        }
+        mi.clipAnimations = takes;
+        mi.SaveAndReimport();
+        var c = AssetDatabase.LoadAllAssetsAtPath(file).OfType<AnimationClip>().FirstOrDefault(x => !x.name.StartsWith("__"));
+        Debug.Log("SHOT clip " + name + " found=" + (c != null) + (c ? " human=" + c.humanMotion + " length=" + c.length : ""));
+        if (!c || !c.humanMotion) throw new Exception("move not usable: " + name);
+        return c;
+    }).ToArray();
 
     // One-off moves for climbing and jumping, in the order Player expects after the walking clips.
     static AnimationClip[] ClimbClips()
@@ -575,6 +597,15 @@ public static partial class UrpStreet
             foreach (var r in mine) r.transform.SetParent(pivot, true);
             car.wheels[i] = pivot;
         }
+        var panel = parts.Where(r => r.name.StartsWith("door")).ToArray();
+        if (panel.Length > 0)
+        {
+            var hinge = new GameObject("door hinge").transform;
+            hinge.SetParent(root, false); hinge.position = new Vector3(-0.86f, 0.7f, 0.85f);
+            foreach (var r in panel) r.transform.SetParent(hinge, true);
+            car.door = hinge;
+        }
+        Debug.Log("SHOT saloon door parts " + panel.Length);
         var body = root.gameObject.AddComponent<BoxCollider>();
         body.center = new Vector3(0, 0.75f, 0); body.size = new Vector3(1.8f, 1.2f, 4.3f);
         var lamp = new GameObject("headlamps").AddComponent<Light>();

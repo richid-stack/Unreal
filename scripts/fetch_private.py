@@ -3,7 +3,7 @@ The files go to a git-ignored folder: they may be built into the game but never 
 import io, json, os, subprocess, sys, tempfile, zipfile
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))   # -I leaves the script folder out
-from glb2obj import convert
+from glb2obj import convert, corolla
 import sounds
 
 REPO = "richid-stack/Game-Asset"
@@ -46,6 +46,10 @@ PACKS = [
 ]
 
 
+# Mixamo's car moves, from a public copy pinned to one commit. Built into the game, never committed.
+CAR_MOVES = "https://raw.githubusercontent.com/kirbycope/godot-3d-player-controller-addon/88cf708c9aac596f815b43ac2f9d8a8f3fd2d966/addons/3d_player_controller/assets/mixamo/animations/source/"
+
+
 def get(url, accept, to=None):
     # curl does not pass the token on when GitHub redirects to its file store.
     auth = 'header = "Authorization: Bearer %s"\n' % os.environ["ASSETS_TOKEN"]
@@ -71,6 +75,8 @@ def main(out):
                 left.discard(name)
     if left:
         sys.exit("missing moves: " + ", ".join(sorted(left)))
+    for file, name in (("Driving", "car_drive"), ("Entering%20Car", "car_enter"), ("Exiting%20Car", "car_exit")):
+        subprocess.run(["curl", "-fsSL", "--retry", "3", "-o", os.path.join(out, name + ".fbx"), CAR_MOVES + file + ".fbx"], check=True)
     for tag, pack, wanted in PACKS:
         rel = json.loads(get(f"https://api.github.com/repos/{REPO}/releases/tags/{tag}", "application/vnd.github+json"))
         aid = {a["name"]: a["id"] for a in rel["assets"]}[pack]
@@ -87,7 +93,7 @@ def main(out):
                     continue
                 folder = found[0].rsplit("/", 1)[0] + "/"
                 print(name, "points:", convert(z.read(found[0]), out, name, only, lambda uri: z.read(folder + uri),
-                                               "corolla_e180_wheels" if name == "corolla" else None))
+                                               corolla if name == "corolla" else None))
     with tempfile.TemporaryDirectory() as tmp:
         rel = json.loads(get(f"https://api.github.com/repos/{REPO}/releases/tags/assets-audio", "application/vnd.github+json"))
         ids = {a["name"]: a["id"] for a in rel["assets"]}

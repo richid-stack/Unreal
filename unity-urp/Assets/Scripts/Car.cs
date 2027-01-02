@@ -11,11 +11,15 @@ public class Car : MonoBehaviour
 
     public Transform[] wheels;   // front left, front right, rear left, rear right
     public Light lamp;
+    public Transform door;       // hinged at its front edge
 
     const float Top = 13, Back = 4, Base = 2.7f, Radius = 0.31f;
     public float Speed { get; private set; }
     public float Steer { get; private set; }
     float roll, bumpAt = -9;
+
+    // 0 shut, 1 wide open.
+    public void Open(float amount) { if (door) door.localRotation = Quaternion.Euler(0, 65 * amount, 0); }
 
     public Vector3 Door => transform.position - transform.right * 1.5f;
 

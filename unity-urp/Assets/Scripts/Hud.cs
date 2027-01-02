@@ -89,7 +89,7 @@ public partial class Player
         if (Frozen) return;
         if (Driving)
         {
-            Add(Act.Leave, 0.16f, 0.42f, 0.11f, "leave", "GET OUT");
+            if (AtWheel) Add(Act.Leave, 0.16f, 0.42f, 0.11f, "leave", "GET OUT");
             return;
         }
         if (carNear) Add(Act.Drive, 0.41f, 0.70f, 0.11f, "climb", "DRIVE", true);

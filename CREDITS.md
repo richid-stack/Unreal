@@ -29,3 +29,5 @@
   - "Outdated Soviet Bus Stop" by Ottto3d, https://sketchfab.com/3d-models/none-1cc322c7d98f4f7794a326fa65809fb8
   - "Streetlamp - 2048px²" by Mark Peters, https://sketchfab.com/3d-models/none-48a5128399554f42b3dd5ffef5121d50
   - "Dumpster" by Romain PERRONE, https://sketchfab.com/3d-models/none-23f0a1c5875b435fa2933e7ea8157fdf
+
+- Car moves ("Driving", "Entering Car", "Exiting Car"): Mixamo (Adobe), fetched at build time from github.com/kirbycope/godot-3d-player-controller-addon. Re-download with your own free Adobe account before any release.

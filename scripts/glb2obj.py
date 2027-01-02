@@ -35,9 +35,16 @@ def load(data, fetch):
     return js, [blob]
 
 
-def convert(data, out, name, only=None, fetch=None, wheels=None):
+def corolla(path, x, y, z):   # +x is the car's left and +z its front in glTF
+    if "corolla_e180_wheels" in path:
+        return "wheel_" + ("F" if z > 0 else "R") + ("L" if x > 0 else "R")
+    door = any(n in path for n in ("e180_body", "e180_windows", "e180_interior1"))
+    return "door" if door and x > 0.68 and -0.22 < z < 0.86 and 0.23 < y < 1.36 else "body"
+
+
+def convert(data, out, name, only=None, fetch=None, split=None):
     """Writes name.obj, name.mtl, name.txt (one material a line) and textures. 'only' keeps meshes so named.
-    'wheels' names a node holding all four wheels: its triangles are written as four separate objects."""
+    'split(nodes, x, y, z)' names the object each triangle goes to, by its node path and centre (a car's wheels, its door)."""
     js, buffers = load(data, fetch)
 
     def view(i):
@@ -55,9 +62,9 @@ def convert(data, out, name, only=None, fetch=None, wheels=None):
 
     lines, count, used = ["mtllib %s.mtl" % name], [0], []
 
-    def walk(i, parent, wheel=False):
+    def walk(i, parent, path=""):
         node = js["nodes"][i]
-        wheel = wheel or bool(wheels) and wheels in node.get("name", "")
+        path = path + "/" + node.get("name", "")
         m = mul(parent, local(node))
         if "mesh" in node and (not only or only in js["meshes"][node["mesh"]].get("name", "")):
             for p in js["meshes"][node["mesh"]]["primitives"]:
@@ -81,19 +88,18 @@ def convert(data, out, name, only=None, fetch=None, wheels=None):
                 groups = {}
                 for k in range(0, len(idx), 3):
                     corner = "body"
-                    if wheel:   # +x is the car's left and +z its front in glTF
-                        x = sum(m[0] * v[j][0] + m[4] * v[j][1] + m[8] * v[j][2] + m[12] for j in idx[k:k + 3])
-                        z = sum(m[2] * v[j][0] + m[6] * v[j][1] + m[10] * v[j][2] + m[14] for j in idx[k:k + 3])
-                        corner = "wheel_" + ("F" if z > 0 else "R") + ("L" if x > 0 else "R")
+                    if split:
+                        c = [sum(m[r] * v[j][0] + m[4 + r] * v[j][1] + m[8 + r] * v[j][2] + m[12 + r] for j in idx[k:k + 3]) / 3 for r in range(3)]
+                        corner = split(path, *c)
                     groups.setdefault(corner, []).append("f " + " ".join("%d/%d/%d" % ((j + 1 + count[0],) * 3) for j in idx[k:k + 3]))
                 for corner, faces in groups.items():
-                    if wheels:
+                    if split:
                         lines.append("g " + corner)
                         lines.append("usemtl m%d" % mat)
                     lines.extend(faces)
                 count[0] += len(v)
         for c in node.get("children", []):
-            walk(c, m, wheel)
+            walk(c, m, path)
 
     for root in js["scenes"][js.get("scene", 0)]["nodes"]:
         walk(root, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])
