@@ -43,9 +43,10 @@ jobs:
           ls out/*.png
       - name: Publish the pictures
         run: |
-          mkdir site && cp out/*.png site/
+          URL="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
+          git clone -q --depth 1 -b shots "$URL" site 2>/dev/null || { git init -q -b shots site; }
+          cp out/*.png site/
           cd site
-          git init -q -b shots
           git config user.name bot; git config user.email bot@users.noreply.github.com
           git add -A; git commit -q -m "Screenshots ${{ github.run_id }}"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" shots
+          git push -q "$URL" shots

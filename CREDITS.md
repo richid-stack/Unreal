@@ -32,3 +32,5 @@
 
 - Car moves ("Driving", "Entering Car", "Exiting Car"): Mixamo (Adobe), fetched at build time from github.com/kirbycope/godot-3d-player-controller-addon. Re-download with your own free Adobe account before any release.
 - "Abandoned Warehouse" by Arsen Ismailov (https://sketchfab.com/3d-models/none-698a34300af34095ac6593f348585daa), CC BY 4.0.
+
+Menu font: Bebas Neue by Ryoichi Tsunekawa (SIL Open Font License). Heroes and the gang: Microsoft Rocketbox avatars (MIT). Music: the owner's own tracks (kept in the private library).

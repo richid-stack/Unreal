@@ -66,3 +66,12 @@ for name, code in [("Male_Adult_02", "m003"), ("Male_Adult_05", "m009"), ("Male_
     print("person", name)
 for clip in ("gestic_talk_relaxed_01", "cell_phone_talk_01", "drink_idle", "idle_look_around_01", "idle_waiting_01"):
     save(f"{RAW}/Animations/all_animations_max_motextr_static/m_{clip}.max.fbx", f"{OUT}/anim/m_{clip}.fbx")
+
+# The other heroes the front screen offers.
+for name, code in [("Military_Female_01", "sf003"), ("Military_Male_03", "sm004"), ("Military_Female_02", "sf004")]:
+    base = f"{RAW}/Avatars/Professions/{name}"
+    save(f"{base}/Export/{name}.fbx", f"{OUT}/{name}/{name}.fbx")
+    for part in ("body", "head", "equipment", "helmet", "pistol"):
+        for kind, suffix in (("color", "color_acu"), ("color", "color"), ("normal", "normal")):
+            save(f"{base}/Textures/{code}_{part}_{suffix}.tga", f"{OUT}/{name}/{code}_{part}_{suffix}.tga", False)
+    print("person", name)

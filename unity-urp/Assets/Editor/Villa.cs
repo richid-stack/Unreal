@@ -463,6 +463,7 @@ public static partial class UrpStreet
             var player = hero.GetComponent<Player>();
             player.pool = new Vector4(-10, -2, -6, 6);
             var moves = Equip(player, clips);
+        Wardrobe(hero);
             AddGuard(hero, guardModel, route, moves);
             // A second man walks the front yard inside the wall.
             AddGuard(hero, guardModel, new[] { new Vector3(14, 0, -13), new Vector3(3, 0, -15.5f), new Vector3(-13, 0, -15), new Vector3(2.5f, 0, -13) }, moves);

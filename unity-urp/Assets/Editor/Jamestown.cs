@@ -744,6 +744,7 @@ public static partial class UrpStreet
         Humanoid(guardModel);
         new GameObject("Floor map").AddComponent<NavData>().data = nav;
         var hero = AddPlayer(cam, clips, new Vector3(1, 0.08f, -29));
+        Wardrobe(hero);
         var player = hero.GetComponent<Player>();
         var moves = Equip(player, clips);
         player.harbour = true;

@@ -666,9 +666,8 @@ public static partial class UrpStreet
 
     const string Hero_ = "Assets/PH/people/Military_Male_01/Military_Male_01.fbx";
 
-    static GameObject Hero(Vector3 feet)
+    static GameObject Hero(Vector3 feet, string name = "Military_Male_01")
     {
-        const string name = "Military_Male_01";
         string dir = "Assets/PH/people/" + name, model = dir + "/" + name + ".fbx";
         var g = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(model));
         g.name = "Player";

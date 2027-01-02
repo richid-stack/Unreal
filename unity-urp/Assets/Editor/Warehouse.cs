@@ -310,6 +310,7 @@ public static partial class UrpStreet
         player.warehouse = true;
         player.getaway = new Vector3(-12.6f, 0, -14);
         var moves = Equip(player, clips);
+        Wardrobe(hero);
         var posed = new System.Collections.Generic.List<(GameObject who, AnimationClip clip)> { (hero, clips[0]) };
         foreach (var s in spots)
         {

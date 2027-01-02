@@ -44,6 +44,7 @@ public partial class Player
         if (warehouse)
         {
             if (stage == 3 && Flat(p - getaway) < 2) { Next(4); doneAt = Time.time; Frozen = true; }
+            else if (stage == 4 && Time.time > doneAt + 10) UnityEngine.SceneManagement.SceneManager.LoadScene(0);
         }
         else if (stage == 0 && inside) Next(1);
         else if (stage == 3 && Driving && Flat(p - getaway) > 14)   // in the car and away

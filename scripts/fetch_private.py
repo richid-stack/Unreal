@@ -95,6 +95,10 @@ def main(out):
                 folder = found[0].rsplit("/", 1)[0] + "/"
                 print(name, "points:", convert(z.read(found[0]), out, name, only, lambda uri: z.read(folder + uri),
                                                corolla if name == "corolla" else None))
+    os.makedirs(os.path.join(out, "Resources", "music"), exist_ok=True)   # the owner's own tracks
+    for track in ("main", "sneak", "fight", "drive", "escape"):
+        get(f"https://api.github.com/repos/{REPO}/contents/music/{track}.mp3", "application/vnd.github.raw+json",
+            os.path.join(out, "Resources", "music", track + ".mp3"))
     with tempfile.TemporaryDirectory() as tmp:
         rel = json.loads(get(f"https://api.github.com/repos/{REPO}/releases/tags/assets-audio", "application/vnd.github+json"))
         ids = {a["name"]: a["id"] for a in rel["assets"]}

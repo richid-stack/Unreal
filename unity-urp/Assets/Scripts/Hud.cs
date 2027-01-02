@@ -9,7 +9,7 @@ public partial class Player
 {
     public static bool Paused;
 
-    enum Act { None, Fire, Aim, Crouch, Climb, Cover, Reload, Grenade, Drone, Mark, Up, Down, Pause, Resume, Restart, Less, More, Upright, Examine, Close, Port, Canoe, House, Drive, Leave }
+    enum Act { None, Fire, Aim, Crouch, Climb, Cover, Reload, Grenade, Drone, Mark, Up, Down, Pause, Resume, Restart, Less, More, Upright, Examine, Close, Port, Canoe, House, Drive, Leave, Home }
     struct Button { public Act act; public Vector2 at; public float radius; public string icon, label; public bool lit; }
 
     readonly List<Button> buttons = new List<Button>();
@@ -81,6 +81,7 @@ public partial class Player
         {
             Menu(Act.Resume, -0.3f, 0.05f, "RESUME");
             Menu(Act.Restart, 0.3f, 0.05f, "RESTART");
+            if (Application.CanStreamedLevelBeLoaded("menu")) Menu(Act.Home, 0, -0.34f, "MAIN MENU");
             Menu(Act.Less, -0.3f, -0.22f, "-");
             Menu(Act.More, 0.3f, -0.22f, "+");
             return;
@@ -154,6 +155,7 @@ public partial class Player
             case Act.Mark: DroneMark(); break;
             case Act.Pause: Pause(true); break;
             case Act.Resume: Pause(false); break;
+            case Act.Home: Pause(false); UnityEngine.SceneManagement.SceneManager.LoadScene("menu"); break;
             case Act.Restart: Pause(false); UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex); break;
             case Act.Less: Sensitivity(-0.2f); break;
             case Act.More: Sensitivity(0.2f); break;
