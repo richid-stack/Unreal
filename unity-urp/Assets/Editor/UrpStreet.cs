@@ -549,10 +549,10 @@ public static partial class UrpStreet
                 made[name + f[0]].SetFloat("_Metallic", 0); made[name + f[0]].SetFloat("_Smoothness", 0.15f);
             }
             if (name == "corolla" && !colour && (f[0] == "m2" || f[0] == "m3"))
-            {   // white paint glares under the street lamps: a deep blue-grey instead
+            {   // white paint glares under the street lamps: a silver blue-grey instead
                 var paint = made[name + f[0]];
-                paint.SetColor("_BaseColor", new Color(0.11f, 0.15f, 0.22f));
-                paint.SetFloat("_Metallic", 0.55f); paint.SetFloat("_Smoothness", 0.78f);
+                paint.SetColor("_BaseColor", new Color(0.36f, 0.41f, 0.49f));
+                paint.SetFloat("_Metallic", 0.25f); paint.SetFloat("_Smoothness", 0.72f);
             }
             if (name == "brickshop" && colour)
             {   // too big for its share of the lamps: let the brick keep a little light of its own
