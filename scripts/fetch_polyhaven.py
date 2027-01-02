@@ -136,11 +136,9 @@ if URP:   # the warehouse
     for role, wanted, words in [
         ("drum", ["Barrel_01"], ["barrel"]), ("drum2", ["barrel_03", "Barrel_02"], ["metal", "barrel"]),
         ("cardboard", ["cardboard_box_01"], ["cardboard"]), ("woodcrate", ["wooden_crate_02", "wooden_crate_01"], ["crate"]),
-        ("rack", ["steel_frame_shelves_01"], ["shelves"]), ("tyre", ["old_tyre"], ["tyre"]),
-        ("toolchest", ["metal_tool_chest", "tool_chest"], ["tool"]), ("jerrycan", ["metal_jerrycan", "Jerrycan_01"], ["jerrycan"]),
+        ("rack", ["steel_frame_shelves_01"], ["shelves"]), ("toolchest", ["metal_tool_chest", "tool_chest"], ["tool"]), ("jerrycan", ["metal_jerrycan", "Jerrycan_01"], ["jerrycan"]),
         ("stool", ["metal_stool_01", "metal_stool_02"], ["stool"]), ("table", ["WoodenTable_02"], ["table"]),
         ("ladder", ["wooden_ladder", "ladder"], ["ladder"]), ("extinguisher", ["korean_fire_extinguisher_01"], ["extinguisher"]),
-        ("debris", ["concrete_debris", "rocks_debris"], ["debris"]),
     ]:
         a = pick(mod, wanted, words)
         if not a:

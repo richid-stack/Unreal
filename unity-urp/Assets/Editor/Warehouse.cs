@@ -162,8 +162,8 @@ public static partial class UrpStreet
         }
         (float x, float z)[] crate = { (-7.4f, 2.2f), (-6.6f, 2.6f), (9.5f, 10.5f), (-11, 14.5f), (0.5f, 12.8f) };
         foreach (var c in crate) Props("woodcrate", new Vector3(c.x, 0.02f, c.z), Q(0, 360));
-        foreach (var (name, x, z) in new[] { ("tyre", -12.8f, -9.8f), ("tyre", 13f, 9f), ("toolchest", -13.9f, 9.2f), ("jerrycan", -2.6f, -2f), ("jerrycan", 7.6f, 11.8f),
-            ("stool", -5f, -7.5f), ("table", -5.8f, -8f), ("ladder", -14.6f, 0.5f), ("extinguisher", -0.6f, 2.8f), ("debris", -6, 12), ("debris", -10, -10), ("debris", 11, 13), ("tyre", -6.8f, -3.5f) })
+        foreach (var (name, x, z) in new[] { ("toolchest", -13.9f, 9.2f), ("jerrycan", -2.6f, -2f), ("jerrycan", 7.6f, 11.8f),
+            ("stool", -5f, -7.5f), ("table", -5.8f, -8f), ("ladder", -14.6f, 0.5f), ("extinguisher", -0.6f, 2.8f) })
             Props(name, new Vector3(x, 0.02f, z), Q(0, 360));
 
         // Rubbish underfoot: bits of board and grit.
