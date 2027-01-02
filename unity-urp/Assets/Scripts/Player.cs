@@ -69,6 +69,7 @@ public partial class Player : MonoBehaviour
         PaceStart();
         if (Application.absoluteURL.Contains("pooltest")) PoolTest();
         if (Application.absoluteURL.Contains("casetest")) CaseTest();
+        if (Application.absoluteURL.Contains("cartest")) CarTest();
         // ?covertest starts in front of the low garden wall.
         bool atWall = Application.absoluteURL.Contains("climbtest"), atLowWall = Application.absoluteURL.Contains("covertest");
         if (Application.absoluteURL.Contains("guntest")) GunTest();
@@ -120,6 +121,9 @@ public partial class Player : MonoBehaviour
         if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) keys.x += 1;
         if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) keys.x -= 1;
         if (keys != Vector2.zero) stick = keys.normalized * (Input.GetKey(KeyCode.LeftAlt) ? 0.45f : 1);
+        if (Input.GetKeyDown(KeyCode.X)) { if (Driving) GetOut(); else GetIn(); }
+        if (Driving) { queuedShot = false; DriveUpdate(stick); return; }
+        CarNear();
         if (WaterUpdate(stick))
         {
             if (Input.GetKeyDown(KeyCode.C)) CrouchPressed();
@@ -254,6 +258,7 @@ public partial class Player : MonoBehaviour
     void Look(Vector2 d)
     {
         yaw += d.x * 160;
+        if (Driving) carLook = Mathf.Clamp(carLook + d.x * 160, -150, 150);
         if (aiming) d *= 0.5f;
         pitch = Mathf.Clamp(pitch - d.y * 100, droneOut ? -60 : aiming || readying ? -35 : -20, droneOut ? 80 : 60);
     }
@@ -263,6 +268,7 @@ public partial class Player : MonoBehaviour
         if (Dead) { if (pouch && gun) gun.gameObject.SetActive(false); return; }
         ClimbPose();
         LegCopy.Apply(GetComponent<Animator>(), legs, i => mixer.GetInputWeight(i), i => (float)(playables[i].GetTime() / clips[i].length));
+        if (Driving) { DrivePose(); return; }
         if (aiming) AimLegs();
         SwimPose();
         if (droneOut) { DroneView(); GunPose(); return; }

@@ -21,7 +21,7 @@ public partial class Player
     public int Found { get { int n = 0; foreach (var c in clues) if (c.found) n++; return n; } }
     public string Objective => harbour ? HarbourObjective : stage == 0 ? "GET OVER THE WALL"
         : stage == 1 ? $"SEARCH THE HOUSE FOR KOFI ASANTE   EVIDENCE {Found}/{clues.Length}"
-        : stage == 2 ? "DECIDE WHERE HE IS" : stage == 3 ? "GET BACK OUT TO YOUR CAR" : "CASE CLOSED";
+        : stage == 2 ? "DECIDE WHERE HE IS" : stage == 3 ? Driving ? "DRIVE AWAY" : "GET BACK OUT TO YOUR CAR" : "CASE CLOSED";
     // While searching there is no arrow to the evidence: only to the house until you are in it.
     public bool ShowGoal => harbour || stage != 1 || transform.position.z < 8.2f;
     public Vector3 Goal => harbour ? HarbourGoal : stage == 0 ? new Vector3(-6, 2.9f, -18) : stage == 1 ? new Vector3(2, 1.3f, 8.2f) : getaway + Vector3.up;
@@ -37,7 +37,7 @@ public partial class Player
         var p = transform.position;
         bool inside = p.z > -17.7f && Mathf.Abs(p.x) < 18;
         if (stage == 0 && inside) Next(1);
-        else if (stage == 3 && Flat(p - getaway) < 2.6f)
+        else if (stage == 3 && Driving && Flat(p - getaway) > 14)   // in the car and away
         {
             Next(4);
             doneAt = Time.time;

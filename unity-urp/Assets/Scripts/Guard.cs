@@ -140,7 +140,7 @@ public class Guard : MonoBehaviour
     {
         foreach (var g in All)
             if (g != this && !g.standStill && g.state != State.Dead && g.state != State.Combat
-                && Vector3.Distance(g.transform.position, transform.position) < 45)
+                && Vector3.Distance(g.transform.position, transform.position) < 18)
             {
                 g.lastSeen = lastSeen; g.meter = Mathf.Max(g.meter, 0.7f); g.alarmed = true;
                 g.Set(State.Investigate);
@@ -173,7 +173,7 @@ public class Guard : MonoBehaviour
         Gore.Spatter(at, direction);
         player.Bleed(at, direction);
         if (state == State.Dead) return;
-        health -= part == Gore.Part.Head ? 1 : part == Gore.Part.Torso ? 0.26f : 0.15f;
+        health -= part == Gore.Part.Head ? 1 : part == Gore.Part.Torso ? 0.5f : 0.25f;   // two to the chest
         legHit |= part == Gore.Part.Leg; armHit |= part == Gore.Part.Arm;
         Debug.Log($"GUARD hit part={part} health={health:F2}");
         flinchAt = Time.time; flinchAxis = Vector3.Cross(Vector3.up, direction);
@@ -280,7 +280,7 @@ public class Guard : MonoBehaviour
         var muzzle = gun.TransformPoint(0, 0.077f, 0.29f);
         // The first shot of a fight goes wide: your warning. After that, light, distance and
         // movement decide, and staying still in the open is what gets you killed.
-        float chance = 0.65f * Mathf.Lerp(1.1f, 0.35f, distance / ViewDistance) * Mathf.Lerp(0.5f, 1, light01);
+        float chance = 0.48f * Mathf.Lerp(1.1f, 0.35f, distance / ViewDistance) * Mathf.Lerp(0.5f, 1, light01);
         if (player.Speed > 2) chance *= 0.55f;
         if (player.Crouched) chance *= 0.8f;
         if (armHit) chance *= 0.45f;
@@ -292,9 +292,9 @@ public class Guard : MonoBehaviour
         var dir = (target - muzzle).normalized;
         player.SayAt("shot", muzzle, 1);
         player.MuzzleFlash(muzzle, dir);
-        if (hits) player.Wounded(muzzle, 0.22f);
+        if (hits) player.Wounded(muzzle, 0.17f);
         else if (Physics.Raycast(muzzle, dir, out var wall, 50, SightMask, QueryTriggerInteraction.Ignore)) player.Chips(wall);
-        HearAll(transform.position, 30);
+        HearAll(transform.position, 20);
         if (rounds == 0) { reloadUntil = Time.time + 2.3f; TakeCover(2.3f); }
     }
 

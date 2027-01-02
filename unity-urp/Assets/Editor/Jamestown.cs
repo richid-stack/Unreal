@@ -667,7 +667,7 @@ public static partial class UrpStreet
         }
 
         // His car, waiting at the top of the beach.
-        Props("car", new Vector3(-2, 0.02f, -31), 90);
+        Saloon(new Vector3(-2, 0.02f, -31), 90);
 
         Barrier(new Vector3(-31, 3, -10), new Vector3(1, 14, 76));
         Barrier(new Vector3(31, 3, -10), new Vector3(1, 14, 76));

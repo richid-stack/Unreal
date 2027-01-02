@@ -28,6 +28,7 @@ public static partial class UrpStreet
             bool prop = path.StartsWith("Assets/PH/models/") || path.StartsWith("Assets/PH/mask_")
                 || (path.StartsWith("Assets/Private/") && (path.Contains("_color.") || path.Contains("_normal.")));
             imp.maxTextureSize = prop ? (Web ? 512 : 1024) : Web ? 1024 : 2048;
+            if (Web && path.Contains("corolla_")) imp.maxTextureSize = 256;   // the download is near its limit
             if (Web && !Android) imp.textureCompression = TextureImporterCompression.CompressedLQ;
             imp.anisoLevel = 8;
             imp.SaveAndReimport();
@@ -525,6 +526,7 @@ public static partial class UrpStreet
             {
                 made[name + f[0]].SetFloat("_Metallic", 0); made[name + f[0]].SetFloat("_Smoothness", 0.15f);
             }
+            if (f.Length > 6 && N(6) < 0.99f) Glass(made[name + f[0]], N(6));
             if (name.StartsWith("palm") || name == "tree" || name == "bush")
             {
                 var leaf = made[name + f[0]];
@@ -544,6 +546,46 @@ public static partial class UrpStreet
         model.transform.localPosition -= centre;
         Debug.Log("SHOT private model " + name + " size " + b.size * scale);
         return root;
+    }
+
+    static void Glass(Material m, float alpha)
+    {
+        var c = m.GetColor("_BaseColor"); c.a = Mathf.Min(alpha, 0.35f);
+        m.SetColor("_BaseColor", c);
+        m.SetFloat("_Surface", 1); m.SetFloat("_SrcBlend", 5); m.SetFloat("_DstBlend", 10); m.SetFloat("_ZWrite", 0);
+        m.SetFloat("_Metallic", 0); m.SetFloat("_Smoothness", 0.92f);
+        m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.renderQueue = 3000;
+    }
+
+    // The Corolla he drives: the body, and each wheel on its own pivot so it can roll and steer.
+    static void Saloon(Vector3 at, float yaw)
+    {
+        var root = Model("corolla", 4.34f, true);
+        var car = root.gameObject.AddComponent<Car>();
+        var parts = root.GetComponentsInChildren<Renderer>();
+        car.wheels = new Transform[4];
+        string[] corners = { "wheel_FL", "wheel_FR", "wheel_RL", "wheel_RR" };
+        for (int i = 0; i < 4; i++)
+        {
+            var mine = parts.Where(r => r.name.StartsWith(corners[i])).ToArray();
+            if (mine.Length == 0) { Debug.LogWarning("SHOT car has no " + corners[i]); continue; }
+            var b = mine[0].bounds; foreach (var r in mine) b.Encapsulate(r.bounds);
+            var pivot = new GameObject(corners[i] + " pivot").transform;
+            pivot.SetParent(root, false); pivot.position = b.center;
+            foreach (var r in mine) r.transform.SetParent(pivot, true);
+            car.wheels[i] = pivot;
+        }
+        var body = root.gameObject.AddComponent<BoxCollider>();
+        body.center = new Vector3(0, 0.75f, 0); body.size = new Vector3(1.8f, 1.2f, 4.3f);
+        var lamp = new GameObject("headlamps").AddComponent<Light>();
+        lamp.transform.SetParent(root, false);
+        lamp.transform.localPosition = new Vector3(0, 0.75f, 2.2f); lamp.transform.localRotation = Quaternion.Euler(6, 0, 0);
+        lamp.type = LightType.Spot; lamp.spotAngle = 70; lamp.range = 24; lamp.intensity = 40; lamp.color = new Color(1f, 0.95f, 0.85f);
+        lamp.enabled = false;
+        car.lamp = lamp;
+        root.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
+        foreach (var t in root.GetComponentsInChildren<Transform>()) GameObjectUtility.SetStaticEditorFlags(t.gameObject, 0);
+        Debug.Log("SHOT saloon wheels " + car.wheels.Count(w => w));
     }
 
     // A soft, slightly ragged round sprite for fire, smoke and scorch marks.

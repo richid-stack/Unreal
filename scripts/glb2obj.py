@@ -35,8 +35,9 @@ def load(data, fetch):
     return js, [blob]
 
 
-def convert(data, out, name, only=None, fetch=None):
-    """Writes name.obj, name.mtl, name.txt (one material a line) and textures. 'only' keeps meshes so named."""
+def convert(data, out, name, only=None, fetch=None, wheels=None):
+    """Writes name.obj, name.mtl, name.txt (one material a line) and textures. 'only' keeps meshes so named.
+    'wheels' names a node holding all four wheels: its triangles are written as four separate objects."""
     js, buffers = load(data, fetch)
 
     def view(i):
@@ -54,8 +55,9 @@ def convert(data, out, name, only=None, fetch=None):
 
     lines, count, used = ["mtllib %s.mtl" % name], [0], []
 
-    def walk(i, parent):
+    def walk(i, parent, wheel=False):
         node = js["nodes"][i]
+        wheel = wheel or bool(wheels) and wheels in node.get("name", "")
         m = mul(parent, local(node))
         if "mesh" in node and (not only or only in js["meshes"][node["mesh"]].get("name", "")):
             for p in js["meshes"][node["mesh"]]["primitives"]:
@@ -76,11 +78,22 @@ def convert(data, out, name, only=None, fetch=None):
                     used.append(mat)
                 lines.append("usemtl m%d" % mat)
                 idx = [q[0] for q in read(p["indices"])] if "indices" in p else list(range(len(v)))
+                groups = {}
                 for k in range(0, len(idx), 3):
-                    lines.append("f " + " ".join("%d/%d/%d" % ((j + 1 + count[0],) * 3) for j in idx[k:k + 3]))
+                    corner = "body"
+                    if wheel:   # +x is the car's left and +z its front in glTF
+                        x = sum(m[0] * v[j][0] + m[4] * v[j][1] + m[8] * v[j][2] + m[12] for j in idx[k:k + 3])
+                        z = sum(m[2] * v[j][0] + m[6] * v[j][1] + m[10] * v[j][2] + m[14] for j in idx[k:k + 3])
+                        corner = "wheel_" + ("F" if z > 0 else "R") + ("L" if x > 0 else "R")
+                    groups.setdefault(corner, []).append("f " + " ".join("%d/%d/%d" % ((j + 1 + count[0],) * 3) for j in idx[k:k + 3]))
+                for corner, faces in groups.items():
+                    if wheels:
+                        lines.append("g " + corner)
+                        lines.append("usemtl m%d" % mat)
+                    lines.extend(faces)
                 count[0] += len(v)
         for c in node.get("children", []):
-            walk(c, m)
+            walk(c, m, wheel)
 
     for root in js["scenes"][js.get("scene", 0)]["nodes"]:
         walk(root, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])
@@ -109,7 +122,9 @@ def convert(data, out, name, only=None, fetch=None):
             with open(os.path.join(out, file), "wb") as f:
                 f.write(raw)
             files.append(file)
-        table.append("m%d %f %f %f %s %s" % (i, *colour, *files))
+        base = pbr.get("baseColorFactor", [1, 1, 1, 1])
+        alpha = base[3] if mat.get("alphaMode") == "BLEND" else 1
+        table.append("m%d %f %f %f %s %s %f" % (i, *colour, *files, alpha))
     with open(os.path.join(out, name + ".txt"), "w") as f:
         f.write("\n".join(table))
     return count[0]

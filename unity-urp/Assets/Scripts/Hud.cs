@@ -9,7 +9,7 @@ public partial class Player
 {
     public static bool Paused;
 
-    enum Act { None, Fire, Aim, Crouch, Climb, Cover, Reload, Grenade, Drone, Mark, Up, Down, Pause, Resume, Restart, Less, More, Upright, Examine, Close, Port, Canoe, House }
+    enum Act { None, Fire, Aim, Crouch, Climb, Cover, Reload, Grenade, Drone, Mark, Up, Down, Pause, Resume, Restart, Less, More, Upright, Examine, Close, Port, Canoe, House, Drive, Leave }
     struct Button { public Act act; public Vector2 at; public float radius; public string icon, label; public bool lit; }
 
     readonly List<Button> buttons = new List<Button>();
@@ -87,6 +87,12 @@ public partial class Player
         }
         buttons.Add(new Button { act = Act.Pause, at = new Vector2(Screen.width - 0.09f * U, Screen.height - 0.09f * U), radius = 0.052f * U, icon = "pause" });
         if (Frozen) return;
+        if (Driving)
+        {
+            Add(Act.Leave, 0.16f, 0.42f, 0.11f, "leave", "GET OUT");
+            return;
+        }
+        if (carNear) Add(Act.Drive, 0.41f, 0.70f, 0.11f, "climb", "DRIVE", true);
         if (droneOut)
         {
             Add(Act.Mark, 0.36f, 0.30f, 0.12f, "mark", "MARK", marked);
@@ -152,6 +158,8 @@ public partial class Player
             case Act.Less: Sensitivity(-0.2f); break;
             case Act.More: Sensitivity(0.2f); break;
             case Act.Upright: keepUpright = true; break;
+            case Act.Drive: GetIn(); break;
+            case Act.Leave: GetOut(); break;
             case Act.Examine: Examine(); break;
             case Act.Close: CloseReading(); break;
             case Act.Port: Answer(0); break;

@@ -40,6 +40,8 @@ PACKS = [
         ("old-house-wooden-enterable-rusty.glb", "oldhouse", None)]),
     ("assets-buildings", "sketchfab-buildings.part-001.zip", [
         ("low-poly-old-american-brick-building-with-shop.glb", "brickshop", None)]),
+    ("assets-vehicles", "sketchfab-vehicles.part-001.zip", [
+        ("2014-toyota-corolla-e180-eu-with-interior.glb", "corolla", None)]),
     ("assets-audio", "freesound-combat-extra.part-001.zip", [("609587_grenade-explosion-sfx-medium-sized-meaty-realistic.ogg", "boom", None)]),
 ]
 
@@ -84,7 +86,8 @@ def main(out):
                         f.write(z.read(found[0]))
                     continue
                 folder = found[0].rsplit("/", 1)[0] + "/"
-                print(name, "points:", convert(z.read(found[0]), out, name, only, lambda uri: z.read(folder + uri)))
+                print(name, "points:", convert(z.read(found[0]), out, name, only, lambda uri: z.read(folder + uri),
+                                               "corolla_e180_wheels" if name == "corolla" else None))
     with tempfile.TemporaryDirectory() as tmp:
         rel = json.loads(get(f"https://api.github.com/repos/{REPO}/releases/tags/assets-audio", "application/vnd.github+json"))
         ids = {a["name"]: a["id"] for a in rel["assets"]}

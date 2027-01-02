@@ -154,6 +154,8 @@ public partial class Player
         float skip = Vector3.Dot(Bone(HumanBodyBones.Head).position - view.position, view.forward);
         if (Solidly(view.position + view.forward * Mathf.Max(0, skip), view.forward, 40, out var seen)) aimAt = seen.point;
 
+        Assist(view);
+
         var chest = (Bone(HumanBodyBones.LeftUpperArm).position + Bone(HumanBodyBones.RightUpperArm).position) / 2;
         var forward = (aimAt - chest).normalized;
         var across = Vector3.Cross(Vector3.up, forward).normalized;
@@ -184,6 +186,24 @@ public partial class Player
         Hold(0, support, gun.forward + right * 0.55f - gun.up * 0.2f, -gun.up, right, Mathf.Clamp01(aimBlend * 2 - 1));
         spare.gameObject.SetActive(magazine > 0);
         if (magazine > 0) spare.SetPositionAndRotation(Bone(HumanBodyBones.LeftHand).position + gun.up * 0.04f + right * 0.03f, gun.rotation);
+    }
+
+    // A thumb is not a mouse: a crosshair close to a man in plain sight goes to his chest.
+    void Assist(Transform view)
+    {
+        float near = 5;   // degrees
+        var chosen = aimAt;
+        foreach (var g in Guard.All)
+        {
+            if (g.Down) continue;
+            if (Gore.Strike(g.gameObject, new Ray(view.position, view.forward), out _, out _)) return;   // already on him: head shots stay yours
+            var at = g.transform.position + Vector3.up * 1.25f;
+            float off = Vector3.Angle(view.forward, at - view.position);
+            if (off >= near || Vector3.Distance(view.position, at) > 35) continue;
+            if (Solidly(transform.position + Vector3.up * 1.6f, (at - transform.position - Vector3.up * 1.6f).normalized, 40, out var hit) && !hit.collider.GetComponentInParent<Guard>()) continue;
+            near = off; chosen = at;
+        }
+        aimAt = chosen;
     }
 
     void Hold(int side, Vector3 wrist, Vector3 fingers, Vector3 knuckles, Vector3 palm, float weight) =>

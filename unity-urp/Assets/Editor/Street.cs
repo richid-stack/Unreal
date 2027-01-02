@@ -174,7 +174,7 @@ public static partial class UrpStreet
         }
 
         // His way out: a car under a cover, parked in the dark.
-        Props("car", new Vector3(-23, 0.02f, -26.8f), 90);
+        Saloon(new Vector3(-23, 0.04f, -26.8f), 90);
 
         Barrier(new Vector3(-28.5f, 3, -30), new Vector3(1, 10, 24));
         Barrier(new Vector3(28.5f, 3, -30), new Vector3(1, 10, 24));
