@@ -77,7 +77,7 @@ public static partial class UrpStreet
         b.transform.position = new Vector3(x, y, z); b.transform.localScale = Vector3.one * 0.14f;
         b.GetComponent<Renderer>().sharedMaterial = bulb; UnityEngine.Object.DestroyImmediate(b.GetComponent<Collider>());
         var l = Lamp(new Vector3(x, y - 0.12f, z), c, power, 11, true, true);
-        l.spotAngle = 124; l.innerSpotAngle = 40;
+        l.spotAngle = 132; l.innerSpotAngle = 30; l.range = 14;
         var cone = Shape("light shaft", Tube(2.6f, 0.22f, y - 0.1f, 32), beam, new Vector3(x, 0.05f, z));
         cone.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
     }
@@ -90,7 +90,7 @@ public static partial class UrpStreet
         foreach (var path in Directory.GetFiles("Assets/Private", "*.obj")) Unwrap(path);
         foreach (var path in Directory.GetFiles("Assets/PH/models", "*.fbx", SearchOption.AllDirectories)) Unwrap(path);
 
-        var concrete = Surface("whfloor", new Color(0.55f, 0.55f, 0.56f));
+        var concrete = Surface("whfloor", new Color(0.82f, 0.8f, 0.78f));
         var wood = Surface("whwood", new Color(0.7f, 0.62f, 0.52f));
         var earth = Surface("dirt", new Color(0.35f, 0.3f, 0.27f));
         var dark = Lit("whdark", new Color(0.04f, 0.045f, 0.05f), 0.8f, 0.45f);
@@ -98,7 +98,7 @@ public static partial class UrpStreet
 
         // The shaft of dust under a lamp: bright at the shade, gone at the floor.
         var fade = new Texture2D(4, 64, TextureFormat.RGBA32, false);
-        for (int y = 0; y < 64; y++) for (int x = 0; x < 4; x++) fade.SetPixel(x, y, new Color(1, 0.8f, 0.55f, 0.045f * Mathf.Pow(y / 63f, 2)));
+        for (int y = 0; y < 64; y++) for (int x = 0; x < 4; x++) fade.SetPixel(x, y, new Color(1, 0.8f, 0.55f, 0.13f * Mathf.Pow(y / 63f, 2)));
         fade.Apply(); fade.wrapMode = TextureWrapMode.Clamp;
         AssetDatabase.CreateAsset(fade, "Assets/PH/t_shaft.asset");
         beam = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
@@ -115,21 +115,21 @@ public static partial class UrpStreet
             foreach (var m in r.sharedMaterials) { m.SetFloat("_Metallic", 0.1f); m.SetFloat("_Smoothness", 0.3f); }
             if (r.GetComponent<MeshFilter>()) r.gameObject.AddComponent<MeshCollider>();
         }
-        Slab(-15.2f, 14f, 3.65f, 17.65f, 0.02f, 0.1f, concrete, 3f);
-        Slab(-15.2f, -0.1f, -15.35f, 3.65f, 0.02f, 0.1f, concrete, 3f);
+        Slab(-15.2f, 14f, 3.65f, 17.65f, 0.02f, 0.1f, concrete, 2.4f);
+        Slab(-15.2f, -0.1f, -15.35f, 3.65f, 0.02f, 0.1f, concrete, 2.4f);
         Slab(-45, 45, -45, 45, -0.12f, 0.2f, earth, 4f);
 
         // Water lying where the roof leaks, oil and grime where work was done.
         var rnd2 = new System.Random(11);
         float Q(float a, float b) => a + (float)rnd2.NextDouble() * (b - a);
-        var water = new[] { 1, 2, 3 }.Select(i => Patch("puddle" + i, new Color(0.012f, 0.015f, 0.018f, 0.88f), 0.97f, i, 0)).ToArray();
-        var stain = new[] { 4, 5, 6 }.Select(i => Patch("stain" + i, new Color(0.035f, 0.022f, 0.012f, 0.75f), 0.35f, i, -0.05f)).ToArray();
+        var water = new[] { 1, 2, 3 }.Select(i => Patch("puddle" + i, new Color(0.05f, 0.06f, 0.07f, 0.62f), 1f, i, 0)).ToArray();
+        var stain = new[] { 4, 5, 6 }.Select(i => Patch("stain" + i, new Color(0.09f, 0.065f, 0.045f, 0.4f), 0.35f, i, -0.12f)).ToArray();
         (float x, float z, float s)[] wet = { (-8, -7, 4.5f), (-5.5f, -1, 3), (-10, 5, 5), (-2, 9, 4), (5, 12, 5.5f), (10, 7, 3), (-7, -12, 2.5f) };
         for (int i = 0; i < wet.Length; i++) Decal(water[i % 3], wet[i].x, wet[i].z, wet[i].s, wet[i].s * Q(0.5f, 0.9f), Q(0, 360), 0.031f);
-        for (int i = 0; i < 45; i++)
+        for (int i = 0; i < 24; i++)
         {
             bool narrow = i % 2 == 0;
-            Decal(stain[i % 3], narrow ? Q(-14.5f, -1) : Q(-14, 13), narrow ? Q(-14.5f, 3) : Q(4, 17), Q(0.6f, 3), Q(0.6f, 3), Q(0, 360), 0.022f + i * 0.0001f);
+            Decal(stain[i % 3], narrow ? Q(-14.5f, -1) : Q(-14, 13), narrow ? Q(-14.5f, 3) : Q(4, 17), Q(0.5f, 2.2f), Q(0.5f, 2.2f), Q(0, 360), 0.022f + i * 0.0001f);
         }
 
         // Cargo: things to hide behind.
@@ -163,7 +163,7 @@ public static partial class UrpStreet
         (float x, float z)[] crate = { (-7.4f, 2.2f), (-6.6f, 2.6f), (9.5f, 10.5f), (-11, 14.5f), (0.5f, 12.8f) };
         foreach (var c in crate) Props("woodcrate", new Vector3(c.x, 0.02f, c.z), Q(0, 360));
         foreach (var (name, x, z) in new[] { ("tyre", -12.8f, -9.8f), ("tyre", 13f, 9f), ("toolchest", -13.9f, 9.2f), ("jerrycan", -2.6f, -2f), ("jerrycan", 7.6f, 11.8f),
-            ("stool", -5f, -7.5f), ("table", -5.8f, -8f), ("ladder", -14.6f, 0.5f), ("extinguisher", -0.6f, 2.8f), ("debris", -6, 12), ("debris", -10, -10), ("debris", 11, 13) })
+            ("stool", -5f, -7.5f), ("table", -5.8f, -8f), ("ladder", -14.6f, 0.5f), ("extinguisher", -0.6f, 2.8f), ("debris", -6, 12), ("debris", -10, -10), ("debris", 11, 13), ("tyre", -6.8f, -3.5f) })
             Props(name, new Vector3(x, 0.02f, z), Q(0, 360));
 
         // Rubbish underfoot: bits of board and grit.
@@ -179,16 +179,25 @@ public static partial class UrpStreet
         // Lamps that still work, with dark between them to move in.
         var sodium = new Color(1f, 0.66f, 0.34f);
         var tube = new Color(0.72f, 0.86f, 1f);
-        Hanging(-8, 4.6f, -9, sodium, 38, dark, bulb);
-        Hanging(-6.5f, 4.6f, 0.5f, sodium, 30, dark, bulb);
-        Hanging(-9, 4.6f, 10, tube, 22, dark, bulb);
-        Hanging(3.5f, 4.6f, 11, sodium, 36, dark, bulb);
-        Hanging(11, 4.6f, 9, tube, 18, dark, bulb);
+        // Each in the middle of a bay, well clear of the steel columns, or the paint on them burns white.
+        Hanging(-7.6f, 4.1f, -6.7f, sodium, 26, dark, bulb);
+        Hanging(-7.6f, 4.1f, 0, sodium, 20, dark, bulb);
+        Hanging(-7.4f, 4.1f, 6.6f, tube, 17, dark, bulb);
+        Hanging(2.6f, 4.1f, 13, sodium, 24, dark, bulb);
+        Hanging(11.7f, 4.1f, 11, tube, 14, dark, bulb);
+        // Small fittings on the walls, so the walls can be read.
+        foreach (var (at, c) in new[] { (new Vector3(-14.5f, 2.9f, -6), tube), (new Vector3(-14.5f, 2.9f, 8), sodium), (new Vector3(7, 2.9f, 17), tube), (new Vector3(-1, 2.9f, -12), sodium), (new Vector3(13.4f, 2.9f, 6.2f), sodium) })
+        {
+            var lens = Box(at, new Vector3(0.1f, 0.16f, 0.3f), bulb);
+            UnityEngine.Object.DestroyImmediate(lens.GetComponent<Collider>());
+            var inward = (new Vector3(-6, at.y, 6) - at).normalized;
+            Lamp(at + inward * 0.5f, c, 5, 8);
+        }
         Lamp(new Vector3(-10.5f, 5f, 13), new Color(1f, 0.72f, 0.42f), 9, 7);   // the office up the stairs
         Lamp(new Vector3(-3, 3f, -13.8f), new Color(1f, 0.25f, 0.12f), 4, 6);   // an exit lamp
 
         var moon = new GameObject("Moon").AddComponent<Light>();
-        moon.type = LightType.Directional; moon.color = new Color(0.52f, 0.66f, 1f); moon.intensity = 1.1f;
+        moon.type = LightType.Directional; moon.color = new Color(0.52f, 0.66f, 1f); moon.intensity = 1.8f;
         moon.shadows = LightShadows.Soft; moon.lightmapBakeType = LightmapBakeType.Mixed;
         moon.transform.rotation = Quaternion.Euler(58, 40, 0);
 
@@ -201,9 +210,9 @@ public static partial class UrpStreet
         AssetDatabase.CreateAsset(sky, "Assets/PH/whsky.mat");
         RenderSettings.skybox = sky; RenderSettings.sun = moon;
         RenderSettings.ambientMode = AmbientMode.Trilight;
-        RenderSettings.ambientSkyColor = new Color(0.12f, 0.17f, 0.28f);
-        RenderSettings.ambientEquatorColor = new Color(0.08f, 0.1f, 0.16f);
-        RenderSettings.ambientGroundColor = new Color(0.05f, 0.05f, 0.06f);
+        RenderSettings.ambientSkyColor = new Color(0.22f, 0.28f, 0.42f);
+        RenderSettings.ambientEquatorColor = new Color(0.17f, 0.2f, 0.27f);
+        RenderSettings.ambientGroundColor = new Color(0.11f, 0.105f, 0.1f);
         RenderSettings.fog = true; RenderSettings.fogMode = FogMode.ExponentialSquared;
         RenderSettings.fogDensity = 0.018f; RenderSettings.fogColor = new Color(0.025f, 0.04f, 0.065f);
 
@@ -220,8 +229,8 @@ public static partial class UrpStreet
         T Add<T>() where T : VolumeComponent { var c = profile.Add<T>(false); c.name = typeof(T).Name; AssetDatabase.AddObjectToAsset(c, profile); return c; }
         Add<Tonemapping>().mode.Override(TonemappingMode.ACES);
         var bloom = Add<Bloom>(); bloom.intensity.Override(0.9f); bloom.threshold.Override(1.05f); bloom.scatter.Override(0.7f);
-        var grade = Add<ColorAdjustments>(); grade.postExposure.Override(0.35f); grade.contrast.Override(18f); grade.saturation.Override(-12f);
-        var split = Add<SplitToning>(); split.shadows.Override(new Color(0.35f, 0.47f, 0.6f)); split.highlights.Override(new Color(0.62f, 0.53f, 0.43f));
+        var grade = Add<ColorAdjustments>(); grade.postExposure.Override(0.55f); grade.contrast.Override(10f); grade.saturation.Override(-30f);
+        var split = Add<SplitToning>(); split.shadows.Override(new Color(0.44f, 0.5f, 0.57f)); split.highlights.Override(new Color(0.56f, 0.51f, 0.45f));
         var grain = Add<FilmGrain>(); grain.type.Override(FilmGrainLookup.Thin1); grain.intensity.Override(0.25f);
         Add<Vignette>().intensity.Override(0.34f);
         AssetDatabase.SaveAssets();
@@ -254,7 +263,7 @@ public static partial class UrpStreet
             lightmapper = LightingSettings.Lightmapper.ProgressiveCPU,
             bakedGI = true, realtimeGI = false,
             mixedBakeMode = MixedLightingMode.IndirectOnly,
-            lightmapResolution = 12, lightmapMaxSize = 2048, ao = true, aoMaxDistance = 1.2f,
+            lightmapResolution = 16, lightmapMaxSize = 2048, ao = true, aoMaxDistance = 1.2f,
             directSampleCount = 32, indirectSampleCount = 192, environmentSampleCount = 64, maxBounces = 3
         };
         Debug.Log("SHOT bake ok=" + Lightmapping.Bake() + " maps=" + LightmapSettings.lightmaps.Length);

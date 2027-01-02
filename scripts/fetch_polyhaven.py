@@ -140,7 +140,7 @@ if URP:   # the warehouse
         ("toolchest", ["metal_tool_chest", "tool_chest"], ["tool"]), ("jerrycan", ["metal_jerrycan", "Jerrycan_01"], ["jerrycan"]),
         ("stool", ["metal_stool_01", "metal_stool_02"], ["stool"]), ("table", ["WoodenTable_02"], ["table"]),
         ("ladder", ["wooden_ladder", "ladder"], ["ladder"]), ("extinguisher", ["korean_fire_extinguisher_01"], ["extinguisher"]),
-        ("debris", ["concrete_rubble", "rubble"], ["rubble"]),
+        ("debris", ["concrete_debris", "rocks_debris"], ["debris"]),
     ]:
         a = pick(mod, wanted, words)
         if not a:
